@@ -120,6 +120,10 @@ RenderBuffer::RenderTargetGuard::RenderTargetGuard(RenderBuffer &b, int screenWi
 RenderBuffer::RenderBuffer(const Point &dimensions)
 	: size(dimensions)
 {
+	// SDL's iOS drawable can use a nonzero default framebuffer. Keep the
+	// context's current presentation target across FBO creation.
+	GLint presentationFramebuffer = 0;
+	glGetIntegerv(GL_FRAMEBUFFER_BINDING, &presentationFramebuffer);
 	OpenGL::FeatureSupport fboSupport = OpenGL::GetFboSupport();
 	// Generate a framebuffer.
 	if(fboSupport == OpenGL::FeatureSupport::CORE)
@@ -165,9 +169,9 @@ RenderBuffer::RenderBuffer(const Point &dimensions)
 
 	glBindTexture(GL_TEXTURE_2D, 0);
 	if(fboSupport == OpenGL::FeatureSupport::CORE)
-		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+		glBindFramebuffer(GL_FRAMEBUFFER, static_cast<GLuint>(presentationFramebuffer));
 	else
-		glBindFramebufferEXT(GL_FRAMEBUFFER, 0);
+		glBindFramebufferEXT(GL_FRAMEBUFFER, static_cast<GLuint>(presentationFramebuffer));
 
 	// Default to the current viewport size at the time of construction.
 	glGetIntegerv(GL_VIEWPORT, lastViewport);

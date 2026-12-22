@@ -330,6 +330,13 @@ bool GameWindow::Init(bool headless)
 	glEnable(GL_BLEND);
 	glDisable(GL_DEPTH_TEST);
 	glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+#ifdef __APPLE__
+#ifdef ES_GLES
+	GLint presentationFramebuffer = 0;
+	glGetIntegerv(GL_FRAMEBUFFER_BINDING, &presentationFramebuffer);
+	Logger::Log("iOS presentation framebuffer=" + std::to_string(presentationFramebuffer), Logger::Level::INFO);
+#endif
+#endif
 
 	// Check for support of various graphical features.
 	supportsAdaptiveVSync = OpenGL::HasAdaptiveVSyncSupport();

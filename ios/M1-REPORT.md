@@ -27,6 +27,21 @@ Evidence:
 - `../artifacts/m1-phonefit-after.png` — live landscape title screen after fitting (2868×1320 px).
 - `../artifacts/m1-iphone-console.log` — live startup lines with inset points, drawable pixels, viewport, and final 956×440 landscape window dimensions.
 
+## Slice 4b: aspect fit and presentation framebuffer
+
+The 05:04 two-sided crop is explained by the slice 4 resize path: it reduced `Screen::Raw` to the safe-area rectangle but still clamped the automatic UI zoom to 100%, leaving the desktop-width menu wider than the phone's 832 pt usable width. The iOS-only 80% automatic floor fits the 1000×500 minimum menu canvas into 832×420 pt; the 05:13 and 05:20/05:22 live landscape captures show the full title/menu panels and all button labels inside the fitted canvas. The earlier 440×956 display-mode report was an initial portrait bounds issue; the 05:04 landscape crop itself was the 100% zoom floor. Later live logs show SDL switching from 956×440 to 440×956 when the app is backgrounded as Messages takes the device. That background resize is not counted as a successful landscape presentation.
+
+The real game had a second FBO issue: `RenderBuffer` construction explicitly rebound framebuffer 0 after setting up an offscreen target. Device startup now queries `GL_FRAMEBUFFER_BINDING` as `iOS presentation framebuffer=1`, and the constructor restores the queried binding instead of assuming 0. This aligns the game path with the M0 probe evidence that iOS default FBO ids vary. Aydin's specific 05:05 black-screen run has no saved console/crash file in the workspace, so its exact runtime binding cannot be recovered. Current live launches show FBO 1; after the app is backgrounded, iOS emits Metal “GPU work from background” messages, which are also recorded separately from a foreground render failure.
+
+Post-fix evidence includes two live captures with the complete fitted main menu. Other attempts were not counted as successful menu frames: one screenshot caught Messages after the app had been backgrounded, and one was taken during title backdrop startup before the panels appeared. This leaves a third stable, foregrounded launch screenshot to confirm with the phone held in landscape; devicectl launch does not keep the game in front when the owner switches to Messages.
+
+Evidence:
+
+- `../artifacts/m1-fit-fixed.png` and `../artifacts/m1-fit-run3.png` — live landscape title/menu captures with the full scene fitted inside the safe area.
+- `../artifacts/m1-fit-fixed-launches.log` — concatenated console output for the repeated attempts; includes queried presentation FBO and landscape/portrait resize events.
+- `../artifacts/m1-fit-run2.png` — excluded from visual acceptance because Messages was foregrounded.
+- `../artifacts/m1-fit-run4.png` — excluded from visual acceptance because capture preceded menu-panel presentation.
+
 ## Remaining M1 gates
 
 Slice 3 title boot is evidenced. The full M1 exit is not yet claimed: credits/panel interaction, pilot save/reload, audio/interruption, second launch, iPad boot, 10× lifecycle cycles, and content/dependency contamination checks remain for the next slice.
