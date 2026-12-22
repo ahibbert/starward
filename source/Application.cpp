@@ -319,6 +319,7 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 	FrameTimer timer(frameRate);
 	bool isDebugPaused = false;
 	bool isFastForward = false;
+	bool appInBackground = false;
 
 	// Limit how quickly full-screen mode can be toggled.
 	int toggleTimeout = 0;
@@ -331,7 +332,7 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 	const bool isHeadless = (testContext.CurrentTest() && !debugMode);
 
 	auto ProcessEvents = [&menuPanels, &gamePanels, &player, &cursorTime, &toggleTimeout, &debugMode, &isDebugPaused,
-			&isFastForward]
+			&isFastForward, &appInBackground]
 	{
 		const Preferences::FastForwardCapsLockSync fastforwardCapsLockSync = Preferences::GetFastForwardCapsLockSync();
 		const bool fastForwardSyncToCapsLock = fastforwardCapsLockSync == Preferences::FastForwardCapsLockSync::ALWAYS
@@ -372,6 +373,31 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 			}
 			else if(event.type == SDL_QUIT)
 				menuPanels.Quit();
+#if defined(__APPLE__) && defined(ES_GLES)
+#ifdef ES_USE_SDL3
+			else if(event.type == SDL_EVENT_WILL_ENTER_BACKGROUND && !appInBackground)
+#else
+			else if(event.type == SDL_APP_WILLENTERBACKGROUND && !appInBackground)
+#endif
+			{
+				appInBackground = true;
+				Audio::Pause();
+				Audio::Step(false);
+				Logger::Log("iOS app backgrounded: paused audio and rendering", Logger::Level::INFO);
+			}
+#ifdef ES_USE_SDL3
+			else if(event.type == SDL_EVENT_DID_ENTER_FOREGROUND && appInBackground)
+#else
+			else if(event.type == SDL_APP_DIDENTERFOREGROUND && appInBackground)
+#endif
+			{
+				appInBackground = false;
+				GameWindow::AdjustViewport();
+				Audio::Resume();
+				Audio::Step(false);
+				Logger::Log("iOS app foregrounded: restored fitted viewport and audio", Logger::Level::INFO);
+			}
+#endif
 #ifdef ES_USE_SDL3
 			else if(event.type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED)
 #else
@@ -439,6 +465,11 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 			chrono::steady_clock::time_point start = chrono::steady_clock::now();
 
 			ProcessEvents();
+			if(appInBackground)
+			{
+				SDL_Delay(100);
+				continue;
+			}
 
 			SDL_Keymod mod = SDL_GetModState();
 			Font::ShowUnderlines(mod & KMOD_ALT);

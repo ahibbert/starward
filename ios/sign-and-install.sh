@@ -5,7 +5,7 @@ W=/Volumes/Mac-Development/MacMini/starward
 APP=$W/build/ios-engine-configure/endless-sky.app
 PROFILE=/tmp/starward-dev.mobileprovision
 IDENTITY=1D3FBBD2762DE7B0157CDEF3344AC6DA12B50755
-DEVICE=00008140-000C31683A01801C
+DEVICE=${DEVICE:-00008140-000C31683A01801C}
 STAGE=$HOME/starward-stage/app
 echo "=== START $(date) ==="
 rm -rf "$STAGE"; mkdir -p "$STAGE"; cp -R "$APP" "$STAGE/EndlessSky.app"; APP="$STAGE/EndlessSky.app"

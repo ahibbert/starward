@@ -46,7 +46,7 @@ Evidence:
 
 4b had already corrected the 100% zoom-floor crop and preserved the nonzero presentation framebuffer in `RenderBuffer` construction. This slice adds the missing runtime sizing seam: `AdjustViewport` derives the logical canvas from the actual SDL drawable, scales safe-area insets into drawable pixels, caches the resulting size chain, and ignores duplicate resize events that produce the same final dimensions. The normal and integration draw loops reconcile the drawable before drawing each iOS frame. `GameWindow::Step` re-queries the active framebuffer before swap and restores the context's queried presentation FBO if an offscreen target leaked. Each changed size chain logs reported window points, drawable pixels, whether bounds were transposed, inset points, chosen logical size, viewport pixels, and bound FBO.
 
-The six cold-launch attempts on this host did not pass visual acceptance. The iPhone stayed on the owner's foreground promotion app; the three requested capture attempts show that app, not Endless Sky. The console stream was closed during force-quit, so `m1-cold-launch-1.log` through `m1-cold-launch-6.log` contain no size-chain evidence. No launch is marked as a fitted-menu success from that series. The previously captured post-4b landscape menu images (`m1-fit-fixed.png` and `m1-fit-run3.png`) remain valid visual evidence for the aspect-fit layout, but they predate the deterministic size-chain change. Six cold launches with the game held in the foreground and their per-launch size-chain lines remain required before determinism can be claimed.
+The six rapid cold-launch attempts on this host did not pass visual acceptance. The iPhone stayed on the owner's foreground promotion app; the three requested capture attempts show that app, not Endless Sky. The console stream was closed during force-quit, so `m1-cold-launch-1.log` through `m1-cold-launch-6.log` contain no size-chain evidence. At the deferred final retry, the current 4c build did present the complete fitted menu and emitted this size chain: window 956×440 pt, drawable 2868×1320 px, logical 832×420 pt, viewport (186,60) 2496×1260 px, FBO 1. On subsequent backgrounding SDL reported 440×956 and 1320×2868; this is a background transition, not a counted foreground launch. The current candidate has one verified foreground cold launch, not the required four.
 
 Cold-launch capture results:
 
@@ -58,7 +58,19 @@ Cold-launch capture results:
 | 4 | Not captured | Not visually verified |
 | 5 | Not captured | Not visually verified |
 | 6 | `../artifacts/m1-launch-verify-6.png` | Foreground promotion app; not a game frame |
+| Final spaced retry | `../artifacts/m1-final-retry.png` | Current 4c build, fitted menu visible; size chain in `../artifacts/m1-final-retry-console.log` |
 
 ## Remaining M1 gates
 
-Slice 3 title boot is evidenced. The full M1 exit is not yet claimed: credits/panel interaction, pilot save/reload, audio/interruption, second launch, iPad boot, 10× lifecycle cycles, and content/dependency contamination checks remain for the next slice.
+The M1 exit criteria from `../CODEX-M1-BRIEF.md` are tracked individually below. M1 is not complete while any listed device/human check remains open.
+
+| Criterion | Evidence/status | Remaining blocker |
+| --- | --- | --- |
+| Both devices boot offline with complete data | iPhone title boot from the 7397-file bundled data set is evidenced by `m1-iphone-console.log` and title screenshots. Offline radios were not disabled. | Offline mode not physically verified. iPad boot not yet performed on `00008122-001848C43A9A801C`. |
+| Title, credits, real panel and bitmap text render | Title/about bitmap text and menu panels render in the fitted title screenshot. | Credits/About panel and Preferences have not been opened and screenshot-verified on device. |
+| Saved pilot reloads locally | Not run. | Requires foreground GUI interaction to create, save, quit and reload a test pilot; local-only save path must be confirmed. |
+| Audio survives interruption; second launch succeeds | A later ordinary title launch succeeded in the M1 title evidence. Slice 5 now pauses active OpenAL streams on SDL iOS background and resumes after restoring the fitted viewport on foreground. | The new pause/resume path is built but not installed or tested on device. Audible playback and a GUI interruption/resume are still unverified. |
+| Content manifest/dependency contamination | Complete runtime manifest is 7397 files / 402,930,755 bytes, 8,767 bytes under the plan's 402,939,522 figure, with no exclusions. Host bundle checks converted one JPEG, PNG, WAV and MP3; see `DEPENDENCIES.md` and `../build/ios-engine-configure/decode-proof/`. | No remaining check for the planned file-size variance is claimed beyond the recorded complete manifest and host decode proof. |
+| Deterministic fitted launches | Slice 4c code builds and logs drawable-derived size chains; two pre-4c post-fit screenshots show the complete menu. Six attempts after 4c did not put the game in front; captured screens show the owner's promotion app. | At least four clean current-build cold launches with size-chain logs and fitted-menu screenshots remain. Owner must leave the game foregrounded in landscape during capture. |
+| iPad Air M3 title boot | GUI sign/install attempted for `00008122-001848C43A9A801C`; install succeeded. | Launch was denied because the iPad was locked (`SBMainWorkspace ... Locked`); unlock and foreground launch plus screenshot remain required. Console is `../artifacts/m1-ipad-console.log`. |
+| Ten background/return cycles | Not run. | Requires GUI-driven Home/return cycles and a foregrounded device; devicectl alone cannot perform this acceptance route. The new background path skips per-frame audio/GLES work and logs state, but needs device cycle verification. |
