@@ -11,6 +11,7 @@ vcpkg_from_github(
         0005-uiscene-lifecycle.patch
         0006-uikit-keyboard-view-center.patch
         0007-uikit-computeviewframe-no-transpose.patch
+        0008-uikit-layout-orientation-guard.patch
 )
 
 string(COMPARE EQUAL "${VCPKG_LIBRARY_LINKAGE}" "static" SDL_STATIC)

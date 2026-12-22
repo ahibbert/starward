@@ -1,0 +1,24 @@
+--- a/src/video/uikit/SDL_uikitviewcontroller.m
++++ b/src/video/uikit/SDL_uikitviewcontroller.m
+@@ -225,7 +225,20 @@
+ 
+ - (void)viewDidLayoutSubviews
+ {
+-    const CGSize size = self.view.bounds.size;
++    CGSize size = self.view.bounds.size;
++    if ((window->flags & SDL_WINDOW_FULLSCREEN_DESKTOP) && self.view.window != nil) {
++        const CGSize windowSize = self.view.window.bounds.size;
++        const BOOL viewLandscape = size.width > size.height;
++        const BOOL windowLandscape = windowSize.width > windowSize.height;
++        /* During scene restoration, a landscape-only fullscreen app can
++         * transiently report the restored scene's portrait bounds here.
++         * The UIWindow bounds are authoritative (as in Starward patch 0007).
++         * Only correct an orientation disagreement, leaving genuine resizes
++         * and non-fullscreen / Split View layouts untouched. */
++        if (viewLandscape != windowLandscape) {
++            size = windowSize;
++        }
++    }
+     int w = (int) size.width;
+     int h = (int) size.height;
+ 
