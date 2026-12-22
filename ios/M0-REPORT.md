@@ -54,3 +54,9 @@ The supplied storage contract SHA-256 is `736e55c636fd9fb3789d7c635b4f8a0f843558
 - Read v3 brief and the sibling Wesnoth fix at `0a5740346742f84e0e29755b14967dd18db7aac5`. Its device-verified fix requires both `UIApplicationSceneManifest` and SDL's `SDLUIKitSceneDelegate` plus attaching SDL's window to the connected `UIWindowScene`.
 - Added that scene manifest to the probe and brought the sibling's pinned SDL2 overlay port, including its UIScene patch, into `ios/overlay-ports/sdl2`; dependency script now selects the overlay. This is source preparation only; it has not yet been rebuilt, signed, installed, or device-verified.
 - Next admitted checkpoint: rebuild SDL2/probe with the overlay, then run the existing GUI sign/install route and verify launch on the iPhone. M0 verdict remains pending; shader coverage, representative rendering, lifecycle cycles, ANGLE, device screenshot, iPad, and remote push remain outstanding.
+
+### 2026-12-22 continuation (v4, admitted coding job)
+
+- Verified the live coding job `20261222T103833-a5d0a386` is running for task `6jFFrfC9rc2CJMWR`, under reservation generation `ace737d1c2c34b1cae7ae8dc7fc79e67`; storage contract is at `../storage-contract.json`.
+- Packet A begins with rebuilding the current UIScene SDL overlay and the probe. Packet B follows on the same physical device run path after launch is proven.
+- Prior job `20261222T103442-452735f1` ended `failed_children`; its prior process was stopped and is not being replayed. This v4 job is distinct and currently admitted.
