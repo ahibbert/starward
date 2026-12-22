@@ -10,6 +10,7 @@ export ACLOCAL_PATH=/Volumes/Mac-Development/MacMini/wesnoth-revival/tools/gnu/s
 export TMPDIR="$BUILD/tmp"
 export VCPKG_DOWNLOADS="$TOOLS/vcpkg-downloads"
 export VCPKG_DEFAULT_BINARY_CACHE="$BUILD/cache"
+cd "$ROOT/ios/manifest"
 "$VCPKG/vcpkg" install --triplet arm64-ios \
   --overlay-triplets="$ROOT/ios/overlay-triplets" \
   --overlay-ports="$ROOT/ios/overlay-ports" \

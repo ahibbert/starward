@@ -60,3 +60,16 @@ The supplied storage contract SHA-256 is `736e55c636fd9fb3789d7c635b4f8a0f843558
 - Verified the live coding job `20261222T103833-a5d0a386` is running for task `6jFFrfC9rc2CJMWR`, under reservation generation `ace737d1c2c34b1cae7ae8dc7fc79e67`; storage contract is at `../storage-contract.json`.
 - Packet A begins with rebuilding the current UIScene SDL overlay and the probe. Packet B follows on the same physical device run path after launch is proven.
 - Prior job `20261222T103442-452735f1` ended `failed_children`; its prior process was stopped and is not being replayed. This v4 job is distinct and currently admitted.
+
+### 2026-12-22 continuation (v4 Packet A result)
+
+- Rebuilt SDL2 2.32.10 port-version 1 from `ios/overlay-ports/sdl2`; vcpkg confirmed `0005-uiscene-lifecycle.patch` was applied. The probe manifest is now selected by running vcpkg from `ios/manifest` in `build-probe-deps.sh`.
+- Rebuilt and packaged `../build/Starward.app`, then invoked `io.starward.sign` through `launchctl kickstart gui/501/io.starward.sign`. Install succeeded. The GUI route's console client remained attached after its 30-second capture interval; terminating that owned client allowed the agent to close while leaving the app running on-device.
+- Packet A launch proof: iPhone 16 Pro Max UDID `00008140-000C31683A01801C`, process `StarwardM0Probe` PID 99470 remained alive. Captured console is `../artifacts/iphone-console.log`; screenshot captured while the process was alive is `../artifacts/iphone-native-probe-presented.png` (1320×2868).
+- Console evidence: GL ES 3.0 / GLSL ES 3.00, max texture size 16384, array layers 2048; all 11 programs logged `LINK=OK`; first frame 178.431 ms. SDL/UIKit emitted unbalanced appearance transition warnings.
+
+### 2026-12-22 continuation (v4 Packet B disposition)
+
+- Packet B is **not complete**. The current on-device image is still the minimal diagnostic draw. It does not render the required palette-swizzled ship over a starfield, translucent effect sprite, ring, bitmap-font text, or clipped offscreen panel with saved/restored framebuffer binding. No default-FBO id was logged, and ten background/return cycles were not exercised.
+- The same evidence log confirms successful compile/link of the 11 unchanged game shader pairs through the probe's compile/link flow and captures GL strings, limits and first-frame time. However, the probe does not yet reproduce every `Shader.cpp` behavior or log shader-pair compile results separately.
+- The exact remaining Packet B blockers are probe implementation and lifecycle interaction coverage, not an iPhone launch crash. No ANGLE work was started. M0 verdict remains pending ANGLE pending completion of Packet B and its evidence.
