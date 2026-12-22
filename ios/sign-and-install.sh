@@ -22,6 +22,12 @@ codesign -f -s "$IDENTITY" --entitlements /tmp/starward-entitlements.plist --tim
 codesign -v "$APP"
 xcrun devicectl device install app --device "$DEVICE" "$APP"
 xcrun devicectl device process launch --device "$DEVICE" --terminate-existing --console com.pebblerocket.starward > "$W/artifacts/m1-iphone-console.log" 2>&1 &
-P=$!; sleep 30; kill "$P" 2>/dev/null || true; wait "$P" 2>/dev/null || true
+P=$!
+# Capture while the app process is still presenting; devicectl terminates it
+# when the console stream is closed below.
+sleep 8
+xcrun devicectl device capture screenshot --device "$DEVICE" --destination "$W/artifacts/m1-phonefit-after.png" --timeout 30
+sleep 22
+kill "$P" 2>/dev/null || true; wait "$P" 2>/dev/null || true
 echo "=== LAUNCH OUTPUT ==="; cat "$W/artifacts/m1-iphone-console.log"
 echo "=== END $(date) ==="

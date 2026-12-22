@@ -72,6 +72,9 @@ project("Endless Sky" VERSION 0.11.4
 	DESCRIPTION "Space exploration, trading, and combat game."
 	HOMEPAGE_URL https://endless-sky.github.io/
 	LANGUAGES CXX)
+if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+	enable_language(OBJCXX)
+endif()
 
 # Find the needed library dependencies.
 if(ES_USE_SDL3)

@@ -42,6 +42,8 @@ public:
 	// Last known drawable width & height.
 	static int DrawWidth();
 	static int DrawHeight();
+	static int SafeInsetLeft();
+	static int SafeInsetTop();
 
 	static bool IsInFocus();
 	static bool IsMaximized();

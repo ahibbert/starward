@@ -14,7 +14,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 */
 
 #include "GameWindow.h"
-
 #include "Logger.h"
 #include "Screen.h"
 
@@ -24,6 +23,12 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "opengl.h"
 #include "SDL.h"
+
+#ifdef __APPLE__
+#ifdef ES_GLES
+extern "C" void ES_GetSafeAreaInsets(SDL_Window *, float *, float *, float *, float *);
+#endif
+#endif
 
 #include <cstring>
 #include <sstream>
@@ -42,6 +47,8 @@ namespace {
 	int height = 0;
 	int drawWidth = 0;
 	int drawHeight = 0;
+	int safeInsetLeft = 0;
+	int safeInsetTop = 0;
 	bool supportsAdaptiveVSync = false;
 
 	// Logs SDL errors and returns true if found
@@ -167,6 +174,15 @@ bool GameWindow::Init(bool headless)
 	// Make the window just slightly smaller than the monitor resolution.
 	int maxWidth = mode.w;
 	int maxHeight = mode.h;
+#ifdef __APPLE__
+#ifdef ES_GLES
+	// UIKit reports the device's portrait mode during SDL startup even though
+	// this app only supports landscape. Create the initial SDL bounds landscape
+	// too, so the game does not start with a portrait logical canvas.
+	if(maxWidth < maxHeight)
+		std::swap(maxWidth, maxHeight);
+#endif
+#endif
 	if(maxWidth < minWidth || maxHeight < minHeight)
 		Logger::Log("Monitor resolution is too small! Minimal requirement is "
 			+ to_string(minWidth) + 'x' + to_string(minHeight)
@@ -380,10 +396,25 @@ void GameWindow::AdjustViewport(bool noResizeEvent)
 		height = windowHeight;
 	}
 
-	// Round the window size up to a multiple of 2, even if this
-	// means one pixel of the display will be clipped.
-	int roundWidth = (windowWidth + 1) & ~1;
-	int roundHeight = (windowHeight + 1) & ~1;
+	// iOS lays out the game's canvas inside UIKit's safe area so edge-anchored
+	// menu panels and controls clear the camera housing and home indicator.
+	int insetLeft = 0, insetTop = 0, insetRight = 0, insetBottom = 0;
+#ifdef __APPLE__
+#ifdef ES_GLES
+	float top = 0.f, left = 0.f, bottom = 0.f, right = 0.f;
+	ES_GetSafeAreaInsets(mainWindow, &top, &left, &bottom, &right);
+	Logger::Log("iOS safe area points top=" + std::to_string(top) + " left=" + std::to_string(left)
+		+ " bottom=" + std::to_string(bottom) + " right=" + std::to_string(right)
+		+ " window=" + std::to_string(windowWidth) + "x" + std::to_string(windowHeight), Logger::Level::INFO);
+	insetLeft = static_cast<int>(left + 0.5f); insetTop = static_cast<int>(top + 0.5f);
+	insetRight = static_cast<int>(right + 0.5f); insetBottom = static_cast<int>(bottom + 0.5f);
+#endif
+#endif
+	safeInsetLeft = insetLeft; safeInsetTop = insetTop;
+	int contentWidth = max(2, windowWidth - insetLeft - insetRight);
+	int contentHeight = max(2, windowHeight - insetTop - insetBottom);
+	int roundWidth = (contentWidth + 1) & ~1;
+	int roundHeight = (contentHeight + 1) & ~1;
 	Screen::SetRaw(roundWidth, roundHeight, noResizeEvent);
 
 	if(!context)
@@ -395,9 +426,21 @@ void GameWindow::AdjustViewport(bool noResizeEvent)
 
 	// Set the viewport to go off the edge of the window, if necessary, to get
 	// everything pixel-aligned.
-	drawWidth = (drawWidth * roundWidth) / windowWidth;
-	drawHeight = (drawHeight * roundHeight) / windowHeight;
-	glViewport(0, 0, drawWidth, drawHeight);
+	int drawableWidth = drawWidth;
+	int drawableHeight = drawHeight;
+	int pixelLeft = (drawableWidth * insetLeft) / windowWidth;
+	int pixelBottom = (drawableHeight * insetBottom) / windowHeight;
+	drawWidth = (drawableWidth * roundWidth) / windowWidth;
+	drawHeight = (drawableHeight * roundHeight) / windowHeight;
+	glViewport(pixelLeft, pixelBottom, drawWidth, drawHeight);
+#ifdef __APPLE__
+#ifdef ES_GLES
+	Logger::Log("iOS safe area drawable px left=" + std::to_string(pixelLeft)
+		+ " bottom=" + std::to_string(pixelBottom) + " viewport=" + std::to_string(drawWidth)
+		+ "x" + std::to_string(drawHeight) + " drawable=" + std::to_string(drawableWidth)
+		+ "x" + std::to_string(drawableHeight), Logger::Level::INFO);
+#endif
+#endif
 }
 
 
@@ -481,6 +524,9 @@ int GameWindow::DrawHeight()
 {
 	return drawHeight;
 }
+
+int GameWindow::SafeInsetLeft() { return safeInsetLeft; }
+int GameWindow::SafeInsetTop() { return safeInsetTop; }
 
 
 

@@ -14,6 +14,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 */
 
 #include "UI.h"
+#include "GameWindow.h"
 
 #include "audio/Audio.h"
 #include "Command.h"
@@ -50,13 +51,13 @@ bool UI::Handle(const SDL_Event &event)
 					event.motion.yrel * 100. / Screen::Zoom());
 			else
 				handled = (*it)->DoHover(
-					Screen::Left() + event.motion.x * 100 / Screen::Zoom(),
-					Screen::Top() + event.motion.y * 100 / Screen::Zoom());
+					Screen::Left() + (event.motion.x - GameWindow::SafeInsetLeft()) * 100 / Screen::Zoom(),
+					Screen::Top() + (event.motion.y - GameWindow::SafeInsetTop()) * 100 / Screen::Zoom());
 		}
 		else if(event.type == SDL_MOUSEBUTTONDOWN)
 		{
-			int x = Screen::Left() + event.button.x * 100 / Screen::Zoom();
-			int y = Screen::Top() + event.button.y * 100 / Screen::Zoom();
+			int x = Screen::Left() + (event.button.x - GameWindow::SafeInsetLeft()) * 100 / Screen::Zoom();
+			int y = Screen::Top() + (event.button.y - GameWindow::SafeInsetTop()) * 100 / Screen::Zoom();
 			if(event.button.button == SDL_BUTTON_LEFT)
 				handled = (*it)->ZoneClick(Point(x, y));
 			if(!handled)
@@ -64,8 +65,8 @@ bool UI::Handle(const SDL_Event &event)
 		}
 		else if(event.type == SDL_MOUSEBUTTONUP)
 		{
-			int x = Screen::Left() + event.button.x * 100 / Screen::Zoom();
-			int y = Screen::Top() + event.button.y * 100 / Screen::Zoom();
+			int x = Screen::Left() + (event.button.x - GameWindow::SafeInsetLeft()) * 100 / Screen::Zoom();
+			int y = Screen::Top() + (event.button.y - GameWindow::SafeInsetTop()) * 100 / Screen::Zoom();
 			handled = (*it)->DoRelease(x, y, static_cast<MouseButton>(event.button.button));
 		}
 		else if(event.type == SDL_MOUSEWHEEL)
@@ -313,7 +314,7 @@ Point UI::GetMouse()
 	mouse_pos_t x = 0;
 	mouse_pos_t y = 0;
 	SDL_GetMouseState(&x, &y);
-	return Screen::TopLeft() + Point(x, y) * (100. / Screen::Zoom());
+	return Screen::TopLeft() + Point(x - GameWindow::SafeInsetLeft(), y - GameWindow::SafeInsetTop()) * (100. / Screen::Zoom());
 }
 
 

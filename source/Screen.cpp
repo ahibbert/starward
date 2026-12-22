@@ -96,8 +96,16 @@ void Screen::SetZoom(int percent, bool noEvent)
 	int minZoomX = 100 * RAW_WIDTH / MIN_WIDTH;
 	int minZoomY = 100 * RAW_HEIGHT / MIN_HEIGHT;
 	int minZoom = min(minZoomX, minZoomY);
-	// Never go below 100% zoom, no matter how small the window is
-	minZoom = max(minZoom, 100);
+	// iOS safe areas can leave less than the desktop minimum UI width/height.
+	// Allow the automatic fit to shrink to 80% there so edge-anchored panels
+	// remain inside the usable rect. Desktop zoom remains clamped at 100%.
+	int minimumZoom = 100;
+#ifdef __APPLE__
+#ifdef ES_GLES
+	minimumZoom = 80;
+#endif
+#endif
+	minZoom = max(minZoom, minimumZoom);
 	// Use increments of 10, like the user setting
 	minZoom -= minZoom % 10;
 	EFFECTIVE_ZOOM = min(minZoom, UserZoom());
