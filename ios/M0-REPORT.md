@@ -73,3 +73,8 @@ The supplied storage contract SHA-256 is `736e55c636fd9fb3789d7c635b4f8a0f843558
 - Packet B is **not complete**. The current on-device image is still the minimal diagnostic draw. It does not render the required palette-swizzled ship over a starfield, translucent effect sprite, ring, bitmap-font text, or clipped offscreen panel with saved/restored framebuffer binding. No default-FBO id was logged, and ten background/return cycles were not exercised.
 - The same evidence log confirms successful compile/link of the 11 unchanged game shader pairs through the probe's compile/link flow and captures GL strings, limits and first-frame time. However, the probe does not yet reproduce every `Shader.cpp` behavior or log shader-pair compile results separately.
 - The exact remaining Packet B blockers are probe implementation and lifecycle interaction coverage, not an iPhone launch crash. No ANGLE work was started. M0 verdict remains pending ANGLE pending completion of Packet B and its evidence.
+
+### Wrap-up route status
+
+- Requested GUI push could not be performed: `/Users/aydinsareff-hibbert/starward-push.sh` and LaunchAgent `io.starward.push` are absent (`launchctl print gui/501/io.starward.push` reports no such service). Local commits are retained on `starward/0.11.4-ios`; remote head was not verified.
+- No native M0 acceptance or ANGLE verdict is claimed. Packet B remains the outstanding source/device work described above.
