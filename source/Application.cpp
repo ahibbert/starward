@@ -35,6 +35,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "MainPanel.h"
 
 #if defined(__APPLE__) && defined(ES_GLES)
+extern "C" void ES_LogUIKitState(SDL_Window *, const char *);
 namespace {
 	Uint32 mobileFastForwardEvent = 0;
 }
@@ -358,6 +359,12 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 		SDL_Event event;
 		while(SDL_PollEvent(&event))
 		{
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+			if(event.type == SDL_WINDOWEVENT && (event.window.event == SDL_WINDOWEVENT_RESIZED
+				|| event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED))
+				Logger::Log("iOS event " + string(event.window.event == SDL_WINDOWEVENT_RESIZED ? "RESIZED " : "SIZE_CHANGED ")
+					+ to_string(event.window.data1) + "x" + to_string(event.window.data2), Logger::Level::INFO);
+#endif
 #if defined(__APPLE__) && defined(ES_GLES)
 			if(mobileFastForwardEvent && event.type == mobileFastForwardEvent)
 			{
@@ -539,11 +546,42 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 		string gpuLoadString;
 		string memoryString;
 		bool isPerformanceDisplayReady = false;
+		// DIAGNOSTIC KBDIAG — REMOVE BEFORE SHIPPING.
+#if defined(__APPLE__) && defined(ES_GLES)
+		const Uint32 kbdiagStart = SDL_GetTicks();
+		bool kbdiagStarted = false, kbdiagDuring = false, kbdiagStopped = false, kbdiagAfter = false;
+#endif
 		int step = 0;
 		int drawStep = 0;
 
 		while(!menuPanels.IsDone())
 		{
+#if defined(__APPLE__) && defined(ES_GLES)
+			Uint32 kbdiagElapsed = SDL_GetTicks() - kbdiagStart;
+			if(!kbdiagStarted && kbdiagElapsed >= 6000)
+			{
+				kbdiagStarted = true;
+				Logger::Log("KBDIAG cycle start", Logger::Level::INFO);
+				ES_LogUIKitState(SDL_GetKeyboardFocus(), "kbdiag-before");
+				SDL_StartTextInput();
+			}
+			if(kbdiagStarted && !kbdiagDuring && kbdiagElapsed >= 9000)
+			{
+				kbdiagDuring = true;
+				ES_LogUIKitState(SDL_GetKeyboardFocus(), "kbdiag-during");
+			}
+			if(kbdiagStarted && !kbdiagStopped && kbdiagElapsed >= 12000)
+			{
+				kbdiagStopped = true;
+				SDL_StopTextInput();
+				Logger::Log("KBDIAG cycle stop", Logger::Level::INFO);
+			}
+			if(kbdiagStopped && !kbdiagAfter && kbdiagElapsed >= 14000)
+			{
+				kbdiagAfter = true;
+				ES_LogUIKitState(SDL_GetKeyboardFocus(), "kbdiag-after");
+			}
+#endif
 			if(++step == 60)
 				step = 0;
 			if(toggleTimeout)
