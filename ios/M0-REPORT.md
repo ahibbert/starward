@@ -18,7 +18,8 @@ Run started 2026-12-22. Stage 1 dependency qualification is in progress. No iOS 
 
 - Checked out vcpkg at the exact required baseline `a3476c776ee5604e46bc6f71845a5e35026e1865` under `../tools/vcpkg`; bootstrap is underway.
 - Added an iOS arm64 chainload toolchain and `arm64-ios` overlay triplet, plus a small probe manifest for SDL2, libpng and libjpeg-turbo.
-- Dependency port resolution/build and full-game configure are pending. Lock versions and port tree revisions after vcpkg completes.
+- Successfully built and installed SDL2 2.32.10, libpng 1.6.50, libjpeg-turbo 3.1.2, and transitive zlib 1.3.1 for arm64-ios. All baseline port versions are port-version 0; ABI hashes and evidence path are in `ios/DEPENDENCIES.md`.
+- Full game iOS/GLES configuration ran with the brief's requested flags and found SDL2, PNG, and JPEG. It stopped at missing libavif (`CMakeLists.txt:86`); this and subsequent full-engine media/audio dependencies are explicitly out of scope for M0. Stage 1 dependency qualification is complete.
 
 ### Stage 2 — shader probe
 
