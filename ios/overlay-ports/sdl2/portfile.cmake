@@ -10,6 +10,7 @@ vcpkg_from_github(
         cxx-linkage-pkgconfig.diff
         0005-uiscene-lifecycle.patch
         0006-uikit-keyboard-view-center.patch
+        0007-uikit-computeviewframe-no-transpose.patch
 )
 
 string(COMPARE EQUAL "${VCPKG_LIBRARY_LINKAGE}" "static" SDL_STATIC)
