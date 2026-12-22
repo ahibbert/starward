@@ -47,3 +47,10 @@ Resumed under `CODEX-M0-BRIEF-V2.md`; the live Todoist owner task `6jFFrfC9rc2CJ
 The supplied storage contract SHA-256 is `736e55c636fd9fb3789d7c635b4f8a0f84355830cd6d0d3ce53ed53a673e06f8`; live preflight at 2026-12-22 reports `valid: true` for the pinned volume and all declared routes. Stage 1 remains unrun. A direct invocation of `development_storage.py` was denied by the filesystem executable bit, so that check was not represented as a pass. No device probe or graphics verdict exists.
 
 **Blocking decision needed:** host execution policy must either accept this owner-commissioned interactive session as an exception to phase admission, or the v2 no-phase ruling must be superseded so an exact phase can be prepared and registered. Until resolved, M0 cannot proceed to build or device execution. No source pin changed.
+
+### 2026-12-22 continuation (v3)
+
+- Confirmed live Mac Code reservation `ace737d1c2c34b1cae7ae8dc7fc79e67` is still held for this task; coordinator shows a running process, so the owner-checkpoint event does not indicate a released reservation.
+- Read v3 brief and the sibling Wesnoth fix at `0a5740346742f84e0e29755b14967dd18db7aac5`. Its device-verified fix requires both `UIApplicationSceneManifest` and SDL's `SDLUIKitSceneDelegate` plus attaching SDL's window to the connected `UIWindowScene`.
+- Added that scene manifest to the probe and brought the sibling's pinned SDL2 overlay port, including its UIScene patch, into `ios/overlay-ports/sdl2`; dependency script now selects the overlay. This is source preparation only; it has not yet been rebuilt, signed, installed, or device-verified.
+- Next admitted checkpoint: rebuild SDL2/probe with the overlay, then run the existing GUI sign/install route and verify launch on the iPhone. M0 verdict remains pending; shader coverage, representative rendering, lifecycle cycles, ANGLE, device screenshot, iPad, and remote push remain outstanding.
