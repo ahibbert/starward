@@ -11,7 +11,7 @@
 #include <vector>
 #include <streambuf>
 #include <cstdio>
-class TeeBuf : public std::streambuf { std::streambuf *a,*b; public: TeeBuf(std::streambuf*x,std::streambuf*y):a(x),b(y){} int overflow(int c) override { if(c==EOF)return !EOF; int x=a->sputc(c),y=b->sputc(c);return x==EOF||y==EOF?EOF:c;} int sync() override {int ra=a->pubsync();int rb=b->pubsync();return ra||rb;}};
+class TeeBuf : public std::streambuf { std::streambuf *a,*b; public: TeeBuf(std::streambuf*x,std::streambuf*y):a(x),b(y){} int overflow(int c) override { if(c==EOF)return !EOF; int x=a->sputc(c),y=b->sputc(c);b->pubsync();return x==EOF||y==EOF?EOF:c;} int sync() override {int ra=a->pubsync();int rb=b->pubsync();return ra||rb;}};
 static std::ofstream probeLog;
 static void flushProbeLog(){if(probeLog.is_open())probeLog.flush();}
 static std::string readFile(const std::string&p){std::ifstream f(p);std::ostringstream s;s<<f.rdbuf();return s.str();}
