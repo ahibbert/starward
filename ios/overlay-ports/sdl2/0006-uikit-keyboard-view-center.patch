@@ -1,0 +1,22 @@
+--- a/src/video/uikit/SDL_uikitviewcontroller.m
++++ b/src/video/uikit/SDL_uikitviewcontroller.m
+@@ -551,7 +551,18 @@
+     frame.origin.x += offset.x;
+     frame.origin.y += offset.y;
+ 
+-    self.view.frame = frame;
++    /* Starward (0006): move the view by its center instead of assigning its
++     * frame. In landscape the SDL view carries UIKit's rotation transform,
++     * and assigning frame on a transformed view is invalid: UIKit
++     * back-computes the bounds from the frame and the view returns with
++     * portrait bounds (440x956), which flips the SDL window and drawable to
++     * portrait and latches there — the game renders into a narrow column
++     * that never recovers when the keyboard hides. For a fullscreen SDL
++     * window the computed frame's size always equals the view's current
++     * bounds, so only the position needs to move, and center is the
++     * transform-safe way to move a rotated view. The keyboard offset shift
++     * (keeping the text input rect visible) is preserved unchanged. */
++    self.view.center = CGPointMake(CGRectGetMidX(frame), CGRectGetMidY(frame));
+ }
+ 
+ - (void)setKeyboardHeight:(int)height

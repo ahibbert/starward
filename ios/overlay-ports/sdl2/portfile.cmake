@@ -9,6 +9,7 @@ vcpkg_from_github(
         alsa-dep-fix.patch
         cxx-linkage-pkgconfig.diff
         0005-uiscene-lifecycle.patch
+        0006-uikit-keyboard-view-center.patch
 )
 
 string(COMPARE EQUAL "${VCPKG_LIBRARY_LINKAGE}" "static" SDL_STATIC)
