@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.25)
+project(StarwardM0Probe LANGUAGES C CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(SDL2 CONFIG REQUIRED)
+add_executable(StarwardM0Probe main.cpp)
+target_link_libraries(StarwardM0Probe PRIVATE SDL2::SDL2main SDL2::SDL2 "-framework OpenGLES" "-framework UIKit")
+target_compile_definitions(StarwardM0Probe PRIVATE ES_GLES=1)
+target_compile_options(StarwardM0Probe PRIVATE -fobjc-arc)

@@ -23,15 +23,16 @@ Run started 2026-12-22. Stage 1 dependency qualification is in progress. No iOS 
 
 ### Stage 2 — shader probe
 
-Not started. Both ANGLE and native GLES device probe results are pending.
+Started native GLES probe implementation under `ios/probe/`. It builds for arm64 iOS and packages/signs/installs on the iPhone. Two launches terminated with signal 5 before shader/link/GL log output was captured; see `~/starward-sign.log`. A device screenshot is retained at `../artifacts/iphone-native-probe.png`, but it does not establish that the probe presented. The current draw is only a minimal diagnostic (not the required representative scene), lifecycle ×10 and offscreen tests are not implemented, and ANGLE remains pending. Stage 2 is blocked on isolating the native startup/termination failure and completing the required probe coverage.
 
 ### Stage 3 — device run
 
-Not started. Device install, console evidence and screenshot are pending.
+- Probe app installed on iPhone UDID `00008140-000C31683A01801C` using the GUI LaunchAgent route; install reported success.
+- Launch attempts terminated with signal 5 before usable probe logs. No accepted scene screenshot or runtime shader results. iPad and ANGLE were not attempted.
 
 ## Verdict
 
-Pending physical iPhone evidence. The M0 hard exit criterion has not been met.
+Pending physical iPhone evidence. The M0 hard exit criterion has not been met. No backend verdict is claimed.
 
 ## Superseded checkpoints
 
