@@ -92,3 +92,9 @@ The supplied storage contract SHA-256 is `736e55c636fd9fb3789d7c635b4f8a0f843558
 - Updated `ios/probe/main.cpp` to synthesize the shader version prefix using the live `GL_SHADING_LANGUAGE_VERSION`, following `Shader.cpp` digit extraction and ` es` suffix behavior, and to log vertex/fragment compile outcomes separately from program link outcomes.
 - Rebuilt the probe successfully in the foreground with `./ios/build-probe.sh`; the build completed with 28 existing iOS OpenGLES deprecation warnings and no errors.
 - Packet B remains incomplete: the current draw loop is still the diagnostic clear/scissor, and it does not implement game starfield/sprite/font/ring/renderBuffer drawing, FBO save/restore, or ten successful lifecycle cycles. The requested new console and scene screenshot are not yet present. No Packet B device run was performed.
+
+### 2026-12-22 continuation (probe diagnostics)
+
+- Committed the prior probe source transition and deletion of `ios/probe/main.cpp` as `9ec75678b`.
+- Added a second logging sink to the probe that writes GL strings, shader compile/link records, texture dimensions/format, FBO bindings and frame diagnostics to `Documents/iphone-native-console.log`, intended for retrieval through the appDataContainer domain. The initial preference-directory retrieval attempt returned device error 7005 (file absent); logging was moved to Documents and the revised probe builds successfully.
+- Current iPhone capture `../artifacts/iphone-native-scene.png` is not representative-scene evidence: visual inspection showed flat tan/black regions. The app-container log has not yet been retrieved for the revised build. Ten background/return cycles have not been implemented or verified. Stage 2/3 remain incomplete; overall M0 verdict is pending ANGLE.
