@@ -1,4 +1,4 @@
-add_library(EndlessSkyLib OBJECT)
+add_library(EndlessSkyLib STATIC)
 
 # Set the appropriate compiler flags.
 target_include_directories(EndlessSkyLib PUBLIC "${LIBMAD_INCLUDE_DIR}")
@@ -14,6 +14,8 @@ endif()
 # Every source file (and header file) should be listed here, except main.cpp.
 # If you add a new file, add it to this list.
 target_sources(EndlessSkyLib PRIVATE
+	Application.cpp
+	Application.h
 	AI.cpp
 	AI.h
 	Account.cpp

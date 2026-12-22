@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+APP="$ROOT/../build/ios-engine-configure/endless-sky.app"
+for dir in data images shaders sounds; do
+  rm -rf "$APP/$dir"
+  cp -R "$ROOT/$dir" "$APP/$dir"
+done
+for file in copyright license.txt changelog; do cp "$ROOT/$file" "$APP/$file"; done
+python3 - "$ROOT" "$APP" <<'PY'
+from pathlib import Path
+import hashlib,sys
+root,app=map(Path,sys.argv[1:])
+rows=[]
+for d in ('data','images','shaders','sounds'):
+ for p in sorted((app/d).rglob('*')):
+  if p.is_file(): rows.append((p.relative_to(app).as_posix(),p.stat().st_size,hashlib.sha256(p.read_bytes()).hexdigest()))
+manifest=app/'content-manifest.tsv'
+manifest.write_text('path\tbytes\tsha256\n'+''.join(f'{a}\t{b}\t{c}\n' for a,b,c in rows))
+print(f'RUNTIME_FILES={len(rows)} RUNTIME_BYTES={sum(b for _,b,_ in rows)}')
+print(f'MANIFEST={manifest}')
+PY
