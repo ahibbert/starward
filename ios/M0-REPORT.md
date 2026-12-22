@@ -16,7 +16,9 @@ Run started 2026-12-22. Stage 1 dependency qualification is in progress. No iOS 
 
 ### Stage 1 — dependency qualification
 
-Not yet run. Next: pin vcpkg to manifest baseline `a3476c776ee5604e46bc6f71845a5e35026e1865`, add iOS toolchain/triplet and configure/build SDL2 2.32.10, libpng and libjpeg-turbo. Full engine audio/media dependencies are out of scope; record blockers if encountered.
+- Checked out vcpkg at the exact required baseline `a3476c776ee5604e46bc6f71845a5e35026e1865` under `../tools/vcpkg`; bootstrap is underway.
+- Added an iOS arm64 chainload toolchain and `arm64-ios` overlay triplet, plus a small probe manifest for SDL2, libpng and libjpeg-turbo.
+- Dependency port resolution/build and full-game configure are pending. Lock versions and port tree revisions after vcpkg completes.
 
 ### Stage 2 — shader probe
 
@@ -30,13 +32,13 @@ Not started. Device install, console evidence and screenshot are pending.
 
 Pending physical iPhone evidence. The M0 hard exit criterion has not been met.
 
-## Run checkpoint (2026-12-22 21:15 AEDT)
+## Superseded checkpoints
 
 The installed Mac Code bridge reports the queue empty and unreserved, with native build, signing/delivery, and coding capabilities marked as recorded capabilities rather than automatic admission. No build was submitted in this checkpoint. The worker requires a fresh owner reservation and exact admitted job/resource contract; these have not yet been prepared, so dependency installation and device work remain unstarted. The storage guard is currently satisfied for the 10 GiB floor but reports the internal 50 GB target unmet. This is not treated as a build failure or a reason to fall back from the external SSD.
 
 Immediate next action: prepare a finite, source-pinned Stage 1 native job contract under the SSD and claim a short reservation before creating vcpkg/build outputs. Keep install/build roots on the external SSD and declare any unavoidable internal writes. Do not claim a graphics verdict until a physical iPhone probe presents and the required evidence is captured.
 
-## Run checkpoint (2026-12-22 21:20 AEDT)
+The following earlier admission checkpoints are retained for history only; their blockers were superseded by the explicit v2 owner-commissioned-session ruling and admitted job.
 
 Resumed under `CODEX-M0-BRIEF-V2.md`; the live Todoist owner task `6jFFrfC9rc2CJMWR` is active and explicitly commissions this M0 work. The brief's working-mode ruling says not to prepare phase contracts. Current installed host coordinator guidance (`Tools/queue-efficiency-v1/CLIENTS.md` and `PREPARED-PHASES.md`) still requires exact registered phase contracts and existing Mac Code CLI/worker control for coding, native builds, signing and device work. Current coordinator status is fresh and reports unreserved/empty. These requirements conflict at the admission boundary. I have not created build outputs, submitted work, or bypassed the queue.
 

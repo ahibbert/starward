@@ -1,0 +1,10 @@
+{
+  "name": "starward-m0-probe",
+  "version-string": "0.1.0",
+  "dependencies": [
+    { "name": "sdl2", "version>=" : "2.32.10" },
+    "libpng",
+    "libjpeg-turbo"
+  ],
+  "builtin-baseline": "a3476c776ee5604e46bc6f71845a5e35026e1865"
+}
