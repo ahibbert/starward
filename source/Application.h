@@ -8,3 +8,8 @@ Foundation, either version 3 of the License, or (at your option) any later versi
 #pragma once
 
 int RunApplication(int argc, char *argv[]);
+
+#if defined(__APPLE__) && defined(ES_GLES)
+// Queue a fast-forward toggle through the normal application event loop.
+void ToggleFastForwardFromTouch();
+#endif

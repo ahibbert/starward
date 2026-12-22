@@ -1,0 +1,3352 @@
+pilot "M2 Carrier" Combat
+"original name" "M2 Carrier" Combat
+date 16 11 3013
+"system entry method" takeoff
+system Rutilicus
+planet "New Boston"
+clearance
+playtime 0
+"idle time" 0
+"flagship index" -1
+"map coloring" -6
+"map zoom" 0
+"reputation with"
+	Aberrant -1000
+	Alpha -1000
+	Author 1
+	Avgi 1
+	"Avgi (Consonance)" 1
+	"Avgi (Dissonance Angry)" 0
+	"Avgi (Dissonance)" 1
+	"Avgi (Twilight Guard)" 1
+	"Avgi (Wandering Fleet)" 0
+	"Bad Trip" -1000
+	Bounty -1000
+	"Bounty (Disguised)" 1
+	"Bounty Hunter" -1000
+	Builder 0
+	Bunrodea 1
+	"Bunrodea (Erabu)" 1
+	"Bunrodea (Guard)" -1
+	"Bunrodea (Megasa)" 1
+	Coalition 1
+	Conlatio 0
+	Deep -1000
+	"Deep Security" 1
+	Derelict 0
+	"Derelict (Boardable)" -1
+	Drak 1
+	"Drak (Hostile)" -1000
+	"Drak (Incipias)" 1
+	"Ember Waste" 1
+	"Escort (Betraying)" 10
+	"Free Worlds" 1
+	Gegno 0
+	"Gegno Scin" 0
+	"Gegno Scin (Combative)" -1
+	"Gegno Scin (Neutral)" 0
+	"Gegno Vi" 0
+	"Gegno Vi (Combative)" -1
+	"Gegno Vi (Duelist A)" 0
+	"Gegno Vi (Duelist B)" 0
+	"Gegno Vi (Neutral)" 0
+	Hai 0
+	"Hai (Unfettered Challenger)" -1000
+	"Hai (Unfettered Civilians)" 10
+	"Hai (Unfettered Wanderer Tribute)" 0
+	"Hai (Unfettered)" -1000
+	"Hai (Wormhole Access)" 0
+	"Hai Merchant" 0
+	"Hai Merchant (Human)" 0
+	"Hai Merchant (Sympathizers)" 0
+	Heliarch 1
+	"Heliarch Test Dummy" -1000
+	Hicemus 0
+	"High Houses (Unknown)" -999
+	"House Aqrabe" 0
+	"House Chydiyi" 0
+	"House Kaatrij" 0
+	"House Myurej" 0
+	"House Seineq" 0
+	"House Sioeora" 0
+	"Incipias Civilian" 0
+	Independent 10
+	"Independent (Killable)" 10
+	"Indigenous Lifeform" 1
+	"Indigenous Lifeform (Acheron)" 1
+	"Indigenous Lifeform (Astral)" 1
+	"Indigenous Lifeform (Subsidurial)" 1
+	"Indigenous Lifeform (Tree Two)" 1
+	"Indigenous Lifeform (Tree)" 1
+	Ka'het -1
+	"Ka'het (Infighting)" -1
+	Ka'sei 1
+	"Ka'sei (12.2)" 10
+	"Ka'sei (Patir 18)" 1
+	"Kor Efret" 1
+	"Kor Mereti" -1000
+	"Kor Mereti (Hostile)" -1000
+	"Kor Sestor" -1000
+	Korath -10
+	"Korath (Civilian)" 1
+	"Korath Nanobots" -1000
+	Lunarium 1
+	"Lunarium (Hidden)" 1
+	"Magic Asteroid" 10
+	"Magic Asteroid (Disabled)" -0.01
+	"Magic Asteroid (Patir 12.2)" 10
+	Marauder 1
+	Merchant 10
+	"Merchant (Hostile)" -10
+	Militia 0
+	"Navy (Oathkeeper)" 100
+	"Navy Intelligence" 0
+	Neutral 1
+	"New Houses" 0
+	"Old Houses" 0
+	Parrot 1
+	"People's Houses" 0
+	"People's Houses (Hostile)" -10
+	Pirate -10
+	"Pirate (Rival)" -10
+	Predecessor 0
+	Pug 1
+	"Pug (Wanderer)" 1
+	Quarg 1
+	"Quarg (Gegno)" 1
+	"Quarg (Hai)" 1
+	"Quarg (Incipias)" 1
+	"Quarg (Kor Efret)" 1
+	Remnant 1
+	"Remnant (Postverta)" 1
+	"Remnant (Research)" 1
+	Republic 2
+	"Republic (Friendly)" 2
+	Rulei 0
+	"Scar's Legion" 10
+	"Scar's Legion (Killable)" -1000
+	Sheragi 1
+	"Silent Ones" 1
+	"Solitude Enforcer" -999
+	Successor 0
+	Syndicate 2
+	"Syndicate (Extremist)" -1000
+	"Syndicate (Hostile)" -1000
+	"Team Blue" -1000
+	"Team Red" -1000
+	"Test Dummy" -1000
+	Uninhabited 0
+	Wanderer 1
+	"Wormhole Alpha" 0
+"tribute received"
+"max escort count" 6
+"max escort crew" 1000
+"admin cap" 25
+
+# What you own:
+ship Carrier
+	name Carrier
+	sprite ship/carrier
+		"frame rate" 2.0000001
+	thumbnail thumbnail/carrier
+		"frame rate" 2.0000001
+	"administrative cost" 8
+	uuid b4c0faaf-f1fa-45e4-a1d0-00f8193719a5
+	attributes
+		category "Heavy Warship"
+		cost 15200000
+		mass 2640
+		bunks 184
+		"cargo space" 100
+		drag 35.4
+		"engine capacity" 210
+		"fuel capacity" 700
+		"gun ports" 4
+		"heat dissipation" 0.23
+		hull 8300
+		"outfit space" 820
+		"required crew" 111
+		shields 21400
+		"turret mounts" 3
+		"weapon capacity" 240
+	outfits
+		Brig
+		"D94-YV Shield Generator" 2
+		"Fragmentation Grenades" 40
+		"Fusion Reactor"
+		"Heavy Anti-Missile Turret" 2
+		"Heavy Laser Turret"
+		Hyperdrive
+		"LP288a Battery Pack"
+		"Large Radar Jammer" 2
+		"Laser Rifle" 40
+		"Meteor Missile" 60
+		"Meteor Missile Launcher" 2
+		"Security Station" 2
+		"Sidewinder Missile" 184
+		"Sidewinder Missile Rack" 8
+		"Tactical Scanner"
+		Torpedo 60
+		"Torpedo Launcher" 2
+		"Water Coolant System"
+		"X4200 Ion Steering"
+		"X5700 Ion Thruster"
+	crew 112
+	fuel 700
+	shields 21400
+	hull 8300
+	position 0 0
+	engine -36.5 200
+		zoom 0.65
+		angle 0
+		gimbal 0
+		under
+	engine 36.5 200
+		zoom 0.65
+		angle 0
+		gimbal 0
+		under
+	gun -17.5 -176.5 "Torpedo Launcher"
+		under
+	gun 17.5 -176.5 "Torpedo Launcher"
+		under
+	gun -26 -167.5 "Meteor Missile Launcher"
+		under
+	gun 26 -167.5 "Meteor Missile Launcher"
+		under
+	turret 0 -49 "Heavy Laser Turret"
+		over
+	turret -22 22 "Heavy Anti-Missile Turret"
+		over
+	turret 22 22 "Heavy Anti-Missile Turret"
+		over
+	bay Fighter -38.5 -64.5
+		"launch effect" "human internal"
+	bay Fighter 38.5 -64.5
+		"launch effect" "human internal"
+	bay Fighter -38.5 -64.5
+		"launch effect" "human internal"
+	bay Fighter 38.5 -64.5
+		"launch effect" "human internal"
+	bay Fighter -50 40.5
+		"launch effect" "human internal"
+	bay Fighter 50 40.5
+		"launch effect" "human internal"
+	bay Fighter -50 40.5
+		"launch effect" "human internal"
+	bay Fighter 50 40.5
+		"launch effect" "human internal"
+	bay Drone -71.5 -49.5
+		"launch effect" "human internal"
+	bay Drone 71.5 -49.5
+		"launch effect" "human internal"
+	bay Drone -115 55
+		"launch effect" "human internal"
+	bay Drone 115 55
+		"launch effect" "human internal"
+	bay Drone -85 55
+		"launch effect" "human internal"
+	bay Drone 85 55
+		"launch effect" "human internal"
+	leak leak 30 50
+		exploding
+	leak flame 30 80
+		exploding
+	leak "big leak" 30 30
+		exploding
+	explode "huge explosion" 10
+	explode "large explosion" 40
+	explode "medium explosion" 50
+	explode "small explosion" 45
+	explode "tiny explosion" 20
+	"final explode" "final explosion large" 1
+	system Rutilicus
+	planet "New Boston"
+account
+	credits 480000
+	score 400
+	history
+	mortgage Mortgage
+		principal 480000
+		interest 0.004
+		term 365
+"fleet depreciation"
+"stock depreciation"
+
+# What you've done:
+"available job" "Bulk Delivery [0]"
+	name "Bulk delivery to Lichen"
+	uuid c6ad2fef-a133-452c-96f0-04c874f3317f
+	description "Deliver 37 tons of cytometers to Lichen in the Atria system. Payment is 38,850 credits."
+	cargo cytometers 37
+	job
+	repeat 0
+	to offer
+		( random < 70 )
+	destination Lichen
+	on complete
+		dialog
+			"You drop off your cargo of cytometers and collect your payment of 38,850 credits."
+		payment 38850
+	on visit
+		dialog
+			"You have reached Lichen, but not all of the cargo is in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Bulk Delivery [1]"
+	name "Bulk delivery to Maker"
+	uuid 4a8be18a-8864-4f83-b839-022cddcca9e4
+	description "Deliver 40 tons of breakfast cereal to Maker in the Delta Capricorni system. Payment is 32,000 credits."
+	cargo "breakfast cereal" 40
+	job
+	repeat 0
+	to offer
+		( random < 60 )
+	destination Maker
+	on complete
+		dialog
+			"You drop off your cargo of breakfast cereal and collect your payment of 32,000 credits."
+		payment 32000
+	on visit
+		dialog
+			"You have reached Maker, but not all of the cargo is in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Bulk Delivery [2]"
+	name "Bulk delivery to Follower"
+	uuid 6d297e31-92d0-4279-9057-36046614fa00
+	description "Deliver 111 tons of barium to Follower in the Alphard system. Payment is 137,200 credits."
+	cargo barium 111
+	job
+	repeat 0
+	to offer
+		( random < 50 )
+	destination Follower
+	on complete
+		dialog
+			"You drop off your cargo of barium and collect your payment of 137,200 credits."
+		payment 137200
+	on visit
+		dialog
+			"You have reached Follower, but not all of the cargo is in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Bulk Delivery [3]"
+	name "Bulk delivery to New Holland"
+	uuid a5e1b522-9489-40cc-ba46-1f8390882e4b
+	description "Deliver 44 tons of tweezers to New Holland in the Alphecca system. Payment is 26,400 credits."
+	cargo tweezers 44
+	job
+	repeat 0
+	to offer
+		( random < 70 )
+	destination "New Holland"
+	on complete
+		dialog
+			"You drop off your cargo of tweezers and collect your payment of 26,400 credits."
+		payment 26400
+	on visit
+		dialog
+			"You have reached New Holland, but not all of the cargo is in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Cargo [0]"
+	name "Delivery to Hestia"
+	uuid ee64daf6-b916-4c38-b1fc-802ac7c9b4e2
+	description "Deliver 34 tons of dueling sabers to Hestia in the Talita system. Payment is 40,800 credits."
+	cargo "dueling sabers" 34
+	job
+	repeat 0
+	destination Hestia
+	on complete
+		dialog
+			"You drop off your cargo of dueling sabers and collect your payment of 40,800 credits."
+		payment 40800
+	on visit
+		dialog
+			"You have reached Hestia, but not all of the cargo is in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Cargo [1]"
+	name "Delivery to Haze"
+	uuid 38716cbb-3b64-48db-83e5-732a24e9ad3e
+	description "Deliver 14 tons of raw pitchblende to Haze in the Dubhe system. Payment is 18,900 credits."
+	cargo "raw pitchblende" 14
+	job
+	repeat 0
+	to offer
+		( random < 90 )
+	destination Haze
+	on complete
+		dialog
+			"You drop off your cargo of raw pitchblende and collect your payment of 18,900 credits."
+		payment 18900
+	on visit
+		dialog
+			"You have reached Haze, but not all of the cargo is in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Cargo [2]"
+	name "Delivery to Asgard"
+	uuid 8bef99e7-8eb8-4029-81c1-4d73acef36ee
+	description "Deliver 24 tons of numismatic folders to Asgard in the Naos system. Payment is 46,800 credits."
+	cargo "numismatic folders" 24
+	job
+	repeat 0
+	to offer
+		( random < 80 )
+	destination Asgard
+	on complete
+		dialog
+			"You drop off your cargo of numismatic folders and collect your payment of 46,800 credits."
+		payment 46800
+	on visit
+		dialog
+			"You have reached Asgard, but not all of the cargo is in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Cargo [3]"
+	name "Delivery to New Kansas"
+	uuid 1c4f7ae0-a64f-4876-86cb-237584aae022
+	description "Deliver 19 tons of disposable gloves to New Kansas in the Muhlifain system. Payment is 16,250 credits."
+	cargo "disposable gloves" 19
+	job
+	repeat 0
+	to offer
+		( random < 70 )
+	destination "New Kansas"
+	on complete
+		dialog
+			"You drop off your cargo of disposable gloves and collect your payment of 16,250 credits."
+		payment 16250
+	on visit
+		dialog
+			"You have reached New Kansas, but not all of the cargo is in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Cargo [4]"
+	name "Delivery to Reunion"
+	uuid 4fec6a5c-eb0d-43ff-9841-a6f1ce39f4d9
+	description "Deliver 24 tons of replica tribal masks to Reunion in the Caph system. Payment is 22,000 credits."
+	cargo "replica tribal masks" 24
+	job
+	repeat 0
+	to offer
+		( random < 60 )
+	destination Reunion
+	on complete
+		dialog
+			"You drop off your cargo of replica tribal masks and collect your payment of 22,000 credits."
+		payment 22000
+	on visit
+		dialog
+			"You have reached Reunion, but not all of the cargo is in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Cargo [5]"
+	name "Delivery to Luna"
+	uuid 97c89a9f-7a29-405d-ba3a-2f1c44939a45
+	description "Deliver 33 tons of supercapacitive fiber to Luna in the Sol system. Payment is 19,800 credits."
+	cargo "supercapacitive fiber" 33
+	job
+	repeat 0
+	destination Luna
+	on complete
+		dialog
+			"You drop off your cargo of supercapacitive fiber and collect your payment of 19,800 credits."
+		payment 19800
+	on visit
+		dialog
+			"You have reached Luna, but not all of the cargo is in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Corporate espionage"
+	name "Corporate espionage"
+	uuid 5b1a6b56-a7e2-4489-82cb-f0d33bd674cc
+	description "The Madam's Lands is about to enter this system. Intercept it and make detailed scans of its cargo for Syndicate researchers on Bluestone in the Bellatrix system; proceed there before Mon, 20 Dec 3013 for 50,000 credits after retrieving the data."
+	deadline 20 12 3013
+	job
+	repeat 0
+	to offer
+		( random < 10 )
+	destination Bluestone
+	npc
+		uuid e69bc237-af27-44ed-9086-c3bb4100dda6
+		succeed 2
+		government Merchant
+		personality
+			entering
+			fleeing
+			target
+			uninterested
+		dialog
+			"You manage to make the requested scans of the Madam's Lands's cargo. Time to head to Bluestone."
+		ship Bounder
+			name "Madam's Lands"
+			sprite ship/bounder
+				"frame rate" 2.0000001
+			thumbnail thumbnail/bounder
+				"frame rate" 2.0000001
+			"administrative cost" 1
+			uuid c15f990a-3d62-4918-8632-dfa7e679df89
+			attributes
+				category Transport
+				cost 1140000
+				mass 200
+				bunks 17
+				"cargo space" 40
+				drag 4.4
+				"engine capacity" 110
+				"fuel capacity" 800
+				"heat dissipation" 0.67
+				hull 700
+				"outfit space" 220
+				"required crew" 1
+				shields 2200
+				"turret mounts" 2
+				"weapon capacity" 50
+			outfits
+				"Anti-Missile Turret" 2
+				"D14-RN Shield Generator"
+				Hyperdrive
+				"KP-6 Photovoltaic Array"
+				"LP036a Battery Pack"
+				"X3200 Ion Steering"
+				"X3700 Ion Thruster"
+				"nGVF-CC Fuel Cell"
+			cargo
+				commodities
+					Clothing 1
+					Electronics 12
+				outfits
+					"X1200 Ion Steering" 2
+			crew 5
+			fuel 800
+			shields 2200
+			hull 700
+			position 489.4622 -257.83417
+			engine -10 44
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			engine 10 44
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			turret -38 12 "Anti-Missile Turret"
+				over
+			turret 38 12 "Anti-Missile Turret"
+				over
+			leak leak 60 50
+				exploding
+			explode "medium explosion" 15
+			explode "small explosion" 20
+			explode "tiny explosion" 10
+			"final explode" "final explosion small" 1
+			system Holeb
+			"destination system" Rutilicus
+	on complete
+		dialog
+			`You transmit your scans and receive a hearty congratulations, as well as 50,000 credits. "This will save us months!" you hear someone say in the background as you close the audio link.`
+		payment 50000
+"available job" "Disaster Relief"
+	name "Disaster relief to Sundrinker"
+	uuid e929fbe3-d396-4b47-bfeb-b8989d65d7b1
+	description "A disaster has occurred in a colony on the frontier world of Sundrinker in the Dschubba system. Deliver 101 tons of disaster relief supplies to the planet by Sun, 28 Nov 3013 for 123,120 credits."
+	deadline 28 11 3013
+	cargo "disaster relief supplies" 101
+	job
+	repeat 0
+	to offer
+		( random < 10 )
+	destination Sundrinker
+	on complete
+		dialog
+			"You drop off your cargo of disaster relief supplies and collect your payment of 123,120 credits. A group of Sundrinker citizens thank you and bid you farewell."
+		payment 123120
+"available job" "Frontier delivery [0]"
+	name "Frontier delivery to Placer"
+	uuid ea5b0941-83b0-46b9-b007-6524e548ee3e
+	description "Deliver 29 tons of long johns to the frontier world of Placer in the Mirach system. Frontier systems have a high rate of piracy, so prepare to defend yourself. Payment is 40,540 credits."
+	cargo "long johns" 29
+	job
+	repeat 0
+	to offer
+		( random < 30 )
+	destination Placer
+	npc
+		uuid 43f65fdf-ac06-4dd0-b1c6-cfc4844864b1
+		government Pirate
+		personality
+			harvests
+			nemesis
+			plunders
+		ship Scout
+			name "Striker of Rage"
+			sprite ship/scout
+				"frame rate" 2.0000001
+			thumbnail thumbnail/scout
+				"frame rate" 2.0000001
+			"administrative cost" 1
+			uuid ee08a8a9-f946-4328-ae44-9110291966fc
+			attributes
+				category Transport
+				cost 850000
+				mass 160
+				bunks 12
+				"cargo space" 55
+				drag 3.9
+				"engine capacity" 100
+				"fuel capacity" 800
+				"gun ports" 2
+				"heat dissipation" 0.61
+				hull 400
+				"outfit space" 220
+				"required crew" 1
+				shields 2000
+				"turret mounts" 1
+				"weapon capacity" 40
+			outfits
+				"Anti-Missile Turret"
+				"D14-RN Shield Generator"
+				"Energy Blaster" 2
+				Hyperdrive
+				"LP036a Battery Pack"
+				Ramscoop
+				"Small Radar Jammer"
+				"X3200 Ion Steering"
+				"X3700 Ion Thruster"
+				"nGVF-CC Fuel Cell"
+			cargo
+				commodities
+					Food 22
+			crew 9
+			fuel 800
+			shields 2000
+			hull 400
+			position 30.36287 914.72928
+			engine -7 40
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			engine 7 40
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			gun -18.5 -6 "Energy Blaster"
+				under
+			gun 18.5 -6 "Energy Blaster"
+				under
+			turret 0 -2.5 "Anti-Missile Turret"
+				over
+			leak leak 50 50
+				exploding
+			leak flame 60 80
+				exploding
+			explode "medium explosion" 15
+			explode "small explosion" 20
+			explode "tiny explosion" 10
+			"final explode" "final explosion small" 1
+			system Mirach
+	npc
+		uuid a65a2fc6-c1c9-4efa-bdeb-524c2d88c07e
+		government Pirate
+		personality
+			harvests
+			nemesis
+			plunders
+			staying
+		ship Hawk
+			name "Blight Volcano"
+			sprite ship/hawk
+				"frame rate" 2.0000001
+			thumbnail thumbnail/hawk
+				"frame rate" 2.0000001
+			"administrative cost" 1
+			uuid 3230c1ee-fb7a-48ac-9153-3180265ec13d
+			attributes
+				category Interceptor
+				cost 670000
+				mass 170
+				bunks 4
+				"cargo space" 20
+				drag 2.5
+				"engine capacity" 70
+				"fuel capacity" 300
+				"gun ports" 2
+				"heat dissipation" 0.67
+				hull 500
+				"outfit space" 200
+				"required crew" 1
+				shields 2500
+				"weapon capacity" 50
+			outfits
+				"D14-RN Shield Generator"
+				"Greyhound Plasma Steering"
+				"Greyhound Plasma Thruster"
+				"Heavy Rocket" 40
+				"Heavy Rocket Launcher" 2
+				Hyperdrive
+				"RT-I Radiothermal"
+				Supercapacitor 2
+			cargo
+				commodities
+					Clothing 6
+			crew 2
+			fuel 300
+			shields 2500
+			hull 500
+			position 14.988601 710.614
+			engine -23.5 41
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			engine 23.5 41
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			gun -8.5 -17.5 "Heavy Rocket Launcher"
+				under
+			gun 8.5 -17.5 "Heavy Rocket Launcher"
+				under
+			explode "small explosion" 5
+			explode "tiny explosion" 15
+			"final explode" "final explosion small" 1
+			system Mirach
+		ship Sparrow
+			name "Anguish King"
+			sprite ship/sparrow
+				"frame rate" 2.0000001
+			thumbnail thumbnail/sparrow
+				"frame rate" 2.0000001
+			"administrative cost" 1
+			uuid 980dbb12-1da1-4b09-83f6-f0c1bd2d29a4
+			attributes
+				category Interceptor
+				cost 225000
+				mass 60
+				bunks 3
+				"cargo space" 15
+				drag 0.95
+				"engine capacity" 40
+				"fuel capacity" 300
+				"gun ports" 4
+				"heat dissipation" 0.77
+				hull 300
+				"outfit space" 130
+				"required crew" 1
+				shields 1400
+				"weapon capacity" 25
+			outfits
+				"Beam Laser" 2
+				"Chipmunk Plasma Steering"
+				"Chipmunk Plasma Thruster"
+				"D14-RN Shield Generator"
+				Hyperdrive
+				"LP036a Battery Pack"
+				"nGVF-BB Fuel Cell"
+			cargo
+				commodities
+					Equipment 15
+			crew 2
+			fuel 300
+			shields 1400
+			hull 300
+			position 227.52874 -315.24325
+			engine -5 35
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			engine 5 35
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			gun -7 -10 "Beam Laser"
+				under
+			gun 7 -10 "Beam Laser"
+				under
+			gun -10.5 -8.5
+				under
+			gun 10.5 -8.5
+				under
+			leak flame 60 80
+				exploding
+			explode "small explosion" 5
+			explode "tiny explosion" 15
+			system Mirach
+	on complete
+		dialog
+			"You drop off your cargo of long johns and collect your payment of 40,540 credits."
+		payment 40540
+"available job" "Frontier delivery [1]"
+	name "Frontier delivery to Poisonwood"
+	uuid de1b6d51-d4dc-4f43-874c-47fe6101fffa
+	description "Deliver 34 tons of rubbing alcohol to the frontier world of Poisonwood in the Graffias system. Frontier systems have a high rate of piracy, so prepare to defend yourself. Payment is 52,960 credits."
+	cargo "rubbing alcohol" 34
+	job
+	repeat 0
+	to offer
+		( random < 25 )
+	destination Poisonwood
+	npc
+		uuid c0eb0cdd-cc64-411a-9faa-b86d36bea51d
+		government Pirate
+		personality
+			harvests
+			nemesis
+			plunders
+		ship Corvette
+			name "Churning Screams"
+			sprite ship/corvette
+				"frame rate" 2.0000001
+			thumbnail thumbnail/corvette
+				"frame rate" 2.0000001
+			"administrative cost" 2
+			uuid 9d94f200-fec0-4aba-8b6e-f18b62266079
+			attributes
+				category "Medium Warship"
+				cost 4400000
+				mass 380
+				bunks 32
+				"cargo space" 40
+				drag 4.9
+				"engine capacity" 100
+				"fuel capacity" 500
+				"gun ports" 4
+				"heat dissipation" 0.5
+				hull 800
+				"outfit space" 420
+				"required crew" 8
+				shields 6800
+				"turret mounts" 2
+				"weapon capacity" 150
+			outfits
+				"Anti-Missile Turret"
+				"D94-YV Shield Generator"
+				"Heavy Laser" 2
+				"Heavy Laser Turret"
+				Hyperdrive
+				"KP-6 Photovoltaic Array"
+				"KP-6 Photovoltaic Panel" 2
+				"LP072a Battery Pack"
+				"Large Radar Jammer"
+				"Laser Rifle" 3
+				"NT-200 Nucleovoltaic"
+				"Sidewinder Missile" 90
+				"Sidewinder Missile Launcher" 2
+				"X3200 Ion Steering"
+				"X3700 Ion Thruster"
+			cargo
+				commodities
+					Medical 31
+			crew 16
+			fuel 500
+			shields 6800
+			hull 800
+			position -728.78407 -1023.1694
+			engine -11.5 119
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			engine 11.5 119
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			gun -11.5 -68.5 "Heavy Laser"
+				under
+			gun 11.5 -68.5 "Heavy Laser"
+				under
+			gun -26 -8 "Sidewinder Missile Launcher"
+				under
+			gun 26 -8 "Sidewinder Missile Launcher"
+				under
+			turret 0 -10 "Heavy Laser Turret"
+				over
+			turret 0 76 "Anti-Missile Turret"
+				over
+			leak leak 40 50
+				exploding
+			leak flame 50 80
+				exploding
+			leak "big leak" 90 30
+				exploding
+			explode "large explosion" 8
+			explode "medium explosion" 24
+			explode "small explosion" 36
+			explode "tiny explosion" 18
+			"final explode" "final explosion medium" 1
+			system Graffias
+		ship Dagger
+			name "Thunder Horus"
+			sprite ship/dagger
+				"frame rate" 2.0000001
+			thumbnail thumbnail/dagger
+				"frame rate" 2.0000001
+			"administrative cost" 0
+			uuid 1ec0fe79-ca63-489e-aef1-6cec46a9b0a1
+			attributes
+				category Fighter
+				cost 129000
+				mass 20
+				bunks 1
+				drag 0.63
+				"engine capacity" 35
+				"gun ports" 3
+				"heat dissipation" 0.9
+				hull 300
+				"outfit space" 90
+				"required crew" 1
+				shields 1000
+				"weapon capacity" 20
+			outfits
+				"A120 Atomic Thruster"
+				"Beam Laser"
+				"D14-RN Shield Generator"
+				Javelin 60
+				"Javelin Mini Pod" 2
+				"Small Radar Jammer"
+				Supercapacitor
+				"X1200 Ion Steering"
+				"nGVF-AA Fuel Cell"
+			crew 1
+			fuel 0
+			shields 1000
+			hull 300
+			position -600.84183 -990.9049
+			engine -8 34
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			engine 8 34
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			gun 0 -35 "Beam Laser"
+				under
+			gun -11 -21 "Javelin Mini Pod"
+				under
+			gun 11 -21 "Javelin Mini Pod"
+				under
+			leak leak 60 50
+				exploding
+			explode "small explosion" 5
+			explode "tiny explosion" 15
+			system Graffias
+		ship Dagger
+			name Mindslayer
+			sprite ship/dagger
+				"frame rate" 2.0000001
+			thumbnail thumbnail/dagger
+				"frame rate" 2.0000001
+			"administrative cost" 0
+			uuid 6967af37-b4ba-456e-bc72-48348b7afef2
+			attributes
+				category Fighter
+				cost 129000
+				mass 20
+				bunks 1
+				drag 0.63
+				"engine capacity" 35
+				"gun ports" 3
+				"heat dissipation" 0.9
+				hull 300
+				"outfit space" 90
+				"required crew" 1
+				shields 1000
+				"weapon capacity" 20
+			outfits
+				"A120 Atomic Thruster"
+				"Beam Laser"
+				"D14-RN Shield Generator"
+				Javelin 60
+				"Javelin Mini Pod" 2
+				"Small Radar Jammer"
+				Supercapacitor
+				"X1200 Ion Steering"
+				"nGVF-AA Fuel Cell"
+			crew 1
+			fuel 0
+			shields 1000
+			hull 300
+			position -174.20549 21.640506
+			engine -8 34
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			engine 8 34
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			gun 0 -35 "Beam Laser"
+				under
+			gun -11 -21 "Javelin Mini Pod"
+				under
+			gun 11 -21 "Javelin Mini Pod"
+				under
+			leak leak 60 50
+				exploding
+			explode "small explosion" 5
+			explode "tiny explosion" 15
+			system Graffias
+		ship Dagger
+			name Madness
+			sprite ship/dagger
+				"frame rate" 2.0000001
+			thumbnail thumbnail/dagger
+				"frame rate" 2.0000001
+			"administrative cost" 0
+			uuid 7f7f97ec-2d4b-4ee8-952e-25c8e7f28d0e
+			attributes
+				category Fighter
+				cost 129000
+				mass 20
+				bunks 1
+				drag 0.63
+				"engine capacity" 35
+				"gun ports" 3
+				"heat dissipation" 0.9
+				hull 300
+				"outfit space" 90
+				"required crew" 1
+				shields 1000
+				"weapon capacity" 20
+			outfits
+				"A120 Atomic Thruster"
+				"Beam Laser"
+				"D14-RN Shield Generator"
+				Javelin 60
+				"Javelin Mini Pod" 2
+				"Small Radar Jammer"
+				Supercapacitor
+				"X1200 Ion Steering"
+				"nGVF-AA Fuel Cell"
+			crew 1
+			fuel 0
+			shields 1000
+			hull 300
+			position 31.639506 -287.23868
+			engine -8 34
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			engine 8 34
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			gun 0 -35 "Beam Laser"
+				under
+			gun -11 -21 "Javelin Mini Pod"
+				under
+			gun 11 -21 "Javelin Mini Pod"
+				under
+			leak leak 60 50
+				exploding
+			explode "small explosion" 5
+			explode "tiny explosion" 15
+			system Graffias
+		ship Dagger
+			name "Happy Return"
+			sprite ship/dagger
+				"frame rate" 2.0000001
+			thumbnail thumbnail/dagger
+				"frame rate" 2.0000001
+			"administrative cost" 0
+			uuid 60c3ebc3-2e20-4773-9afc-72bcaeb3dfe1
+			attributes
+				category Fighter
+				cost 129000
+				mass 20
+				bunks 1
+				drag 0.63
+				"engine capacity" 35
+				"gun ports" 3
+				"heat dissipation" 0.9
+				hull 300
+				"outfit space" 90
+				"required crew" 1
+				shields 1000
+				"weapon capacity" 20
+			outfits
+				"A120 Atomic Thruster"
+				"Beam Laser"
+				"D14-RN Shield Generator"
+				Javelin 60
+				"Javelin Mini Pod" 2
+				"Small Radar Jammer"
+				Supercapacitor
+				"X1200 Ion Steering"
+				"nGVF-AA Fuel Cell"
+			crew 1
+			fuel 0
+			shields 1000
+			hull 300
+			position -315.1752 -12.857677
+			engine -8 34
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			engine 8 34
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			gun 0 -35 "Beam Laser"
+				under
+			gun -11 -21 "Javelin Mini Pod"
+				under
+			gun 11 -21 "Javelin Mini Pod"
+				under
+			leak leak 60 50
+				exploding
+			explode "small explosion" 5
+			explode "tiny explosion" 15
+			system Graffias
+		ship Aerie
+			name "Punctured Fate"
+			sprite ship/aerie
+				"frame rate" 2.0000001
+			thumbnail thumbnail/aerie
+				"frame rate" 2.0000001
+			"administrative cost" 2
+			uuid edde86e7-62dc-4eba-9ad9-dd3a4e73371a
+			attributes
+				category "Medium Warship"
+				cost 3500000
+				mass 390
+				bunks 28
+				"cargo space" 50
+				drag 6.15
+				"engine capacity" 95
+				"fuel capacity" 500
+				"gun ports" 2
+				"heat dissipation" 0.47
+				hull 1900
+				"outfit space" 390
+				"required crew" 10
+				shields 5700
+				"turret mounts" 3
+				"weapon capacity" 150
+			outfits
+				"D41-HY Shield Generator"
+				"Heavy Anti-Missile Turret"
+				"Heavy Laser Turret" 2
+				Hyperdrive
+				"KP-6 Photovoltaic Panel" 2
+				"LP072a Battery Pack"
+				"Large Radar Jammer"
+				"Laser Rifle" 3
+				"NT-200 Nucleovoltaic"
+				"Sidewinder Missile" 90
+				"Sidewinder Missile Launcher" 2
+				"X3200 Ion Steering"
+				"X3700 Ion Thruster"
+			cargo
+				outfits
+					"Meteor Missile" 127
+			crew 17
+			fuel 500
+			shields 5700
+			hull 1900
+			position -107.62948 -856.19427
+			engine 15 97
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			engine -15 97
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			gun -12 -78 "Sidewinder Missile Launcher"
+				under
+			gun 12 -78 "Sidewinder Missile Launcher"
+				under
+			turret 0 1.5 "Heavy Anti-Missile Turret"
+				over
+			turret -31 15.5 "Heavy Laser Turret"
+				over
+			turret 31 15.5 "Heavy Laser Turret"
+				over
+			bay Fighter -43.5 2
+				"launch effect" "human internal"
+			bay Fighter 43.5 2
+				"launch effect" "human internal"
+			bay Fighter -43.5 2
+				"launch effect" "human internal"
+			bay Fighter 43.5 2
+				"launch effect" "human internal"
+			leak leak 50 50
+				exploding
+			leak flame 50 80
+				exploding
+			leak "big leak" 90 30
+				exploding
+			explode "large explosion" 10
+			explode "medium explosion" 25
+			explode "small explosion" 25
+			explode "tiny explosion" 10
+			"final explode" "final explosion medium" 1
+			system Graffias
+	npc
+		uuid 81aaec25-fef8-4e2c-9199-a448afd99a25
+		government Pirate
+		personality
+			harvests
+			nemesis
+			plunders
+			staying
+		ship Hawk
+			name "Silenced Death"
+			sprite ship/hawk
+				"frame rate" 2.0000001
+			thumbnail thumbnail/hawk
+				"frame rate" 2.0000001
+			"administrative cost" 1
+			uuid b6561397-4b40-44cc-81a0-e723e5533e62
+			attributes
+				category Interceptor
+				cost 670000
+				mass 170
+				bunks 4
+				"cargo space" 20
+				drag 2.5
+				"engine capacity" 70
+				"fuel capacity" 300
+				"gun ports" 2
+				"heat dissipation" 0.67
+				hull 500
+				"outfit space" 200
+				"required crew" 1
+				shields 2500
+				"weapon capacity" 50
+			outfits
+				"A250 Atomic Thruster"
+				"A255 Atomic Steering"
+				"D41-HY Shield Generator"
+				"Heavy Laser" 2
+				Hyperdrive
+				"S3 Thermionic"
+				Supercapacitor 3
+			cargo
+				commodities
+					Industrial 14
+			crew 3
+			fuel 300
+			shields 2500
+			hull 500
+			position -1072.702 -717.3116
+			engine -23.5 41
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			engine 23.5 41
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			gun -8.5 -17.5 "Heavy Laser"
+				under
+			gun 8.5 -17.5 "Heavy Laser"
+				under
+			explode "small explosion" 5
+			explode "tiny explosion" 15
+			"final explode" "final explosion small" 1
+			system Graffias
+		ship Scout
+			name "Shackled Usha"
+			sprite ship/scout
+				"frame rate" 2.0000001
+			thumbnail thumbnail/scout
+				"frame rate" 2.0000001
+			"administrative cost" 1
+			uuid 9da74b68-1b24-47dc-b4d0-a30bd00d5717
+			attributes
+				category Transport
+				cost 850000
+				mass 160
+				bunks 12
+				"cargo space" 55
+				drag 3.9
+				"engine capacity" 100
+				"fuel capacity" 800
+				"gun ports" 2
+				"heat dissipation" 0.61
+				hull 400
+				"outfit space" 220
+				"required crew" 1
+				shields 2000
+				"turret mounts" 1
+				"weapon capacity" 40
+			outfits
+				"A255 Atomic Steering"
+				"A370 Atomic Thruster"
+				"Anti-Missile Turret"
+				"Cooling Ducts"
+				"D23-QP Shield Generator"
+				Hyperdrive
+				"Meteor Missile" 7
+				"Meteor Missile Pod"
+				"NT-200 Nucleovoltaic"
+				"Outfits Expansion"
+				"Sidewinder Missile" 6
+				"Sidewinder Missile Pod"
+				Supercapacitor
+			cargo
+				commodities
+					Industrial 25
+			crew 6
+			fuel 800
+			shields 2000
+			hull 400
+			position -999.37379 -408.32472
+			engine -7 40
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			engine 7 40
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			gun -18.5 -6 "Meteor Missile Pod"
+				under
+			gun 18.5 -6 "Sidewinder Missile Pod"
+				under
+			turret 0 -2.5 "Anti-Missile Turret"
+				over
+			explode "medium explosion" 15
+			explode "small explosion" 20
+			explode "tiny explosion" 10
+			"final explode" "final explosion small" 1
+			system Graffias
+		ship Hawk
+			name "Zell the Cannibal"
+			sprite ship/hawk
+				"frame rate" 2.0000001
+			thumbnail thumbnail/hawk
+				"frame rate" 2.0000001
+			"administrative cost" 1
+			uuid 29a2efaf-4338-4d70-9e4c-f42fab4f5064
+			attributes
+				category Interceptor
+				cost 670000
+				mass 170
+				bunks 4
+				"cargo space" 20
+				drag 2.5
+				"engine capacity" 70
+				"fuel capacity" 300
+				"gun ports" 2
+				"heat dissipation" 0.67
+				hull 500
+				"outfit space" 200
+				"required crew" 1
+				shields 2500
+				"weapon capacity" 50
+			outfits
+				"D23-QP Shield Generator"
+				"Greyhound Plasma Steering"
+				"Greyhound Plasma Thruster"
+				"Heavy Laser" 2
+				Hyperdrive
+				"KP-6 Photovoltaic Panel" 2
+				"LP036a Battery Pack"
+				"Small Radar Jammer"
+				"nGVF-CC Fuel Cell"
+			cargo
+				commodities
+					Clothing 10
+			crew 2
+			fuel 300
+			shields 2500
+			hull 500
+			position 276.98893 -353.1492
+			engine -23.5 41
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			engine 23.5 41
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			gun -8.5 -17.5 "Heavy Laser"
+				under
+			gun 8.5 -17.5 "Heavy Laser"
+				under
+			leak leak 60 50
+				exploding
+			explode "small explosion" 5
+			explode "tiny explosion" 15
+			"final explode" "final explosion small" 1
+			system Graffias
+	on complete
+		dialog
+			"You drop off your cargo of rubbing alcohol and collect your payment of 52,960 credits."
+		payment 52960
+"available job" "Frontier delivery [2]"
+	name "Frontier delivery to Winter"
+	uuid feb74f83-3617-463e-a1e6-a51d674248ce
+	description "Deliver 160 tons of gold sheets to the frontier world of Winter in the Yed Prior system. Frontier systems have a high rate of piracy, so prepare to defend yourself. Payment is 263,200 credits."
+	cargo "gold sheets" 160
+	job
+	repeat 0
+	to offer
+		( random < 20 )
+	destination Winter
+	npc
+		uuid 9a80bb3d-abcd-49d2-be20-de16730d082e
+		government Pirate
+		personality
+			harvests
+			nemesis
+			plunders
+		ship Corvette
+			name "Killer of Darkness"
+			sprite ship/corvette
+				"frame rate" 2.0000001
+			thumbnail thumbnail/corvette
+				"frame rate" 2.0000001
+			"administrative cost" 2
+			uuid a0d8f8ca-4726-4508-8e65-1bf8a4198b52
+			attributes
+				category "Medium Warship"
+				cost 4400000
+				mass 380
+				bunks 32
+				"cargo space" 40
+				drag 4.9
+				"engine capacity" 100
+				"fuel capacity" 500
+				"gun ports" 4
+				"heat dissipation" 0.5
+				hull 800
+				"outfit space" 420
+				"required crew" 8
+				shields 6800
+				"turret mounts" 2
+				"weapon capacity" 150
+			outfits
+				"A370 Atomic Thruster"
+				"A375 Atomic Steering"
+				"Cooling Ducts"
+				"D41-HY Shield Generator"
+				"Fusion Reactor"
+				"Heavy Anti-Missile Turret"
+				Hyperdrive
+				"Laser Rifle" 2
+				"Liquid Nitrogen Cooler"
+				"Particle Cannon" 4
+				Supercapacitor
+			cargo
+				commodities
+					Food 29
+			crew 19
+			fuel 500
+			shields 6800
+			hull 800
+			position -1059.3594 23.489716
+			engine -11.5 119
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			engine 11.5 119
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			gun -11.5 -68.5 "Particle Cannon"
+				under
+			gun 11.5 -68.5 "Particle Cannon"
+				under
+			gun -26 -8 "Particle Cannon"
+				under
+			gun 26 -8 "Particle Cannon"
+				under
+			turret 0 -10 "Heavy Anti-Missile Turret"
+				over
+			turret 0 76
+				over
+			explode "large explosion" 8
+			explode "medium explosion" 24
+			explode "small explosion" 36
+			explode "tiny explosion" 18
+			"final explode" "final explosion medium" 1
+			system "Yed Prior"
+		ship Firebird
+			name Gorefear
+			sprite ship/firebird
+				"frame rate" 2.0000001
+			thumbnail thumbnail/firebird
+				"frame rate" 2.0000001
+			"administrative cost" 3
+			uuid 6f627a38-5390-4eb8-bf86-0f245733e58d
+			attributes
+				category "Medium Warship"
+				cost 3700000
+				mass 630
+				bunks 22
+				"cargo space" 50
+				drag 6.75
+				"engine capacity" 100
+				"fuel capacity" 400
+				"gun ports" 4
+				"heat dissipation" 0.4
+				hull 3400
+				"outfit space" 400
+				"required crew" 7
+				shields 5800
+				"turret mounts" 2
+				"weapon capacity" 160
+			outfits
+				"A375 Atomic Steering"
+				"Breeder Reactor"
+				"D41-HY Shield Generator"
+				Hyperdrive
+				"LP036a Battery Pack"
+				"LP072a Battery Pack"
+				"Laser Rifle" 3
+				"Liquid Nitrogen Cooler"
+				"Outfits Expansion"
+				"Plasma Cannon" 4
+				"Quad Blaster Turret" 2
+				"X3700 Ion Thruster"
+			cargo
+				commodities
+					Metal 5
+			crew 16
+			fuel 400
+			shields 5800
+			hull 3400
+			position -50.616419 -109.3853
+			engine -31.5 67
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			engine 31.5 67
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			gun -27 -28 "Plasma Cannon"
+				under
+			gun 27 -28 "Plasma Cannon"
+				under
+			gun -38 -13 "Plasma Cannon"
+				under
+			gun 38 -13 "Plasma Cannon"
+				under
+			turret 0 -38 "Quad Blaster Turret"
+				over
+			turret 0 3 "Quad Blaster Turret"
+				over
+			explode "large explosion" 8
+			explode "medium explosion" 24
+			explode "small explosion" 36
+			explode "tiny explosion" 18
+			"final explode" "final explosion medium" 1
+			system "Yed Prior"
+	npc
+		uuid 1f7cb3a9-27f2-4b8d-9542-5f265007253c
+		government Pirate
+		personality
+			harvests
+			nemesis
+			plunders
+			staying
+		ship Firebird
+			name "Hideous Apep"
+			sprite ship/firebird
+				"frame rate" 2.0000001
+			thumbnail thumbnail/firebird
+				"frame rate" 2.0000001
+			"administrative cost" 3
+			uuid 07e60a36-3e2b-447a-a150-458260759c6c
+			attributes
+				category "Medium Warship"
+				cost 3700000
+				mass 630
+				bunks 22
+				"cargo space" 50
+				drag 6.75
+				"engine capacity" 100
+				"fuel capacity" 400
+				"gun ports" 4
+				"heat dissipation" 0.4
+				hull 3400
+				"outfit space" 400
+				"required crew" 7
+				shields 5800
+				"turret mounts" 2
+				"weapon capacity" 160
+			outfits
+				"D41-HY Shield Generator"
+				"Heavy Laser" 4
+				"Heavy Laser Turret" 2
+				Hyperdrive
+				"LP144a Battery Pack"
+				"Laser Rifle" 3
+				"RT-I Radiothermal"
+				"X3200 Ion Steering"
+				"X3700 Ion Thruster"
+				"nGVF-AA Fuel Cell"
+			cargo
+				commodities
+					Electronics 8
+			crew 20
+			fuel 400
+			shields 5800
+			hull 3400
+			position -115.65346 28.084842
+			engine -31.5 67
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			engine 31.5 67
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			gun -27 -28 "Heavy Laser"
+				under
+			gun 27 -28 "Heavy Laser"
+				under
+			gun -38 -13 "Heavy Laser"
+				under
+			gun 38 -13 "Heavy Laser"
+				under
+			turret 0 -38 "Heavy Laser Turret"
+				over
+			turret 0 3 "Heavy Laser Turret"
+				over
+			explode "large explosion" 8
+			explode "medium explosion" 24
+			explode "small explosion" 36
+			explode "tiny explosion" 18
+			"final explode" "final explosion medium" 1
+			system "Yed Prior"
+		ship Corvette
+			name "Medusa the Red"
+			sprite ship/corvette
+				"frame rate" 2.0000001
+			thumbnail thumbnail/corvette
+				"frame rate" 2.0000001
+			"administrative cost" 2
+			uuid f1eae10f-c8f4-491f-87cc-163b59ebafcc
+			attributes
+				category "Medium Warship"
+				cost 4400000
+				mass 380
+				bunks 32
+				"cargo space" 40
+				drag 4.9
+				"engine capacity" 100
+				"fuel capacity" 500
+				"gun ports" 4
+				"heat dissipation" 0.5
+				hull 800
+				"outfit space" 420
+				"required crew" 8
+				shields 6800
+				"turret mounts" 2
+				"weapon capacity" 150
+			outfits
+				"Anti-Missile Turret"
+				"D94-YV Shield Generator"
+				"Heavy Laser" 2
+				"Heavy Laser Turret"
+				Hyperdrive
+				"KP-6 Photovoltaic Array"
+				"KP-6 Photovoltaic Panel" 2
+				"LP072a Battery Pack"
+				"Large Radar Jammer"
+				"Laser Rifle" 3
+				"NT-200 Nucleovoltaic"
+				"Sidewinder Missile" 90
+				"Sidewinder Missile Launcher" 2
+				"X3200 Ion Steering"
+				"X3700 Ion Thruster"
+			cargo
+				commodities
+					Plastic 24
+			crew 20
+			fuel 500
+			shields 6800
+			hull 800
+			position -1235.5551 -291.99613
+			engine -11.5 119
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			engine 11.5 119
+				zoom 1
+				angle 0
+				gimbal 0
+				under
+			gun -11.5 -68.5 "Heavy Laser"
+				under
+			gun 11.5 -68.5 "Heavy Laser"
+				under
+			gun -26 -8 "Sidewinder Missile Launcher"
+				under
+			gun 26 -8 "Sidewinder Missile Launcher"
+				under
+			turret 0 -10 "Heavy Laser Turret"
+				over
+			turret 0 76 "Anti-Missile Turret"
+				over
+			leak leak 40 50
+				exploding
+			leak flame 50 80
+				exploding
+			leak "big leak" 90 30
+				exploding
+			explode "large explosion" 8
+			explode "medium explosion" 24
+			explode "small explosion" 36
+			explode "tiny explosion" 18
+			"final explode" "final explosion medium" 1
+			system "Yed Prior"
+	on complete
+		dialog
+			"You drop off your cargo of gold sheets and collect your payment of 263,200 credits."
+		payment 263200
+"available job" "Navy resupply [0]"
+	name "Resupply Navy base on Maelstrom"
+	uuid 04035563-cf90-41ba-9fda-862f45e20f01
+	description "The Navy base on Maelstrom in the Nihal system is running low on equipment, but Navy supply ships are currently held up elsewhere and cannot assist. Deliver 14 tons of mines to Maelstrom by Thu, 2 Dec 3013, for 25,160 credits."
+	deadline 2 12 3013
+	cargo mines 14
+	job
+	repeat 0
+	to offer
+		( random < 2 )
+	destination Maelstrom
+	on complete
+		dialog
+			"You drop off your cargo of mines and collect your payment of 25,160 credits."
+		payment 25160
+	on visit
+		dialog
+			"You have reached Maelstrom, but not all of the cargo is in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Paradise Job: Fine Food"
+	name "Fine food to Pearl"
+	uuid 9eb3f3a4-d4be-4c06-a161-8913335ed383
+	description "A highly-rated restaurant on Pearl in the Phurad system seeks to acquire 17 tons of fine baking powder by Mon, 6 Dec 3013. Payment is 36,050 credits."
+	deadline 6 12 3013
+	cargo "baking powder" 17
+	job
+	repeat 0
+	to offer
+		( random < 10 )
+	destination Pearl
+	on complete
+		dialog
+			"Your ship is directed to the rear loading dock of a very impressive eatery. White-gloved waiters gingerly unload the cargo of baking powder and relay your payment of 36,050 credits."
+		payment 36050
+	on visit
+		dialog
+			"You have reached Pearl, but not all of the cargo is in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Passenger Runoff With Payment [0]"
+	name "Passenger transport to Farseer"
+	uuid a009e292-3c04-44e4-88e5-a066706adf9d
+	description "Bring a hooded figure to Farseer in the Kursa system. Payment is 12,000 credits."
+	passengers 1
+	"apparent payment" 12000
+	job
+	repeat 0
+	to offer
+		( random < 1 )
+		( random < 40 )
+	destination Farseer
+	on complete
+		dialog
+			"As your ship touches down on the landing pad, a blinking light notifies you that the cargo bay door was opened using the emergency release. Checking the bay, you find a payment of 10,000 credits and spot your passenger running off into the spaceport."
+		payment 10000
+	on visit
+		dialog
+			"You have reached Farseer, but not all of the passengers are in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Passenger Runoff With Payment [1]"
+	name "Passenger transport to New Portland"
+	uuid 02d56ab6-cfe4-4bfc-8655-154f008af691
+	description "Bring a teenager to New Portland in the Delta Sagittarii system. Payment is 12,000 credits."
+	passengers 1
+	"apparent payment" 12000
+	job
+	repeat 0
+	to offer
+		( random < 1 )
+		( random < 40 )
+	destination "New Portland"
+	on complete
+		dialog
+			"As your ship touches down on the landing pad, a blinking light notifies you that the cargo bay door was opened using the emergency release. Checking the bay, you find a payment of 10,000 credits and spot your passenger running off into the spaceport."
+		payment 10000
+	on visit
+		dialog
+			"You have reached New Portland, but not all of the passengers are in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Passenger Runoff [0]"
+	name "Passenger transport to Dancer"
+	uuid 4d690c5a-bb9b-4596-be07-adf9c936d277
+	description "Bring a hooded figure to Dancer in the Rastaban system. Payment is 12,000 credits."
+	passengers 1
+	"apparent payment" 12000
+	job
+	repeat 0
+	to offer
+		( random < 1 )
+		( random < 10 )
+	destination Dancer
+	on complete
+		dialog
+			"As your ship touches down on the landing pad, a blinking light notifies you that the cargo bay door was opened using the emergency release. You catch a glimpse of your passenger running off into the spaceport."
+	on visit
+		dialog
+			"You have reached Dancer, but not all of the passengers are in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Passenger Runoff [1]"
+	name "Passenger transport to Big Sky"
+	uuid f2514a30-ee57-49de-8ed4-019784219ae5
+	description "Bring a teenager to Big Sky in the Sarin system. Payment is 12,000 credits."
+	passengers 1
+	"apparent payment" 12000
+	job
+	repeat 0
+	to offer
+		( random < 1 )
+		( random < 10 )
+	destination "Big Sky"
+	on complete
+		dialog
+			"After landing, you go to the passenger compartments to notify them of the arrival and ask for the payment. The door opens as you raise your hand to knock, and a teenager rushes past you. Before you can recover, they're already gone and on their way into the depths of the spaceport."
+	on visit
+		dialog
+			"You have reached Big Sky, but not all of the passengers are in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Passengers [0]"
+	name "Passenger transport to Thrall"
+	uuid 8ae0aa8e-72cd-493f-8f1c-ab575d24d3eb
+	description "Bring a passenger to Thrall in the Pollux system. Payment is 12,500 credits."
+	passengers 1
+	job
+	repeat 0
+	destination Thrall
+	on complete
+		dialog
+			"You say farewell to your passenger on Thrall, and collect your payment of 12,500 credits."
+		payment 12500
+	on visit
+		dialog
+			"You have reached Thrall, but not all of the passengers are in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Passengers [1]"
+	name "Passenger transport to Bounty"
+	uuid 154488d4-4963-4ce2-9c6f-49e3f4207e21
+	description "Bring 2 passengers to Bounty in the Delta Velorum system. Payment is 18,000 credits."
+	passengers 2
+	job
+	repeat 0
+	to offer
+		( random < 75 )
+	destination Bounty
+	on complete
+		dialog
+			"You wish your passengers the best of luck on Bounty, and collect your payment of 18,000 credits."
+		payment 18000
+	on visit
+		dialog
+			"You have reached Bounty, but not all of the passengers are in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Passengers [2]"
+	name "Passenger transport to Lichen"
+	uuid 0721e533-b2df-4543-ae01-15f2233a4571
+	description "Bring a passenger to Lichen in the Atria system. Payment is 10,500 credits."
+	passengers 1
+	job
+	repeat 0
+	to offer
+		( random < 50 )
+	destination Lichen
+	on complete
+		dialog
+			"You wish your passenger the best of luck on Lichen, and collect your payment of 10,500 credits."
+		payment 10500
+	on visit
+		dialog
+			"You have reached Lichen, but not all of the passengers are in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Passengers [3]"
+	name "Passenger transport to Calda"
+	uuid 74acdd8e-b49c-4fca-9637-a970c3e51ca1
+	description "Bring a passenger to Calda in the Tejat system. Payment is 15,000 credits."
+	passengers 1
+	job
+	repeat 0
+	to offer
+		( random < 25 )
+	destination Calda
+	on complete
+		dialog
+			"You wish your passenger the best of luck on Calda, and collect your payment of 15,000 credits."
+		payment 15000
+	on visit
+		dialog
+			"You have reached Calda, but not all of the passengers are in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Passengers [5]"
+	name "Passenger transport to Silver"
+	uuid cc33e091-dfcd-473b-924d-3247a13b217a
+	description "Bring a passenger to Silver in the Vega system. Payment is 5,000 credits."
+	passengers 1
+	job
+	repeat 0
+	destination Silver
+	on complete
+		dialog
+			"You wish your passenger the best of luck on Silver, and collect your payment of 5,000 credits."
+		payment 5000
+	on visit
+		dialog
+			"You have reached Silver, but not all of the passengers are in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Prisoners [0]"
+	name "Prisoner transport to Delve"
+	uuid f7e5ccd9-6260-442a-8dec-9b8a3de77ac7
+	description "Bring 4 petty criminals to Delve in the Scheat system, where they will serve their sentences as mine laborers. They must be held in suitable facilities made for the transfer of criminals. Payment is 44,600 credits."
+	passengers 4
+	job
+	repeat 0
+	to offer
+		( random < 15 )
+	to accept
+		"outfit (installed): Brig"
+	destination Delve
+	on complete
+		dialog
+			"The passengers shuffle unhappily out of the ship under the watchful eye of several well-armed guards as they prepare to repay their debts to society as forced laborers in Delve's mines. You collect your payment of 44,600 credits."
+		payment 44600
+	on visit
+		dialog
+			"You have reached Delve, but not all of the passengers are in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Prisoners [1]"
+	name "Prisoner transport to Foundry"
+	uuid 3ce2e8e7-556c-4dd6-bdbf-d8b51e9a6082
+	description "Transport 2 petty criminals to Foundry in the Achernar system, where they will serve their sentences as factory laborers. They must be held in suitable facilities made for the transfer of criminals. Payment is 31,400 credits."
+	passengers 2
+	job
+	repeat 0
+	to offer
+		( random < 15 )
+	to accept
+		"outfit (installed): Brig"
+	destination Foundry
+	on complete
+		dialog
+			"The passengers shuffle unhappily out of the ship under the watchful eye of several well-armed guards as they prepare to repay their debts to society as forced laborers in Foundry's factories. You collect your payment of 31,400 credits."
+		payment 31400
+	on visit
+		dialog
+			"You have reached Foundry, but not all of the passengers are in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Prisoners [2]"
+	name "Prisoner transport to Pearl"
+	uuid 220b5a5e-d687-4315-8afc-a57c6cd85e8c
+	description "Transport 2 petty criminals to Pearl in the Phurad system, where they will serve their sentences as domestic servants. They must be held in suitable facilities made for the transfer of criminals. Payment is 41,300 credits."
+	passengers 2
+	job
+	repeat 0
+	to offer
+		( random < 15 )
+	to accept
+		"outfit (installed): Brig"
+	destination Pearl
+	on complete
+		dialog
+			"The passengers shuffle unhappily out of the ship under the watchful eye of several well-armed guards as they prepare to repay their debts to society as domestic servants for Pearl's wealthy elite. You collect your payment of 41,300 credits."
+		payment 41300
+	on visit
+		dialog
+			"You have reached Pearl, but not all of the passengers are in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Prisoners [3]"
+	name "Prisoner transport to New India"
+	uuid 838e4cd7-18dd-4245-bb2e-8c6ffce0386c
+	description "Transport 4 petty criminals to a penal colony on New India in the Albaldah system. They must be held in suitable facilities made for the transfer of criminals. Payment is 51,200 credits."
+	passengers 4
+	job
+	repeat 0
+	to offer
+		( random < 15 )
+	to accept
+		"outfit (installed): Brig"
+	destination "New India"
+	on complete
+		dialog
+			"The passengers shuffle unhappily out of the ship under the watchful eye of several well-armed guards as they prepare to repay their debts to society in a penal colony on this remote world. You collect your payment of 51,200 credits."
+		payment 51200
+	on visit
+		dialog
+			"You have reached New India, but not all of the passengers are in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Rich student transport"
+	name "Transport wealthy student to Asgard"
+	uuid b244e0cc-3ce3-429a-92f3-3bee90d45758
+	description "This rich student needs transport to Asgard in the Naos system by Fri, 10 Dec 3013 to study at one of Asgard's high-end universities. They will pay you 29,500 credits."
+	deadline 10 12 3013
+	passengers 1
+	job
+	repeat 0
+	to offer
+		( random < 10 )
+	to accept
+		"outfit (installed): Luxury Accommodations"
+	destination Asgard
+	on complete
+		dialog
+			"You wish your passenger the best of luck on Asgard, and collect your payment of 29,500 credits."
+		payment 29500
+	on visit
+		dialog
+			"You have reached Asgard, but not all of the passengers are in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Rush Delivery [0]"
+	name "Rush delivery to Flood"
+	uuid 66c94ed0-57fb-47b9-94f8-2c9fc3d8f21f
+	description "Deliver 30 tons of gold to Flood in the Unukalhai system by Sun, 28 Nov 3013. Payment is 47,500 credits."
+	deadline 28 11 3013
+	cargo gold 30
+	job
+	repeat 0
+	to offer
+		( random < 90 )
+	destination Flood
+	on complete
+		dialog
+			"You drop off your cargo of gold and collect your payment of 47,500 credits."
+		payment 47500
+	on visit
+		dialog
+			"You have reached Flood, but not all of the cargo is in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Rush Delivery [1]"
+	name "Rush delivery to Crossroads"
+	uuid 1729fff6-1a74-4f09-af98-550d25971e7e
+	description "Deliver 32 tons of designer clothing to Crossroads in the Ruchbah system by Tue, 30 Nov 3013. Payment is 56,400 credits."
+	deadline 30 11 3013
+	cargo "designer clothing" 32
+	job
+	repeat 0
+	to offer
+		( random < 80 )
+	destination Crossroads
+	on complete
+		dialog
+			"You drop off your cargo of designer clothing and collect your payment of 56,400 credits."
+		payment 56400
+	on visit
+		dialog
+			"You have reached Crossroads, but not all of the cargo is in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Rush Delivery [2]"
+	name "Rush delivery to Ada"
+	uuid 2b26655f-fa20-48e4-8d06-157defd1ebb7
+	description "Deliver 65 tons of sapphires to Ada in the Aldebaran system by Tue, 30 Nov 3013. Payment is 98,000 credits."
+	deadline 30 11 3013
+	cargo sapphires 65
+	job
+	repeat 0
+	to offer
+		( random < 70 )
+	destination Ada
+	on complete
+		dialog
+			"You drop off your cargo of sapphires and collect your payment of 98,000 credits."
+		payment 98000
+	on visit
+		dialog
+			"You have reached Ada, but not all of the cargo is in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Rush Delivery [3]"
+	name "Rush delivery to Glory"
+	uuid e28ef636-9e85-4a79-979a-b708299fe975
+	description "Deliver 19 tons of ionizers to Glory in the Wazn system by Sat, 4 Dec 3013. Payment is 50,500 credits."
+	deadline 4 12 3013
+	cargo ionizers 19
+	job
+	repeat 0
+	to offer
+		( random < 60 )
+	destination Glory
+	on complete
+		dialog
+			"You drop off your cargo of ionizers and collect your payment of 50,500 credits."
+		payment 50500
+	on visit
+		dialog
+			"You have reached Glory, but not all of the cargo is in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Rush Delivery [4]"
+	name "Rush delivery to Silver"
+	uuid 1b606f34-9744-49c5-ac99-83db7ce6b171
+	description "Deliver 12 tons of sweaters to Silver in the Vega system by Sat, 20 Nov 3013. Payment is 15,400 credits."
+	deadline 20 11 3013
+	cargo sweaters 12
+	job
+	repeat 0
+	to offer
+		( random < 90 )
+	destination Silver
+	on complete
+		dialog
+			"You drop off your cargo of sweaters and collect your payment of 15,400 credits."
+		payment 15400
+	on visit
+		dialog
+			"You have reached Silver, but not all of the cargo is in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Spacediving professionals"
+	name "Spacediving at Silver"
+	uuid 4cf64a11-b16c-4dee-bc9f-055bc4f20d03
+	description "Head to Silver in the Vega system with 6 professionally equipped skydivers and drop them from the edge of space. They've agreed to pay 120,000 credits when they land."
+	passengers 6
+	job
+	repeat 0
+	to offer
+		( random < 14 )
+	destination Silver
+	on complete
+		dialog
+			"As you descend through the upper atmosphere, the skydivers jump from your ship, spectacularly diving until they open their parachutes and land safely near the spaceport. You collect your payment of 120,000 credits."
+		payment 120000
+	on visit
+		dialog
+			"You have reached Silver, but not all of the passengers are in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Student transport"
+	name "Transport student to Hephaestus"
+	uuid e4877869-44a7-4a5a-a8ad-de1e13b60db8
+	description "This student needs transport to Hephaestus in the Markab system by Fri, 26 Nov 3013 to study at one of Hephaestus's universities. They will pay you 13,000 credits."
+	deadline 26 11 3013
+	passengers 1
+	job
+	repeat 0
+	to offer
+		( random < 20 )
+	destination Hephaestus
+	on complete
+		dialog
+			"You say farewell to your passenger on Hephaestus, and collect your payment of 13,000 credits."
+		payment 13000
+	on visit
+		dialog
+			"You have reached Hephaestus, but not all of the passengers are in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Tourists out [0]"
+	name "Bring a tourist to Farseer"
+	uuid 6676326c-1465-47ce-9d94-730f309b888d
+	description "This tourist wants to see Farseer in the Kursa system, and will pay you 19,500 credits."
+	passengers 1
+	job
+	repeat 0
+	to offer
+		( random < 20 )
+	destination Farseer
+	on complete
+		dialog
+			"You say farewell to your passenger on Farseer, and collect your payment of 19,500 credits."
+		payment 19500
+	on visit
+		dialog
+			"You have reached Farseer, but not all of the passengers are in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Tourists out [1]"
+	name "Bring tourists to Flood"
+	uuid 93eef782-fca9-4462-87a5-a50de20140a3
+	description "These 2 tourists want to see Flood in the Unukalhai system. They are willing to pay you 25,000 credits."
+	passengers 2
+	job
+	repeat 0
+	to offer
+		( random < 50 )
+	destination Flood
+	on complete
+		dialog
+			"You wish your passengers the best of luck on Flood, and collect your payment of 25,000 credits."
+		payment 25000
+	on visit
+		dialog
+			"You have reached Flood, but not all of the passengers are in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Transport farmers to <planet>"
+	name "Transport farmers to Icefall"
+	uuid 7d8b3dbb-89c3-4c81-9f88-8608c19dd175
+	description "This family of 2 farmers is hoping to find work on Icefall in the Menkar system, and they will pay you 35,000 credits to take them there."
+	passengers 2
+	job
+	repeat 0
+	to offer
+		( random < 50 )
+	destination Icefall
+	on complete
+		dialog
+			"You wish the farm family the best of luck on Icefall, and collect your payment of 35,000 credits."
+		payment 35000
+	on visit
+		dialog
+			"You have reached Icefall, but not all of the passengers are in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Transport mill workers to <planet>"
+	name "Transport mill workers to Oasis"
+	uuid f5ff0037-422a-4679-8433-f2bb97745dfe
+	description "This family of 2 mill workers is hoping to find work on Oasis in the Spica system, and they will pay you 41,000 credits to take them there."
+	passengers 2
+	job
+	repeat 0
+	to offer
+		( random < 50 )
+	destination Oasis
+	on complete
+		dialog
+			"You wish the workers the best of luck on Oasis, and collect your payment of 41,000 credits."
+		payment 41000
+	on visit
+		dialog
+			"You have reached Oasis, but not all of the passengers are in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Transport miners to <planet>"
+	name "Transport miners to Gemstone"
+	uuid 9f37f160-58e1-4d8d-ad2a-ecf427dbea2e
+	description "This family of 2 miners is hoping to find work on Gemstone in the Turais system, and they will pay you 17,000 credits to take them there."
+	passengers 2
+	job
+	repeat 0
+	to offer
+		( random < 50 )
+	destination Gemstone
+	on complete
+		dialog
+			"You wish the mining family the best of luck on Gemstone, and collect your payment of 17,000 credits."
+		payment 17000
+	on visit
+		dialog
+			"You have reached Gemstone, but not all of the passengers are in the system! Better depart and wait for your escorts to arrive in this star system."
+"available job" "Transport workers to <planet>"
+	name "Transport workers to Hephaestus"
+	uuid 7aadbec6-6f28-4a31-954b-184c3b1db3da
+	description "This family of 2 factory workers is hoping to find work on Hephaestus in the Markab system, and they will pay you 20,000 credits to take them there."
+	passengers 2
+	job
+	repeat 0
+	to offer
+		( random < 80 )
+	destination Hephaestus
+	on complete
+		dialog
+			"You wish the workers the best of luck on Hephaestus, and collect your payment of 20,000 credits."
+		payment 20000
+	on visit
+		dialog
+			"You have reached Hephaestus, but not all of the passengers are in the system! Better depart and wait for your escorts to arrive in this star system."
+"available mission" "Archon Personality Compatibility Patch"
+	name "Archon Personality Compatibility Patch"
+	uuid 7695f732-8e52-4c10-8e84-eaa2f18e4dd2
+	invisible
+	non-blocking
+	landing
+	destination "New Boston"
+	on offer
+		fail "Drak guarding Korath space"
+		fail "Drak guarding Sayaiban"
+		fail "Drak guarding Void Sprites"
+		fail
+"available mission" "First Contact: Bunrodea (Hostile)"
+	name "An Intriguing Invitation"
+	uuid 338be7dc-2a7e-499f-9413-a28c3fb15de9
+	description "You have received an invitation, or summons, to the marked system by some mantis-like aliens who seem to have been following you around human space."
+	landing
+	clearance "After hailing the planet the map pointed you towards, you hear an alien voice respond. Before you can think of what to say, the small device that the aliens threw at you on New Boston responds for you. The voice on the other end says something short, then cuts the feed. It seems like you've been cleared to land."
+	to offer
+		( random < 10 )
+		or
+			( "reputation: Bunrodea" < 1 )
+			( "reputation: Bunrodea (Megasa)" < 1 )
+			( "reputation: Bunrodea (Erabu)" < 1 )
+			( "reputation: Bunrodea (Guard)" < -1 )
+
+	destination Erabuthro
+	on complete
+		conversation
+			label 0
+			"As you enter the atmosphere, you're flanked by two large alien ships which guide you to the surface, leading you to a particular landing zone. When you leave your ship, you're met by two aliens that look similar to the ones that startled you on New Boston, including having the same weaponry."
+			"	As you take a moment to look around, you find yourself in the middle of a massive metropolis. Skyscrapers taller than anything you've ever seen in human space cover the horizon, although most of the buildings around you appear far more elegant in architecture. Directly ahead is a large palace-like building with a considerable number of steps leading up to the front doors."
+			"	You take a step forward, but one of the aliens says something while waving its weapon around, and you take the hint that you shouldn't be moving right now. The other says something into a communication device, then sits down on the ground and gestures for you to do the same. You suspect that you might be waiting here for a while."
+				goto 1
+			label 1
+			choice
+				"	(Sit down.)"
+					goto 7
+				"	(Turn around and re-enter my ship.)"
+					goto 2
+			label 2
+			"	You re-enter your ship, and the aliens don't move to stop you. You decide to turn your ship back on and attempt to take off, but just as you try to activate the repulsor engines, you hear a loud buzzing sound coming from outside. You look out the nearest window, and see that the aliens have moved some sort of vehicle near your ship, buzzing with energy. You attempt to take off, but your ship's repulsor engines aren't moving you anywhere. The vehicle seems like it is deactivating any nearby repulsors."
+				goto 3
+			label 3
+			choice
+				"	(Blast the vehicle with a turret.)"
+					to display
+						( "flagship base attribute: turret mounts" > "flagship attribute: turret mounts" )
+					goto 4
+				"	(Leave my ship and sit down with the aliens.)"
+					goto 6
+			label 4
+			action
+				"reputation: Bunrodea" = -10
+				"reputation: Bunrodea (Guard)" = -10
+				"reputation: Bunrodea (Megasa)" = -10
+				"reputation: Bunrodea (Erabu)" = -10
+			label 5
+			"	You turn one of your turrets toward the vehicle and fire, then immediately try to pull up. It looks like your shot either destroyed the vehicle or disrupted it enough for you to escape its influence as your ship rapidly rises into the atmosphere. It looks like the aliens didn't take too kindly to your action, though, as you begin seeing ships targeting you on your radar."
+				flee
+			label 6
+			"	You exit your ship and sit down on the boarding ramp. The aliens that are watching you don't seem to care that you just tried to leave."
+				goto 8
+			label 7
+			"	You sit down on the boarding ramp of your ship and gaze at the scenery while you wait."
+				goto 8
+			label 8
+			"	After some time, you look up to the palace steps and notice a six-limbed creature unlike the mantis-like aliens watching over you. As it slowly makes its way downward and gets to the last few steps, the aliens guarding you stand to attention. You wonder if this entire time you've just been waiting for this alien to reach the bottom of the stairs."
+			`	The creature approaches you on all six limbs, but stands up on its hind two legs once it is only a few paces away from you. It is rather small, hardly reaching your chin while it stands at full height, with big round eyes and a large, bulbous nose. It extends its four arms outward, revealing the palms of its hands. Except for its face and palms, it is covered in a thin layer of golden brown fur. It begins speaking. You can't understand what it's saying, but it seems to be cycling through various different languages and pausing after each line, as each sentence sounds wildly different from the last. You're suddenly startled when it says perfectly, "Hello."`
+				goto 9
+			label 9
+			choice
+				`	"Hello?"`
+					goto 10
+				`	"Wait, say that again."`
+					goto 10
+			label 10
+			`	"Hello," the creature repeats itself. "Hello. Hello. Hello," it continues to say.`
+				goto 11
+			label 11
+			choice
+				`	"Can you say anything else?"`
+					goto 12
+				`	"How do you know my language?"`
+					goto 13
+				`	"Hello."`
+					goto 10
+			label 12
+			`	"Can you say anything else?" it repeats back to you.`
+				goto 14
+			label 13
+			`	"How do you know my language?" it repeats back to you.`
+				goto 14
+			label 14
+			`	"Human?" it asks.`
+				goto 15
+			label 15
+			choice
+				`	"Yes, I am a human."`
+					goto 16
+				`	"What even are you?"`
+					goto 16
+			label 16
+			`	"Human," it says to itself confidently. "Human. Human. Human," it repeats, looking around as if it is searching for something in its mind. "One... hundred years ago. Human," it says.`
+				goto 17
+			label 17
+			choice
+				`	"I'm not the first human here?"`
+					goto 18
+				`	"What do you mean one hundred years ago?"`
+					goto 18
+			label 18
+			`	"Human visitors, many years ago," it says. "Not important. The Queen desires your presence." It then says something in a language that the mantis-like aliens understand, and they motion for you to follow as the small alien begins making its way back to the steps of the palace. You have a feeling you're going to dread the next half hour.`
+			"	You finally reach the top of the palace stairs completely exhausted, although the aliens with you look entirely unphased."
+			"	The aliens lead you into the palace and through various elegant hallways. The walls are lined with marble statues and paintings that seem to be depicting historical figures and events for this alien race, although you're not allowed to linger long enough to get a good look at any of them."
+			"	You eventually approach a large ornate doorway that the aliens push open, revealing what must be the Queen's throne room. It is a long, narrow room lined with stained glass windows with what you guess is a throne chair where the alien Queen sits. The Queen is part of the mantis-like species and considerably larger in appearance than the ones guarding you."
+			"	The small creature says something to the Queen as you approach, and the Queen responds. The creature turns to you to translate."
+				goto 19
+			label 19
+			branch 28 20
+				( "bunrodea: erabu rep" < 1 )
+			label 20
+			branch 26 21
+				( "bunrodea: guard rep" < -1 )
+			label 21
+			branch 24 22
+				( "bunrodea: normal rep" < 1 )
+			label 22
+			`	"I hear that you have attacked one of my Megasa."`
+				goto 23
+			label 23
+			choice
+				`	"Your what?"`
+					goto 31
+				`	"I was only defending myself."`
+					goto 35
+				`	"I have, and for that I apologize."`
+					goto 37
+				`	"Okay, and?"`
+					goto 36
+			label 24
+			`	"I hear that you have attacked one of my civilians."`
+				goto 25
+			label 25
+			choice
+				`	"I was only defending myself."`
+					goto 35
+				`	"I have, and for that I apologize."`
+					goto 37
+				`	"Okay, and?"`
+					goto 36
+			label 26
+			`	"I hear that you have fought a member of my guard."`
+				goto 27
+			label 27
+			choice
+				`	"I was only defending myself."`
+					goto 33
+				`	"Hey, they deserved it. They attacked me first."`
+					goto 34
+				`	"I have, and for that I apologize."`
+					goto 37
+				`	"Okay, and?"`
+					goto 36
+			label 28
+			`	"I hear that you have attacked one of my Erabu."`
+				goto 29
+			label 29
+			choice
+				`	"Your what?"`
+					goto 30
+				`	"I was only defending myself."`
+					goto 35
+				`	"I have, and for that I apologize."`
+					goto 37
+				`	"Okay, and?"`
+					goto 36
+			label 30
+			`	As the small creature translates for you, the Queen seems to laugh in a strange chittering way. "The Erabu are the aristocrats of my land. Attacking them is a grave offense," the creature translates for the Queen. "What do you say for yourself?"`
+				goto 32
+			label 31
+			`	As the small creature translates for you, the Queen seems to laugh in a strange chittering way. "The Megasa are the lowest of my people, but still my people to defend," the creature translates for the Queen. "What do you say for yourself?"`
+				goto 32
+			label 32
+			choice
+				`	"Whoever I attacked, I was only defending myself."`
+					goto 35
+				`	"Well, then for that I apologize."`
+					goto 37
+				`	"Okay, and?"`
+					goto 36
+			label 33
+			`	As the small creature translates for you, the Queen seems to laugh in a strange chittering way. "Yes, my royal guards are rather... eager to defend, and for that I apologize," the creature translates as the Queen speaks. "But would my royal guard truly be doing its duty if it were not defending my lands from unknown threats? Although, perhaps they could be more patient in assessing true threats. I might punish those responsible, but it would seem that you have already dealt with those who have slighted you."`
+				goto 39
+			label 34
+			`	As the small creature translates for you, the Queen seems to laugh in a strange chittering way. "Deserved, you say?" the creature translates as the Queen speaks. "Would my royal guard truly be doing its duty if it were not defending my lands from unknown threats? Although, perhaps they could be more patient in assessing true threats. I might punish those responsible, but it would seem that you have already dealt with those who have slighted you."`
+				goto 39
+			label 35
+			`	As the small creature translates for you, the Queen steps off of her throne and approaches you. She extends her legs so that she towers over you to at least twice your height. She speaks, and the creature translates. "How flippant you are, to lie like that in front of the highest royalty. You're either extremely brave, or extremely stupid." The Queen turns around and returns to her throne. "I will show mercy, just this once. But you will not be so fortunate the next time."`
+				goto 38
+			label 36
+			`	As the small creature translates for you, the Queen steps off of her throne and approaches you. She extends her legs so that she towers over you to at least twice your height. She speaks, and the creature translates. "How flippant you are, to speak like that in front of the highest royalty. You're either extremely brave, or extremely stupid." The Queen turns around and returns to her throne. "I will show mercy, just this once. But you will not be so fortunate the next time."`
+				goto 38
+			label 37
+			`	As the small creature translates for you, the Queen looks as if she is smiling. "An apology. Such an... unexpected response," the creature continues to translate for the Queen. "Normally, those who have offended the Queen attempt to make excuses for themselves. Your apology is accepted."`
+			`	The Queen motions to one of the guards and says something to them that the creature does not translate. She then speaks to you, and the creature translates: "Since you have apologized, you will be allowed to live. My guards have been ordered to leave you be, and you may come and go on a small number of our worlds. But this is only so that you do not cause further trouble, and to allow you to refuel if you are passing through my systems. Your presence will only be tolerated, not welcomed. Now please leave my court."`
+				goto 40
+			label 38
+			`	The Queen motions to one of the guards and says something to them that the creature does not translate. She then speaks to you, and the creature translates: "Since I have shown you mercy, you will be allowed to live. My guards have been ordered to leave you be, and you may come and go on a small number of our worlds. But this is only so that you do not cause further trouble, and to allow you to refuel if you are passing through my systems. Your presence will only be tolerated, not welcomed. Now please leave my court."`
+				goto 40
+			label 39
+			`	The Queen motions to one of the guards and says something to them that the creature does not translate. She then speaks to you, and the creature translates: "Since it is my guards that have shown you disrespect, you will be allowed to live. My guards have been ordered to leave you be, and you may come and go on a small number of our worlds. But this is only so that you do not cause further trouble, and to allow you to refuel if you are passing through my systems. Your presence will only be tolerated, not welcomed. Now please leave my court."`
+				goto 40
+			label 40
+			"	You're escorted out of the throne room and told by the small creature to leave as soon as you reach your ship. You exit the palace, and realize that you must once again face the stairs. You take a deep breath, and prepare yourself for the long journey down."
+				launch
+		"reputation: Bunrodea" = 10
+	on offer
+		conversation
+			label 0
+			"When you depart your ship, you're startled by a small alien ship uncloaking right in front of you. Two elegant mantis-like creatures step off it, each holding a strange looking weapon pointed directly at you. They have four long insectoid legs and two arms. Although their arms end in what look like hands, they also have strange claw-like features that partially enclose them, extending outward from their forearms to grasp their weapons. You look around to see if there's anyone else witnessing this, but you've landed at New Boston's main spaceport in the middle of the night, leaving you as the only human in sight."
+			"	The aliens begin speaking to you in a language you don't understand, their words interspersed with clicking noises. As one of them speaks, they sound almost robotic, as if they are speaking through a synthesizer. Taking a closer look, you spot what you can only guess are cybernetic modifications to parts of the alien's body; the alien's throat and one of its eyes look non-organic, as well as the joints of its legs. The other one has no such visible modifications, though."
+				goto 1
+			label 1
+			choice
+				`	"Do you come in peace?"`
+					goto 2
+				`	"I don't understand a word you're saying."`
+					goto 2
+				`	"Don't shoot! I'll take you to my leader."`
+					goto 2
+			label 2
+			"	The aliens look at each other and say a few words. One of them grabs a small device from a belt and throws it on the ground in front of you."
+				goto 3
+			label 3
+			choice
+				"	(Pick it up.)"
+					goto 4
+				"	(Dodge for cover.)"
+					goto 5
+			label 4
+			"	You pick up the device and look at it. It springs open in your hand, causing you to drop it. After it falls to the ground, it begins projecting a holographic star map. You recognize some of the systems on the map as those where you fought an alien fleet, made up of ships similar to the one in front of you. A single system within that region is highlighted. The aliens return to their ship, which becomes invisible again, and although you can't see it, you hear it take off and fly away."
+				accept
+			label 5
+			"	You dodge for cover behind your ship. After a few seconds, you hear a springing sound. When you look back out from behind your ship, the aliens are gone, and the device they threw at you is now projecting a holographic star map. You recognize some of the systems on the map as those where you fought an alien fleet, made up of ships similar to the one in front of you. A single system within that region is highlighted. The alien ship becomes invisible once again, and although you can't see it, you hear it take off and fly away."
+				accept
+		"bunrodea: guard rep" = "reputation: Bunrodea (Guard)"
+		"bunrodea: megasa rep" = "reputation: Bunrodea (Megasa)"
+		"bunrodea: erabu rep" = "reputation: Bunrodea (Erabu)"
+		"bunrodea: normal rep" = "reputation: Bunrodea"
+	on accept
+		"reputation: Bunrodea" = 0
+		"reputation: Bunrodea (Guard)" = 0
+		"reputation: Bunrodea (Megasa)" = 0
+		"reputation: Bunrodea (Erabu)" = 0
+"available mission" "Intro [0 Drone]"
+	name "Intro [0 Drone]"
+	uuid cf7ea832-022d-4ae6-8c82-c4f38cfc2d4f
+	invisible
+	non-blocking
+	shipyard
+	to offer
+		( "days since start" == 0 )
+	to accept
+		( "ships: Drone" == "total ships" )
+	destination "New Boston"
+	on offer
+		conversation
+			label 0
+			"You prepare to board your new ship and take it for a test flight, only to find it is an automated drone that lacks a crew compartment entirely! Unless you want to try strapping yourself on the outside of the hull, you'll need to sell off your drone and buy a proper spacefaring vessel."
+				decline
+"available mission" "Intro [0 Fighter]"
+	name "Intro [0 Fighter]"
+	uuid 0f8625ef-a8ce-4e8d-a897-60f00a4f52a9
+	invisible
+	non-blocking
+	shipyard
+	to offer
+		( "days since start" == 0 )
+	to accept
+		( "ships: Fighter" == "total ships" )
+	destination "New Boston"
+	on offer
+		conversation
+			label 0
+			"As you check over the specs of your brand new <flagship model> one last time, you realize it lacks the hyperdrive necessary for interstellar travel! Unless you're happy to spend the rest of your life flying past the same few planets, you'll need to sell the <flagship model> and buy a proper spacefaring vessel."
+				decline
+"available mission" "Intro [0 Jackal]"
+	name "Intro [0 Jackal]"
+	uuid eabeb4e1-b6b2-4b2a-9bf6-6d5baf135b32
+	invisible
+	non-blocking
+	shipyard
+	to offer
+		( "days since start" == 0 )
+	to accept
+		( "ship model: Mining Drone" >= 3 )
+		( "outfit: Mining Laser" >= 3 )
+		( "outfit: X1200 Ion Steering" >= 3 )
+		( "outfit: X1700 Ion Thruster" >= 3 )
+		( "outfit: Supercapacitor" >= 3 )
+		( "outfit: nGVF-AA Fuel Cell" >= 3 )
+		"start: syndicate"
+		( "Delve Intro [0]: offered" == 0 )
+	destination "New Boston"
+	on offer
+		conversation
+			label 0
+			"For reasons known only to yourself, you have spent your mortgage on three Mining Drones that are completely useless to you. As you bask in the economic genius of your decision, you hear a merchant haggling with a ship reseller."
+			`	"Look, you'd have to be looking real close to tell that she's a pre-loved ship. Plus, she isn't 'outdated,' she's an antique! Ship collectors will be throwing their wallets at you just to get a photo of the ship."`
+			"	The reseller is unamused by the merchant's arguments and takes his leave when it becomes clear neither side is willing to compromise. Exhausted, the merchant slumps onto a nearby bench."
+				goto 1
+			label 1
+			choice
+				"	(Approach the merchant.)"
+					goto 2
+				"	(Ignore the merchant so I can appreciate my Mining Drones more.)"
+					decline
+			label 2
+			`	You take a seat on the bench and ask, "What was that all about?"`
+			`	The merchant turns his head to face you. "That whole kerfuffle? Tried to cheat me out of a fair deal, he did." Seeing your confusion, he elaborates. "I'm a space miner by trade. A few days ago, I got caught in a nasty pirate ambush - lost all my Mining Drones in the blink of an eye. The pirates weren't doing so hot either, though. I got lucky and managed to disable and capture a Jackal, one of those old, Caravan-era interceptors. I thought I'd sell it off and replace my drones, but the shipyards here are running a racket; I can't even buy half a Mining Drone with the credits they're offering." He lets out a sigh.`
+				goto 3
+			label 3
+			choice
+				`	"Actually, I have some spare Mining Drones."`
+					goto 5
+				`	"Thanks for the story, but I have places to be."`
+					goto 4
+			label 4
+			`	"Well, thanks for listening." The merchant bids you farewell as you stand up and leave.`
+				decline
+			label 5
+			`	The merchant's head perks up. "Really? That's fantastic!" He quietly mutters some numbers to himself, then says, "How about two Mining Drones for the Jackal? You think that's a fair deal?"`
+				goto 6
+			label 6
+			choice
+				`	"Sounds good."`
+					goto 10
+				`	"What about just one drone?"`
+					goto 7
+				`	"I can't take that deal."`
+					goto 9
+			label 7
+			`	He shakes his head. "It's got to be two drones, or no drones."`
+				goto 8
+			label 8
+			choice
+				`	"Alright, you'll have your drones."`
+					goto 10
+				`	"No deal."`
+					goto 9
+			label 9
+			`	"Darn. Well, at least you've given me an idea; there's got to be a captain out there willing to hand me a couple of Mining Drones for my Jackal!" The merchant hops up from the bench and jauntily walks away.`
+				decline
+			label 10
+			action
+				give ship "Jackal (Empty)" Exemplar
+					count 1
+				take ship "Mining Drone" ""
+					count 2
+			label 11
+			`	You shake hands with the merchant. "Thanks for the deal, partner." He hands you the license to the Jackal and walks off towards the loading bays to claim his new Mining Drones.`
+				decline
+"available mission" "Spaceport Reminder Resetter"
+	name "Spaceport Reminder Resetter"
+	uuid 6a892c53-0bcb-4971-b0da-c2a1054e0306
+	invisible
+	non-blocking
+	repeat 0
+	to offer
+		( "chosen sides" == 0 )
+		( "Spaceport Reminder: offered" == 0 )
+	destination "New Boston"
+	on offer
+		fail
+		"spaceport reminder year" = year
+		"spaceport reminder month" = month
+"available mission" "Spaceport Reminder Setter"
+	name "Spaceport Reminder Setter"
+	uuid 5c50403b-5deb-4c9b-bec8-fbfbae5592fc
+	invisible
+	non-blocking
+	landing
+	destination "New Boston"
+	on offer
+		fail
+		"spaceport reminder year" = year
+		"spaceport reminder month" = month
+"sort type" 0
+conditions
+	"start: default"
+event "remembrance day"
+	date 19 2 3014
+event "war begins"
+	date 4 7 3014
+event "initial deployment 1"
+	date 24 7 3014
+event "initial deployment 2"
+	date 14 8 3014
+event "initial deployment 3"
+	date 29 8 3014
+event "initial deployment 4"
+	date 17 9 3014
+economy
+	system Food Clothing Metal Plastic Equipment Medical Industrial Electronics "Heavy Metals" "Luxury Goods"
+	"1 Axis" 0 0 0 0 0 0 0 0 0 0
+	"10 Pole" 0 0 0 0 0 0 0 0 0 0
+	"11 Autumn Above" 0 0 0 0 0 0 0 0 0 0
+	"11 Spring Below" 0 0 0 0 0 0 0 0 0 0
+	"12 Autumn Above" 0 0 0 0 0 0 0 0 0 0
+	"14 Pole" 0 0 0 0 0 0 0 0 0 0
+	"14 Summer Above" 0 0 0 0 0 0 0 0 0 0
+	"14 Winter Below" 0 0 0 0 0 0 0 0 0 0
+	"16 Autumn Rising" 0 0 0 0 0 0 0 0 0 0
+	"3 Axis" 0 0 0 0 0 0 0 0 0 0
+	"3 Pole" 0 0 0 0 0 0 0 0 0 0
+	"3 Spring Rising" 0 0 0 0 0 0 0 0 0 0
+	"4 Axis" 0 0 0 0 0 0 0 0 0 0
+	"4 Spring Rising" 0 0 0 0 0 0 0 0 0 0
+	"4 Summer Rising" 0 0 0 0 0 0 0 0 0 0
+	"4 Winter Rising" 0 0 0 0 0 0 0 0 0 0
+	"5 Axis" 0 0 0 0 0 0 0 0 0 0
+	"5 Spring Below" 0 0 0 0 0 0 0 0 0 0
+	"5 Summer Above" 0 0 0 0 0 0 0 0 0 0
+	"5 Winter Above" 0 0 0 0 0 0 0 0 0 0
+	"7 Autumn Rising" 0 0 0 0 0 0 0 0 0 0
+	"8 Winter Below" 0 0 0 0 0 0 0 0 0 0
+	"9 Spring Above" 0 0 0 0 0 0 0 0 0 0
+	Aaura-Kaska 0 0 0 0 0 0 0 0 0 0
+	Ablodab 0 0 0 0 0 0 0 0 0 0
+	Ablub 0 0 0 0 0 0 0 0 0 0
+	Acamar 0 0 0 0 0 0 0 0 0 0
+	Acapella 0 0 0 0 0 0 0 0 0 0
+	Achernar 0 0 0 0 0 0 0 0 0 0
+	Acnanjo 0 0 0 0 0 0 0 0 0 0
+	Acrux 0 0 0 0 0 0 0 0 0 0
+	Actannka 0 0 0 0 0 0 0 0 0 0
+	Adhara 0 0 0 0 0 0 0 0 0 0
+	"Ae Ce L-332" 0 0 0 0 0 0 0 0 0 0
+	"Ae Ce Q-761" 0 0 0 0 0 0 0 0 0 0
+	"Ae Il A-3" 0 0 0 0 0 0 0 0 0 0
+	"Ae Il B-11" 0 0 0 0 0 0 0 0 0 0
+	"Ae Il F-46" 0 0 0 0 0 0 0 0 0 0
+	"Ae Il G-66" 0 0 0 0 0 0 0 0 0 0
+	"Ae Il H-24" 0 0 0 0 0 0 0 0 0 0
+	"Ae Il I-99" 0 0 0 0 0 0 0 0 0 0
+	"Ae Il M-77" 0 0 0 0 0 0 0 0 0 0
+	"Ae Il O-96" 0 0 0 0 0 0 0 0 0 0
+	Aescolanus 0 0 0 0 0 0 0 0 0 0
+	Aierena 0 0 0 0 0 0 0 0 0 0
+	"Aik Kamgatake" 0 0 0 0 0 0 0 0 0 0
+	Aileron 0 0 0 0 0 0 0 0 0 0
+	Aki'il 0 0 0 0 0 0 0 0 0 0
+	Aksek 0 0 0 0 0 0 0 0 0 0
+	"Al Dhanab" 0 0 0 0 0 0 0 0 0 0
+	Albaldah 0 0 0 0 0 0 0 0 0 0
+	Albireo 0 0 0 0 0 0 0 0 0 0
+	Alcyone 0 0 0 0 0 0 0 0 0 0
+	Aldebaran 0 0 0 0 0 0 0 0 0 0
+	Alderamin 0 0 0 0 0 0 0 0 0 0
+	Aldhibain 0 0 0 0 0 0 0 0 0 0
+	Aleit 0 0 0 0 0 0 0 0 0 0
+	Algenib 0 0 0 0 0 0 0 0 0 0
+	Algieba 0 0 0 0 0 0 0 0 0 0
+	Algol 0 0 0 0 0 0 0 0 0 0
+	Algorel 0 0 0 0 0 0 0 0 0 0
+	Alheka 0 0 0 0 0 0 0 0 0 0
+	Alhena 0 0 0 0 0 0 0 0 0 0
+	Alioth 0 0 0 0 0 0 0 0 0 0
+	Alkaid 0 0 0 0 0 0 0 0 0 0
+	Almaaz 0 0 0 0 0 0 0 0 0 0
+	Almach 0 0 0 0 0 0 0 0 0 0
+	Alnair 0 0 0 0 0 0 0 0 0 0
+	Alnasl 0 0 0 0 0 0 0 0 0 0
+	Alnilam 0 0 0 0 0 0 0 0 0 0
+	Alnitak 0 0 0 0 0 0 0 0 0 0
+	Alniyat 0 0 0 0 0 0 0 0 0 0
+	"Alpha Arae" 0 0 0 0 0 0 0 0 0 0
+	"Alpha Centauri" 0 0 0 0 0 0 0 0 0 0
+	"Alpha Hydri" 0 0 0 0 0 0 0 0 0 0
+	Alphard 0 0 0 0 0 0 0 0 0 0
+	Alphecca 0 0 0 0 0 0 0 0 0 0
+	Alpheratz 0 0 0 0 0 0 0 0 0 0
+	Alpherg 0 0 0 0 0 0 0 0 0 0
+	Altair 0 0 0 0 0 0 0 0 0 0
+	Aludra 0 0 0 0 0 0 0 0 0 0
+	Anax 0 0 0 0 0 0 0 0 0 0
+	Anbrim 0 0 0 0 0 0 0 0 0 0
+	"Ancient Hope" 0 0 0 0 0 0 0 0 0 0
+	Ankaa 0 0 0 0 0 0 0 0 0 0
+	Answer 0 0 0 0 0 0 0 0 0 0
+	Antares 0 0 0 0 0 0 0 0 0 0
+	Antevorta 0 0 0 0 0 0 0 0 0 0
+	Anthem 0 0 0 0 0 0 0 0 0 0
+	Ap'arak 0 0 0 0 0 0 0 0 0 0
+	Apeiron 0 0 0 0 0 0 0 0 0 0
+	Ar-40 0 0 0 0 0 0 0 0 0 0
+	Arche 0 0 0 0 0 0 0 0 0 0
+	Arcturus 0 0 0 0 0 0 0 0 0 0
+	Arculus 0 0 0 0 0 0 0 0 0 0
+	Arneb 0 0 0 0 0 0 0 0 0 0
+	As-75 0 0 0 0 0 0 0 0 0 0
+	Ascella 0 0 0 0 0 0 0 0 0 0
+	Asikafarnut 0 0 0 0 0 0 0 0 0 0
+	Asio 0 0 0 0 0 0 0 0 0 0
+	Aspidiske 0 0 0 0 0 0 0 0 0 0
+	Athiri 0 0 0 0 0 0 0 0 0 0
+	Atik 0 0 0 0 0 0 0 0 0 0
+	Atria 0 0 0 0 0 0 0 0 0 0
+	Auhru 0 0 0 0 0 0 0 0 0 0
+	Avasaa-Novaa 0 0 0 0 0 0 0 0 0 0
+	Avior 0 0 0 0 0 0 0 0 0 0
+	"Avo Chigo" 0 0 0 0 0 0 0 0 0 0
+	Axiom 0 0 0 0 0 0 0 0 0 0
+	Aya'k'k 0 0 0 0 0 0 0 0 0 0
+	B-11 0 0 0 0 0 0 0 0 0 0
+	Ballad 0 0 0 0 0 0 0 0 0 0
+	Balnii 0 0 0 0 0 0 0 0 0 0
+	Be-9 0 0 0 0 0 0 0 0 0 0
+	Beginning 0 0 0 0 0 0 0 0 0 0
+	Belenos 0 0 0 0 0 0 0 0 0 0
+	Bellatrix 0 0 0 0 0 0 0 0 0 0
+	Belonging 0 0 0 0 0 0 0 0 0 0
+	Belug 0 0 0 0 0 0 0 0 0 0
+	Belugt 0 0 0 0 0 0 0 0 0 0
+	"Beta Lupi" 0 0 0 0 0 0 0 0 0 0
+	Betelgeuse 0 0 0 0 0 0 0 0 0 0
+	Billow 0 0 0 0 0 0 0 0 0 0
+	Bloptab 0 0 0 0 0 0 0 0 0 0
+	Blubipad 0 0 0 0 0 0 0 0 0 0
+	Blugtad 0 0 0 0 0 0 0 0 0 0
+	Boral 0 0 0 0 0 0 0 0 0 0
+	"Bore Fah" 0 0 0 0 0 0 0 0 0 0
+	"Bosuno Le" 0 0 0 0 0 0 0 0 0 0
+	"Bote Asu" 0 0 0 0 0 0 0 0 0 0
+	Br-80 0 0 0 0 0 0 0 0 0 0
+	"Bright Void" 0 0 0 0 0 0 0 0 0 0
+	"Broken Bowl" 0 0 0 0 0 0 0 0 0 0
+	"Bunri Lemeta" 0 0 0 0 0 0 0 0 0 0
+	C-12 0 0 0 0 0 0 0 0 0 0
+	Ca-40 0 0 0 0 0 0 0 0 0 0
+	Caeculus 0 0 0 0 0 0 0 0 0 0
+	Caesura 0 0 0 0 0 0 0 0 0 0
+	Canopus 0 0 0 0 0 0 0 0 0 0
+	Cantata 0 0 0 0 0 0 0 0 0 0
+	Capella 0 0 0 0 0 0 0 0 0 0
+	Caph 0 0 0 0 0 0 0 0 0 0
+	Cardax 0 0 0 0 0 0 0 0 0 0
+	Cardea 0 0 0 0 0 0 0 0 0 0
+	Castor 0 0 0 0 0 0 0 0 0 0
+	Cebalrai 0 0 0 0 0 0 0 0 0 0
+	Celeborim 0 0 0 0 0 0 0 0 0 0
+	Chanai 0 0 0 0 0 0 0 0 0 0
+	Chikatip 0 0 0 0 0 0 0 0 0 0
+	Chimitarp 0 0 0 0 0 0 0 0 0 0
+	Chirr'ay'akai 0 0 0 0 0 0 0 0 0 0
+	Chorale 0 0 0 0 0 0 0 0 0 0
+	Chornifath 0 0 0 0 0 0 0 0 0 0
+	Chy'chra 0 0 0 0 0 0 0 0 0 0
+	Chyyra-Osolaa 0 0 0 0 0 0 0 0 0 0
+	Cinxia 0 0 0 0 0 0 0 0 0 0
+	Citadelle 0 0 0 0 0 0 0 0 0 0
+	Cl-35 0 0 0 0 0 0 0 0 0 0
+	Clepsydra 0 0 0 0 0 0 0 0 0 0
+	Clip 0 0 0 0 0 0 0 0 0 0
+	Coluber 0 0 0 0 0 0 0 0 0 0
+	Companion 0 0 0 0 0 0 0 0 0 0
+	Concerto 0 0 0 0 0 0 0 0 0 0
+	Convector 0 0 0 0 0 0 0 0 0 0
+	"Cor Caroli" 0 0 0 0 0 0 0 0 0 0
+	Corporeal 0 0 0 0 0 0 0 0 0 0
+	Cotpoxi 0 0 0 0 0 0 0 0 0 0
+	Cshudlye 0 0 0 0 0 0 0 0 0 0
+	"Cura Dic" 0 0 0 0 0 0 0 0 0 0
+	Current 0 0 0 0 0 0 0 0 0 0
+	Currus 0 0 0 0 0 0 0 0 0 0
+	Cusp 0 0 0 0 0 0 0 0 0 0
+	"Da Ent" 0 0 0 0 0 0 0 0 0 0
+	"Da Lest" 0 0 0 0 0 0 0 0 0 0
+	Dabih 0 0 0 0 0 0 0 0 0 0
+	Danoa 0 0 0 0 0 0 0 0 0 0
+	"Dark Hills" 0 0 0 0 0 0 0 0 0 0
+	Debrugt 0 0 0 0 0 0 0 0 0 0
+	Decet 0 0 0 0 0 0 0 0 0 0
+	Delia 0 0 0 0 0 0 0 0 0 0
+	"Delta Capricorni" 0 0 0 0 0 0 0 0 0 0
+	"Delta Sagittarii" 0 0 0 0 0 0 0 0 0 0
+	"Delta Velorum" 0 0 0 0 0 0 0 0 0 0
+	Demilude 0 0 0 0 0 0 0 0 0 0
+	Deneb 0 0 0 0 0 0 0 0 0 0
+	Denebola 0 0 0 0 0 0 0 0 0 0
+	Diespiter 0 0 0 0 0 0 0 0 0 0
+	Diphda 0 0 0 0 0 0 0 0 0 0
+	Dixere 0 0 0 0 0 0 0 0 0 0
+	Dokdobaru 0 0 0 0 0 0 0 0 0 0
+	Dom'us 0 0 0 0 0 0 0 0 0 0
+	Dschubba 0 0 0 0 0 0 0 0 0 0
+	Dubhe 0 0 0 0 0 0 0 0 0 0
+	"Due Yoot" 0 0 0 0 0 0 0 0 0 0
+	Duet 0 0 0 0 0 0 0 0 0 0
+	Durax 0 0 0 0 0 0 0 0 0 0
+	E-4183 0 0 0 0 0 0 0 0 0 0
+	E-9182 0 0 0 0 0 0 0 0 0 0
+	Eber 0 0 0 0 0 0 0 0 0 0
+	Eblumab 0 0 0 0 0 0 0 0 0 0
+	Edusa 0 0 0 0 0 0 0 0 0 0
+	Eebu 0 0 0 0 0 0 0 0 0 0
+	Egeria 0 0 0 0 0 0 0 0 0 0
+	"Ehma Ti" 0 0 0 0 0 0 0 0 0 0
+	Ek'kek'ru 0 0 0 0 0 0 0 0 0 0
+	Ekuarik 0 0 0 0 0 0 0 0 0 0
+	"Elabi Choati" 0 0 0 0 0 0 0 0 0 0
+	Elifennka 0 0 0 0 0 0 0 0 0 0
+	Elnath 0 0 0 0 0 0 0 0 0 0
+	"Elo Chigo" 0 0 0 0 0 0 0 0 0 0
+	Eltanin 0 0 0 0 0 0 0 0 0 0
+	Empeles 0 0 0 0 0 0 0 0 0 0
+	Empyrean 0 0 0 0 0 0 0 0 0 0
+	Eneremprukt 0 0 0 0 0 0 0 0 0 0
+	"Eneva Katta" 0 0 0 0 0 0 0 0 0 0
+	Enif 0 0 0 0 0 0 0 0 0 0
+	Ensemble 0 0 0 0 0 0 0 0 0 0
+	Eogho 0 0 0 0 0 0 0 0 0 0
+	"Epsilon Leonis" 0 0 0 0 0 0 0 0 0 0
+	Equus 0 0 0 0 0 0 0 0 0 0
+	"Era Natta" 0 0 0 0 0 0 0 0 0 0
+	"Erabu Lemeta" 0 0 0 0 0 0 0 0 0 0
+	"Eragaru Le" 0 0 0 0 0 0 0 0 0 0
+	"Erba Yle" 0 0 0 0 0 0 0 0 0 0
+	Es'sprak'ai 0 0 0 0 0 0 0 0 0 0
+	Eshkoshtar 0 0 0 0 0 0 0 0 0 0
+	Esix 0 0 0 0 0 0 0 0 0 0
+	"Eta Carinae" 0 0 0 0 0 0 0 0 0 0
+	Eteron 0 0 0 0 0 0 0 0 0 0
+	Evanescence 0 0 0 0 0 0 0 0 0 0
+	Evrae 0 0 0 0 0 0 0 0 0 0
+	F-19 0 0 0 0 0 0 0 0 0 0
+	"Fah Root" 0 0 0 0 0 0 0 0 0 0
+	"Fah Soom" 0 0 0 0 0 0 0 0 0 0
+	Fala 0 0 0 0 0 0 0 0 0 0
+	"Fallen Leaf" 0 0 0 0 0 0 0 0 0 0
+	"Far Horizon" 0 0 0 0 0 0 0 0 0 0
+	Farbutero 0 0 0 0 0 0 0 0 0 0
+	Farinus 0 0 0 0 0 0 0 0 0 0
+	Faronektu 0 0 0 0 0 0 0 0 0 0
+	Fasitopfar 0 0 0 0 0 0 0 0 0 0
+	Fearis 0 0 0 0 0 0 0 0 0 0
+	"Fell Omen" 0 0 0 0 0 0 0 0 0 0
+	Feraticus 0 0 0 0 0 0 0 0 0 0
+	Fereti 0 0 0 0 0 0 0 0 0 0
+	Feroteri 0 0 0 0 0 0 0 0 0 0
+	Ferukistek 0 0 0 0 0 0 0 0 0 0
+	Fingol 0 0 0 0 0 0 0 0 0 0
+	Firmament 0 0 0 0 0 0 0 0 0 0
+	Flugbu 0 0 0 0 0 0 0 0 0 0
+	Flutter 0 0 0 0 0 0 0 0 0 0
+	Fomalhaut 0 0 0 0 0 0 0 0 0 0
+	Fornarep 0 0 0 0 0 0 0 0 0 0
+	"Four Pillars" 0 0 0 0 0 0 0 0 0 0
+	Frenzy 0 0 0 0 0 0 0 0 0 0
+	Fscher 0 0 0 0 0 0 0 0 0 0
+	Fumalsamakah 0 0 0 0 0 0 0 0 0 0
+	Furmeliki 0 0 0 0 0 0 0 0 0 0
+	G-3191 0 0 0 0 0 0 0 0 0 0
+	G-6183 0 0 0 0 0 0 0 0 0 0
+	G-719 0 0 0 0 0 0 0 0 0 0
+	G-819 0 0 0 0 0 0 0 0 0 0
+	Gacrux 0 0 0 0 0 0 0 0 0 0
+	Gale 0 0 0 0 0 0 0 0 0 0
+	"Gamma Cassiopeiae" 0 0 0 0 0 0 0 0 0 0
+	"Gamma Corvi" 0 0 0 0 0 0 0 0 0 0
+	Gaungu 0 0 0 0 0 0 0 0 0 0
+	Ge-73 0 0 0 0 0 0 0 0 0 0
+	"Genta Bo" 0 0 0 0 0 0 0 0 0 0
+	"Gento Ah" 0 0 0 0 0 0 0 0 0 0
+	Gerenus 0 0 0 0 0 0 0 0 0 0
+	Ghhil 0 0 0 0 0 0 0 0 0 0
+	Ghila 0 0 0 0 0 0 0 0 0 0
+	Gienah 0 0 0 0 0 0 0 0 0 0
+	Giribea 0 0 0 0 0 0 0 0 0 0
+	Girtab 0 0 0 0 0 0 0 0 0 0
+	Glide 0 0 0 0 0 0 0 0 0 0
+	Glubatub 0 0 0 0 0 0 0 0 0 0
+	Gomeisa 0 0 0 0 0 0 0 0 0 0
+	"Good Omen" 0 0 0 0 0 0 0 0 0 0
+	Gorvi 0 0 0 0 0 0 0 0 0 0
+	Gossamer 0 0 0 0 0 0 0 0 0 0
+	Graffias 0 0 0 0 0 0 0 0 0 0
+	Gualetri 0 0 0 0 0 0 0 0 0 0
+	Gupta 0 0 0 0 0 0 0 0 0 0
+	Gust 0 0 0 0 0 0 0 0 0 0
+	H-1 0 0 0 0 0 0 0 0 0 0
+	H-8188 0 0 0 0 0 0 0 0 0 0
+	H-9187 0 0 0 0 0 0 0 0 0 0
+	Hadar 0 0 0 0 0 0 0 0 0 0
+	Hamal 0 0 0 0 0 0 0 0 0 0
+	Han 0 0 0 0 0 0 0 0 0 0
+	Hassaleh 0 0 0 0 0 0 0 0 0 0
+	Hatysa 0 0 0 0 0 0 0 0 0 0
+	He-4 0 0 0 0 0 0 0 0 0 0
+	Headwind 0 0 0 0 0 0 0 0 0 0
+	"Heia Due" 0 0 0 0 0 0 0 0 0 0
+	Hesselpost 0 0 0 0 0 0 0 0 0 0
+	Heutesl 0 0 0 0 0 0 0 0 0 0
+	"Hevru Hai" 0 0 0 0 0 0 0 0 0 0
+	"Hi Yahr" 0 0 0 0 0 0 0 0 0 0
+	Hintar 0 0 0 0 0 0 0 0 0 0
+	Holeb 0 0 0 0 0 0 0 0 0 0
+	Homeward 0 0 0 0 0 0 0 0 0 0
+	Host 0 0 0 0 0 0 0 0 0 0
+	Hui'uc 0 0 0 0 0 0 0 0 0 0
+	Hunter 0 0 0 0 0 0 0 0 0 0
+	Huud 0 0 0 0 0 0 0 0 0 0
+	Ianua 0 0 0 0 0 0 0 0 0 0
+	Iigen 0 0 0 0 0 0 0 0 0 0
+	Iinjma 0 0 0 0 0 0 0 0 0 0
+	Iise 0 0 0 0 0 0 0 0 0 0
+	Ik'kara'ka 0 0 0 0 0 0 0 0 0 0
+	Il'le 0 0 0 0 0 0 0 0 0 0
+	Ildaria 0 0 0 0 0 0 0 0 0 0
+	Iliniza 0 0 0 0 0 0 0 0 0 0
+	Ilirco 0 0 0 0 0 0 0 0 0 0
+	"Imo Dep" 0 0 0 0 0 0 0 0 0 0
+	Insitor 0 0 0 0 0 0 0 0 0 0
+	Interlude 0 0 0 0 0 0 0 0 0 0
+	"Io Lowe" 0 0 0 0 0 0 0 0 0 0
+	"Io Mann" 0 0 0 0 0 0 0 0 0 0
+	Ipsing 0 0 0 0 0 0 0 0 0 0
+	"Is Ce B-139" 0 0 0 0 0 0 0 0 0 0
+	"Is Ce F-422" 0 0 0 0 0 0 0 0 0 0
+	"Is Ce G-460" 0 0 0 0 0 0 0 0 0 0
+	"Is Ce J-591" 0 0 0 0 0 0 0 0 0 0
+	"Is Il T-127" 0 0 0 0 0 0 0 0 0 0
+	"Is Il T-94" 0 0 0 0 0 0 0 0 0 0
+	"Is Il V-263" 0 0 0 0 0 0 0 0 0 0
+	"Is Il X-626" 0 0 0 0 0 0 0 0 0 0
+	"Is Il Z-59" 0 0 0 0 0 0 0 0 0 0
+	"Is Il Z-814" 0 0 0 0 0 0 0 0 0 0
+	Iyech'yek 0 0 0 0 0 0 0 0 0 0
+	Izar 0 0 0 0 0 0 0 0 0 0
+	"Jentu Centi" 0 0 0 0 0 0 0 0 0 0
+	"Jentu Le" 0 0 0 0 0 0 0 0 0 0
+	Jied 0 0 0 0 0 0 0 0 0 0
+	"Jyeg Pvu" 0 0 0 0 0 0 0 0 0 0
+	Jyelio 0 0 0 0 0 0 0 0 0 0
+	K-39 0 0 0 0 0 0 0 0 0 0
+	Ka'ch'chrai 0 0 0 0 0 0 0 0 0 0
+	Ka'pru 0 0 0 0 0 0 0 0 0 0
+	Kaliptari 0 0 0 0 0 0 0 0 0 0
+	Kanguwa 0 0 0 0 0 0 0 0 0 0
+	"Kappa Centauri" 0 0 0 0 0 0 0 0 0 0
+	Karhio 0 0 0 0 0 0 0 0 0 0
+	Kashikt 0 0 0 0 0 0 0 0 0 0
+	Kasi-Vasa-Novaa 0 0 0 0 0 0 0 0 0 0
+	Kasii-Cavaasa 0 0 0 0 0 0 0 0 0 0
+	Kasii-Sola 0 0 0 0 0 0 0 0 0 0
+	Kasikfar 0 0 0 0 0 0 0 0 0 0
+	"Kaus Australis" 0 0 0 0 0 0 0 0 0 0
+	"Kaus Borealis" 0 0 0 0 0 0 0 0 0 0
+	Kella-Uoasa 0 0 0 0 0 0 0 0 0 0
+	Khasola-Ryuit 0 0 0 0 0 0 0 0 0 0
+	Khosa-Kaska 0 0 0 0 0 0 0 0 0 0
+	"Ki War Ek" 0 0 0 0 0 0 0 0 0 0
+	"Kifrana Terberah" 0 0 0 0 0 0 0 0 0 0
+	Kiiraj-Luue 0 0 0 0 0 0 0 0 0 0
+	Kilema 0 0 0 0 0 0 0 0 0 0
+	Kiluit 0 0 0 0 0 0 0 0 0 0
+	Kiro'ku 0 0 0 0 0 0 0 0 0 0
+	Kiru'kichi 0 0 0 0 0 0 0 0 0 0
+	Kneirc 0 0 0 0 0 0 0 0 0 0
+	Kochab 0 0 0 0 0 0 0 0 0 0
+	"Kor Ak'Mari" 0 0 0 0 0 0 0 0 0 0
+	"Kor En'lakfar" 0 0 0 0 0 0 0 0 0 0
+	"Kor Fel'tar" 0 0 0 0 0 0 0 0 0 0
+	"Kor Men" 0 0 0 0 0 0 0 0 0 0
+	"Kor Nor'peli" 0 0 0 0 0 0 0 0 0 0
+	"Kor Tar'bei" 0 0 0 0 0 0 0 0 0 0
+	"Kor Zena'i" 0 0 0 0 0 0 0 0 0 0
+	Kornephoros 0 0 0 0 0 0 0 0 0 0
+	Korsmanath 0 0 0 0 0 0 0 0 0 0
+	Kr-84 0 0 0 0 0 0 0 0 0 0
+	Kraz 0 0 0 0 0 0 0 0 0 0
+	Kugel 0 0 0 0 0 0 0 0 0 0
+	Kursa 0 0 0 0 0 0 0 0 0 0
+	L-118 0 0 0 0 0 0 0 0 0 0
+	L-6181 0 0 0 0 0 0 0 0 0 0
+	"Last Word" 0 0 0 0 0 0 0 0 0 0
+	Lathia 0 0 0 0 0 0 0 0 0 0
+	Lesath 0 0 0 0 0 0 0 0 0 0
+	Levana 0 0 0 0 0 0 0 0 0 0
+	Li-7 0 0 0 0 0 0 0 0 0 0
+	Lift 0 0 0 0 0 0 0 0 0 0
+	Limen 0 0 0 0 0 0 0 0 0 0
+	Lire 0 0 0 0 0 0 0 0 0 0
+	Lloloi 0 0 0 0 0 0 0 0 0 0
+	Lolami 0 0 0 0 0 0 0 0 0 0
+	"Lom Tahr" 0 0 0 0 0 0 0 0 0 0
+	"Lone Cloud" 0 0 0 0 0 0 0 0 0 0
+	Lucina 0 0 0 0 0 0 0 0 0 0
+	Lumine 0 0 0 0 0 0 0 0 0 0
+	Lurata 0 0 0 0 0 0 0 0 0 0
+	Luue-Saqru 0 0 0 0 0 0 0 0 0 0
+	M-1188 0 0 0 0 0 0 0 0 0 0
+	MC-42 0 0 0 0 0 0 0 0 0 0
+	MS-219 0 0 0 0 0 0 0 0 0 0
+	Madrigal 0 0 0 0 0 0 0 0 0 0
+	Maithi 0 0 0 0 0 0 0 0 0 0
+	Makferuti 0 0 0 0 0 0 0 0 0 0
+	Maoni 0 0 0 0 0 0 0 0 0 0
+	Markab 0 0 0 0 0 0 0 0 0 0
+	Markeb 0 0 0 0 0 0 0 0 0 0
+	Maspa-Cavaasa 0 0 0 0 0 0 0 0 0 0
+	Maspa-Mavra 0 0 0 0 0 0 0 0 0 0
+	Maspa-Raaqa 0 0 0 0 0 0 0 0 0 0
+	Matar 0 0 0 0 0 0 0 0 0 0
+	Mavra-Ijsola 0 0 0 0 0 0 0 0 0 0
+	Mebla 0 0 0 0 0 0 0 0 0 0
+	Meblumem 0 0 0 0 0 0 0 0 0 0
+	Mebsuta 0 0 0 0 0 0 0 0 0 0
+	Meftarkata 0 0 0 0 0 0 0 0 0 0
+	"Mego Faro" 0 0 0 0 0 0 0 0 0 0
+	"Mego Inito" 0 0 0 0 0 0 0 0 0 0
+	"Mego Seo" 0 0 0 0 0 0 0 0 0 0
+	"Mei Yohn" 0 0 0 0 0 0 0 0 0 0
+	Mekislepti 0 0 0 0 0 0 0 0 0 0
+	Mellow 0 0 0 0 0 0 0 0 0 0
+	Men 0 0 0 0 0 0 0 0 0 0
+	Menkalinan 0 0 0 0 0 0 0 0 0 0
+	Menkar 0 0 0 0 0 0 0 0 0 0
+	Menkent 0 0 0 0 0 0 0 0 0 0
+	Merak 0 0 0 0 0 0 0 0 0 0
+	Mesuket 0 0 0 0 0 0 0 0 0 0
+	Mg-24 0 0 0 0 0 0 0 0 0 0
+	Miaplacidus 0 0 0 0 0 0 0 0 0 0
+	Miblulub 0 0 0 0 0 0 0 0 0 0
+	Mimosa 0 0 0 0 0 0 0 0 0 0
+	Minkar 0 0 0 0 0 0 0 0 0 0
+	Mintaka 0 0 0 0 0 0 0 0 0 0
+	Mirach 0 0 0 0 0 0 0 0 0 0
+	Mirfak 0 0 0 0 0 0 0 0 0 0
+	Mirzam 0 0 0 0 0 0 0 0 0 0
+	Misam 0 0 0 0 0 0 0 0 0 0
+	Mitera 0 0 0 0 0 0 0 0 0 0
+	Mizar 0 0 0 0 0 0 0 0 0 0
+	Mnashyu 0 0 0 0 0 0 0 0 0 0
+	Mohuwo 0 0 0 0 0 0 0 0 0 0
+	Moktar 0 0 0 0 0 0 0 0 0 0
+	Mora 0 0 0 0 0 0 0 0 0 0
+	Mosaa-Iyra 0 0 0 0 0 0 0 0 0 0
+	Mote 0 0 0 0 0 0 0 0 0 0
+	Msalbit 0 0 0 0 0 0 0 0 0 0
+	Muhlifain 0 0 0 0 0 0 0 0 0 0
+	Muphrid 0 0 0 0 0 0 0 0 0 0
+	Myiara-Nnesa 0 0 0 0 0 0 0 0 0 0
+	Myruet-Kvelq 0 0 0 0 0 0 0 0 0 0
+	N-14 0 0 0 0 0 0 0 0 0 0
+	Na-23 0 0 0 0 0 0 0 0 0 0
+	Naos 0 0 0 0 0 0 0 0 0 0
+	Naper 0 0 0 0 0 0 0 0 0 0
+	Ne-20 0 0 0 0 0 0 0 0 0 0
+	Nenia 0 0 0 0 0 0 0 0 0 0
+	Nihal 0 0 0 0 0 0 0 0 0 0
+	Nnatai 0 0 0 0 0 0 0 0 0 0
+	Nnaug 0 0 0 0 0 0 0 0 0 0
+	Nocte 0 0 0 0 0 0 0 0 0 0
+	Nona 0 0 0 0 0 0 0 0 0 0
+	Nonet 0 0 0 0 0 0 0 0 0 0
+	Nssryos 0 0 0 0 0 0 0 0 0 0
+	Nunki 0 0 0 0 0 0 0 0 0 0
+	O-16 0 0 0 0 0 0 0 0 0 0
+	O-3184 0 0 0 0 0 0 0 0 0 0
+	Oblate 0 0 0 0 0 0 0 0 0 0
+	Octet 0 0 0 0 0 0 0 0 0 0
+	Oihaug 0 0 0 0 0 0 0 0 0 0
+	Ojstaan-Sola 0 0 0 0 0 0 0 0 0 0
+	Ookmya 0 0 0 0 0 0 0 0 0 0
+	Oosuoro 0 0 0 0 0 0 0 0 0 0
+	Opera 0 0 0 0 0 0 0 0 0 0
+	Orbona 0 0 0 0 0 0 0 0 0 0
+	Orvala 0 0 0 0 0 0 0 0 0 0
+	Osolaa-Uuoru 0 0 0 0 0 0 0 0 0 0
+	Ossipago 0 0 0 0 0 0 0 0 0 0
+	Oublaa-Khora 0 0 0 0 0 0 0 0 0 0
+	"Over the Rainbow" 0 0 0 0 0 0 0 0 0 0
+	P-31 0 0 0 0 0 0 0 0 0 0
+	Paeli 0 0 0 0 0 0 0 0 0 0
+	Pantica 0 0 0 0 0 0 0 0 0 0
+	Parca 0 0 0 0 0 0 0 0 0 0
+	"Paru Paru" 0 0 0 0 0 0 0 0 0 0
+	Patir 0 0 0 0 0 0 0 0 0 0
+	Pbelnep 0 0 0 0 0 0 0 0 0 0
+	Peacock 0 0 0 0 0 0 0 0 0 0
+	Peak 0 0 0 0 0 0 0 0 0 0
+	Pearl 0 0 0 0 0 0 0 0 0 0
+	"Pedita Pri" 0 0 0 0 0 0 0 0 0 0
+	"Pedita Sec" 0 0 0 0 0 0 0 0 0 0
+	Pelaa-Muora 0 0 0 0 0 0 0 0 0 0
+	Pelubta 0 0 0 0 0 0 0 0 0 0
+	Peragenor 0 0 0 0 0 0 0 0 0 0
+	Peresedersi 0 0 0 0 0 0 0 0 0 0
+	Perfica 0 0 0 0 0 0 0 0 0 0
+	Persian 0 0 0 0 0 0 0 0 0 0
+	Persitar 0 0 0 0 0 0 0 0 0 0
+	Phact 0 0 0 0 0 0 0 0 0 0
+	Phecda 0 0 0 0 0 0 0 0 0 0
+	Pherkad 0 0 0 0 0 0 0 0 0 0
+	Phurad 0 0 0 0 0 0 0 0 0 0
+	Piadenli 0 0 0 0 0 0 0 0 0 0
+	Pik'ro'iyak 0 0 0 0 0 0 0 0 0 0
+	Pinnacle 0 0 0 0 0 0 0 0 0 0
+	Plort 0 0 0 0 0 0 0 0 0 0
+	Polaris 0 0 0 0 0 0 0 0 0 0
+	Polerius 0 0 0 0 0 0 0 0 0 0
+	Pollux 0 0 0 0 0 0 0 0 0 0
+	Porrima 0 0 0 0 0 0 0 0 0 0
+	"Porta Terra" 0 0 0 0 0 0 0 0 0 0
+	Postlude 0 0 0 0 0 0 0 0 0 0
+	Postverta 0 0 0 0 0 0 0 0 0 0
+	Prakacha'a 0 0 0 0 0 0 0 0 0 0
+	Prelude 0 0 0 0 0 0 0 0 0 0
+	Procyon 0 0 0 0 0 0 0 0 0 0
+	Prosa 0 0 0 0 0 0 0 0 0 0
+	Ptetubo 0 0 0 0 0 0 0 0 0 0
+	Ptobeh 0 0 0 0 0 0 0 0 0 0
+	"Pug Iyik" 0 0 0 0 0 0 0 0 0 0
+	Pukako 0 0 0 0 0 0 0 0 0 0
+	Quartet 0 0 0 0 0 0 0 0 0 0
+	Quaru 0 0 0 0 0 0 0 0 0 0
+	Queri 0 0 0 0 0 0 0 0 0 0
+	Quintessence 0 0 0 0 0 0 0 0 0 0
+	Quintet 0 0 0 0 0 0 0 0 0 0
+	Raaqa-Ryuit 0 0 0 0 0 0 0 0 0 0
+	Rajak 0 0 0 0 0 0 0 0 0 0
+	Rasalhague 0 0 0 0 0 0 0 0 0 0
+	Rastaban 0 0 0 0 0 0 0 0 0 0
+	"Rati Cal" 0 0 0 0 0 0 0 0 0 0
+	"Ravu Kon" 0 0 0 0 0 0 0 0 0 0
+	Regor 0 0 0 0 0 0 0 0 0 0
+	Regulus 0 0 0 0 0 0 0 0 0 0
+	Relifer 0 0 0 0 0 0 0 0 0 0
+	Remembrance 0 0 0 0 0 0 0 0 0 0
+	Rhapsody 0 0 0 0 0 0 0 0 0 0
+	Rigel 0 0 0 0 0 0 0 0 0 0
+	Ritilas 0 0 0 0 0 0 0 0 0 0
+	Rivulet 0 0 0 0 0 0 0 0 0 0
+	Rota 0 0 0 0 0 0 0 0 0 0
+	Rouseu 0 0 0 0 0 0 0 0 0 0
+	Ruchbah 0 0 0 0 0 0 0 0 0 0
+	Rutilicus 0 0 0 0 0 0 0 0 0 0
+	S-32 0 0 0 0 0 0 0 0 0 0
+	Sabik 0 0 0 0 0 0 0 0 0 0
+	Sabriset 0 0 0 0 0 0 0 0 0 0
+	Sadalmelik 0 0 0 0 0 0 0 0 0 0
+	Sadalsuud 0 0 0 0 0 0 0 0 0 0
+	Sadr 0 0 0 0 0 0 0 0 0 0
+	"Sagittarius A*" 0 0 0 0 0 0 0 0 0 0
+	Sail 0 0 0 0 0 0 0 0 0 0
+	Saiph 0 0 0 0 0 0 0 0 0 0
+	Salipastart 0 0 0 0 0 0 0 0 0 0
+	Saquergen 0 0 0 0 0 0 0 0 0 0
+	Sargas 0 0 0 0 0 0 0 0 0 0
+	Sarifa 0 0 0 0 0 0 0 0 0 0
+	Sarin 0 0 0 0 0 0 0 0 0 0
+	Sayaiban 0 0 0 0 0 0 0 0 0 0
+	Scheat 0 0 0 0 0 0 0 0 0 0
+	Schedar 0 0 0 0 0 0 0 0 0 0
+	Scija 0 0 0 0 0 0 0 0 0 0
+	Sedes 0 0 0 0 0 0 0 0 0 0
+	Segesta 0 0 0 0 0 0 0 0 0 0
+	Seginus 0 0 0 0 0 0 0 0 0 0
+	Seketra 0 0 0 0 0 0 0 0 0 0
+	Sepetrosk 0 0 0 0 0 0 0 0 0 0
+	Sepriaptu 0 0 0 0 0 0 0 0 0 0
+	Septet 0 0 0 0 0 0 0 0 0 0
+	"Sera Natta" 0 0 0 0 0 0 0 0 0 0
+	Serenade 0 0 0 0 0 0 0 0 0 0
+	Sevrelect 0 0 0 0 0 0 0 0 0 0
+	Sextet 0 0 0 0 0 0 0 0 0 0
+	Shaula 0 0 0 0 0 0 0 0 0 0
+	Sheratan 0 0 0 0 0 0 0 0 0 0
+	"Shini Bori" 0 0 0 0 0 0 0 0 0 0
+	Si'yak'ku 0 0 0 0 0 0 0 0 0 0
+	Si-28 0 0 0 0 0 0 0 0 0 0
+	Sich'ka'ara 0 0 0 0 0 0 0 0 0 0
+	Silikatakfar 0 0 0 0 0 0 0 0 0 0
+	"Silver Bell" 0 0 0 0 0 0 0 0 0 0
+	"Silver String" 0 0 0 0 0 0 0 0 0 0
+	Similisti 0 0 0 0 0 0 0 0 0 0
+	Sirius 0 0 0 0 0 0 0 0 0 0
+	Skeruto 0 0 0 0 0 0 0 0 0 0
+	Sko'karak 0 0 0 0 0 0 0 0 0 0
+	Soar 0 0 0 0 0 0 0 0 0 0
+	Sobarati 0 0 0 0 0 0 0 0 0 0
+	Sol 0 0 0 0 0 0 0 0 0 0
+	"Sol Arach" 0 0 0 0 0 0 0 0 0 0
+	"Sol Kimek" 0 0 0 0 0 0 0 0 0 0
+	"Sol Saryd" 0 0 0 0 0 0 0 0 0 0
+	Solifar 0 0 0 0 0 0 0 0 0 0
+	Sonata 0 0 0 0 0 0 0 0 0 0
+	Sospi 0 0 0 0 0 0 0 0 0 0
+	Span 0 0 0 0 0 0 0 0 0 0
+	Speloog 0 0 0 0 0 0 0 0 0 0
+	Spica 0 0 0 0 0 0 0 0 0 0
+	Statina 0 0 0 0 0 0 0 0 0 0
+	"Steep Roof" 0 0 0 0 0 0 0 0 0 0
+	Stercutus 0 0 0 0 0 0 0 0 0 0
+	Stiidej-Nnesa 0 0 0 0 0 0 0 0 0 0
+	Stream 0 0 0 0 0 0 0 0 0 0
+	Suhail 0 0 0 0 0 0 0 0 0 0
+	Sumar 0 0 0 0 0 0 0 0 0 0
+	Sumprast 0 0 0 0 0 0 0 0 0 0
+	Supra 0 0 0 0 0 0 0 0 0 0
+	Symphony 0 0 0 0 0 0 0 0 0 0
+	Tailwind 0 0 0 0 0 0 0 0 0 0
+	Tais 0 0 0 0 0 0 0 0 0 0
+	Talita 0 0 0 0 0 0 0 0 0 0
+	"Tania Australis" 0 0 0 0 0 0 0 0 0 0
+	Tap 0 0 0 0 0 0 0 0 0 0
+	Tarazed 0 0 0 0 0 0 0 0 0 0
+	Tebuteb 0 0 0 0 0 0 0 0 0 0
+	Tectum 0 0 0 0 0 0 0 0 0 0
+	Tejat 0 0 0 0 0 0 0 0 0 0
+	Terminus 0 0 0 0 0 0 0 0 0 0
+	"Terra Incognita" 0 0 0 0 0 0 0 0 0 0
+	Thepa 0 0 0 0 0 0 0 0 0 0
+	Thread 0 0 0 0 0 0 0 0 0 0
+	"Thshybo Le" 0 0 0 0 0 0 0 0 0 0
+	Thuban 0 0 0 0 0 0 0 0 0 0
+	Tide 0 0 0 0 0 0 0 0 0 0
+	Torbab 0 0 0 0 0 0 0 0 0 0
+	Torrent 0 0 0 0 0 0 0 0 0 0
+	Tortor 0 0 0 0 0 0 0 0 0 0
+	Trio 0 0 0 0 0 0 0 0 0 0
+	Tscera 0 0 0 0 0 0 0 0 0 0
+	Tumble 0 0 0 0 0 0 0 0 0 0
+	Turais 0 0 0 0 0 0 0 0 0 0
+	Tuur-Kella 0 0 0 0 0 0 0 0 0 0
+	Twirl 0 0 0 0 0 0 0 0 0 0
+	U-5188 0 0 0 0 0 0 0 0 0 0
+	Uelawan 0 0 0 0 0 0 0 0 0 0
+	Uhebe 0 0 0 0 0 0 0 0 0 0
+	"Ula Mon" 0 0 0 0 0 0 0 0 0 0
+	"Ultima Thule" 0 0 0 0 0 0 0 0 0 0
+	Umbral 0 0 0 0 0 0 0 0 0 0
+	Unagi 0 0 0 0 0 0 0 0 0 0
+	Unukalhai 0 0 0 0 0 0 0 0 0 0
+	"Urba Pest" 0 0 0 0 0 0 0 0 0 0
+	Uttna 0 0 0 0 0 0 0 0 0 0
+	Uuoru-Kella 0 0 0 0 0 0 0 0 0 0
+	Uuoru-Sossa 0 0 0 0 0 0 0 0 0 0
+	"Uwa Fahn" 0 0 0 0 0 0 0 0 0 0
+	"Uwo Seija" 0 0 0 0 0 0 0 0 0 0
+	V-2189 0 0 0 0 0 0 0 0 0 0
+	Vade-Staja 0 0 0 0 0 0 0 0 0 0
+	Vaiov 0 0 0 0 0 0 0 0 0 0
+	Valkraa-Uuoru 0 0 0 0 0 0 0 0 0 0
+	Vanguwo 0 0 0 0 0 0 0 0 0 0
+	Vasa-Oorua 0 0 0 0 0 0 0 0 0 0
+	Vaticanus 0 0 0 0 0 0 0 0 0 0
+	Vega 0 0 0 0 0 0 0 0 0 0
+	Vesvii 0 0 0 0 0 0 0 0 0 0
+	Vilacira 0 0 0 0 0 0 0 0 0 0
+	Vindemiatrix 0 0 0 0 0 0 0 0 0 0
+	Vivace 0 0 0 0 0 0 0 0 0 0
+	Volax 0 0 0 0 0 0 0 0 0 0
+	Vorpal 0 0 0 0 0 0 0 0 0 0
+	Vorsuke 0 0 0 0 0 0 0 0 0 0
+	Vulcuja 0 0 0 0 0 0 0 0 0 0
+	W-3197 0 0 0 0 0 0 0 0 0 0
+	"Wah Ki" 0 0 0 0 0 0 0 0 0 0
+	"Wah Oh" 0 0 0 0 0 0 0 0 0 0
+	"Wah Yoot" 0 0 0 0 0 0 0 0 0 0
+	Wake 0 0 0 0 0 0 0 0 0 0
+	Wave 0 0 0 0 0 0 0 0 0 0
+	Waypoint 0 0 0 0 0 0 0 0 0 0
+	Wazn 0 0 0 0 0 0 0 0 0 0
+	Wei 0 0 0 0 0 0 0 0 0 0
+	Wezen 0 0 0 0 0 0 0 0 0 0
+	Whirlwind 0 0 0 0 0 0 0 0 0 0
+	"World's End" 0 0 0 0 0 0 0 0 0 0
+	Wreoul 0 0 0 0 0 0 0 0 0 0
+	"Xutluno Fali" 0 0 0 0 0 0 0 0 0 0
+	"Xutluno Rees" 0 0 0 0 0 0 0 0 0 0
+	"Ya Hai" 0 0 0 0 0 0 0 0 0 0
+	"Yed Prior" 0 0 0 0 0 0 0 0 0 0
+	Yerser 0 0 0 0 0 0 0 0 0 0
+	Yli 0 0 0 0 0 0 0 0 0 0
+	Yllke 0 0 0 0 0 0 0 0 0 0
+	Yranjiu 0 0 0 0 0 0 0 0 0 0
+	Zaurak 0 0 0 0 0 0 0 0 0 0
+	Zeinar 0 0 0 0 0 0 0 0 0 0
+	"Zeta Aquilae" 0 0 0 0 0 0 0 0 0 0
+	"Zeta Centauri" 0 0 0 0 0 0 0 0 0 0
+	Zolpulti 0 0 0 0 0 0 0 0 0 0
+	Zosma 0 0 0 0 0 0 0 0 0 0
+	"Zuba Zub" 0 0 0 0 0 0 0 0 0 0
+	Zubenelgenubi 0 0 0 0 0 0 0 0 0 0
+	Zubenelhakrabi 0 0 0 0 0 0 0 0 0 0
+	Zubeneschamali 0 0 0 0 0 0 0 0 0 0
+
+# What you know:
+visited Rutilicus
+logbook
+
+# How you began:
+start default
+	system Rutilicus
+	planet "New Boston"
+	date 16 11 3013
+	account
+		credits 480000
+		score 400
+		history
+		mortgage Mortgage
+			principal 480000
+			interest 0.004
+			term 365
+
+# Installed plugins:
+plugins

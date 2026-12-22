@@ -16,6 +16,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "MainPanel.h"
 
 #include "BoardingPanel.h"
+#include "Application.h"
 #include "comparators/ByGivenOrder.h"
 #include "CategoryList.h"
 #include "CoreStartData.h"
@@ -25,6 +26,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Government.h"
 #include "HailPanel.h"
 #include "shader/LineShader.h"
+#include "shader/RingShader.h"
 #include "MapDetailPanel.h"
 #include "MessageLogPanel.h"
 #include "Messages.h"
@@ -39,6 +41,10 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "StellarObject.h"
 #include "System.h"
 #include "UI.h"
+#include "Screen.h"
+#include "shader/FillShader.h"
+#include "text/Font.h"
+#include "text/FontSet.h"
 
 #include "opengl.h"
 
@@ -50,6 +56,21 @@ using namespace std;
 
 namespace {
 	const double MINIMUM_DRAG_BOX_SIZE = 25.;
+
+#if defined(__APPLE__) && defined(ES_GLES)
+	// All geometry is positioned from Screen's already fitted safe-area canvas.
+	Rectangle MobileControlBox(double x, double y, double w, double h)
+	{
+		return Rectangle(Point(x, y), Point(w, h));
+	}
+
+	void DrawMobileButton(const Rectangle &box, const char *label, bool active = false)
+	{
+		FillShader::Fill(box, active ? Color(.12f, .52f, .68f, .88f) : Color(.08f, .12f, .18f, .78f));
+		const Font &font = FontSet::Get(14);
+		font.Draw(label, Point(box.Left() + 7., box.Center().Y() - font.Height() / 2.), Color(.9f));
+	}
+#endif
 }
 
 
@@ -129,6 +150,11 @@ void MainPanel::Step()
 	if(isActive && !engine.IsPaused())
 		player.StepMissionTimers(GetUI());
 
+#if defined(__APPLE__) && defined(ES_GLES)
+	if(isActive)
+		UpdateMobileControl();
+#endif
+
 	// Splice new events onto the eventQueue for (eventual) handling. No
 	// other classes use Engine::Events() after Engine::Step() completes.
 	eventQueue.splice(eventQueue.end(), engine.Events());
@@ -165,6 +191,10 @@ void MainPanel::Draw()
 		else
 			isDragging = false;
 	}
+
+#if defined(__APPLE__) && defined(ES_GLES)
+	DrawMobileControls();
+#endif
 }
 
 
@@ -259,6 +289,11 @@ bool MainPanel::Click(int x, int y, MouseButton button, int clicks)
 	// Don't respond to clicks if another panel is active.
 	if(!canClick)
 		return true;
+
+#if defined(__APPLE__) && defined(ES_GLES)
+	if(HandleMobileControlClick(Point(x, y)))
+		return true;
+#endif
 	// Only allow drags that start when clicking was possible.
 	canDrag = true;
 
@@ -278,6 +313,13 @@ bool MainPanel::Click(int x, int y, MouseButton button, int clicks)
 
 bool MainPanel::Drag(double dx, double dy)
 {
+#if defined(__APPLE__) && defined(ES_GLES)
+	if(mobileHeadingActive)
+	{
+		mobileHeadingPoint += Point(dx, dy);
+		return true;
+	}
+#endif
 	if(!canDrag)
 		return true;
 
@@ -293,6 +335,15 @@ bool MainPanel::Release(int x, int y, MouseButton button)
 	if(button != MouseButton::LEFT)
 		return false;
 
+#if defined(__APPLE__) && defined(ES_GLES)
+	if(mobileHeldControl || mobileHeadingActive)
+	{
+		mobileHeldControl = 0;
+		mobileHeadingActive = false;
+		return true;
+	}
+#endif
+
 	if(isDragging)
 	{
 		dragPoint = Point(x, y);
@@ -304,6 +355,184 @@ bool MainPanel::Release(int x, int y, MouseButton button)
 
 	return true;
 }
+
+
+
+#if defined(__APPLE__) && defined(ES_GLES)
+void MainPanel::DrawMobileControls() const
+{
+	const double left = Screen::Left();
+	const double right = Screen::Right();
+	const double bottom = Screen::Bottom();
+	const double margin = 18.;
+	const double buttonW = 84.;
+	const double buttonH = 48.;
+	const double gap = 7.;
+
+	// Fixed heading stick: the inner band only turns; the outer band adds thrust.
+	const Point stick(left + margin + 62., bottom - margin - 64.);
+	RingShader::Draw(stick, 62., 2., 1., Color(.85f, .9f, .95f, .55f));
+	RingShader::Draw(stick, 28., 1., 1., Color(.8f, .85f, .9f, .32f));
+	if(mobileHeadingActive)
+		RingShader::Draw(mobileHeadingPoint, 17., 0., 1., Color(.15f, .75f, 1.f, .9f));
+
+	const double x0 = right - margin - buttonW;
+	const double y0 = bottom - margin - buttonH;
+	DrawMobileButton(MobileControlBox(x0, y0, buttonW, buttonH), "Thrust", mobileHeldControl == 1);
+	DrawMobileButton(MobileControlBox(x0 - buttonW - gap, y0, buttonW, buttonH), "Reverse", mobileHeldControl == 2);
+	DrawMobileButton(MobileControlBox(x0, y0 - buttonH - gap, buttonW, buttonH), "Stop");
+	DrawMobileButton(MobileControlBox(x0 - buttonW - gap, y0 - buttonH - gap,
+		buttonW, buttonH), "Boost", mobileHeldControl == 3);
+
+	const double top = Screen::Top() + margin;
+	DrawMobileButton(MobileControlBox(left + margin, top, buttonW, buttonH), "Pause", engine.IsPaused());
+	DrawMobileButton(MobileControlBox(left + margin + buttonW + gap, top, buttonW, buttonH),
+		mobileFastForward ? "Fast" : "Normal", mobileFastForward);
+	DrawMobileButton(MobileControlBox(right - margin - buttonW * 2 - gap, top, buttonW, buttonH), "Nearest");
+	DrawMobileButton(MobileControlBox(right - margin - buttonW, top, buttonW, buttonH), "Land");
+	DrawMobileButton(MobileControlBox(right - margin - buttonW, top + buttonH + gap, buttonW, buttonH),
+		mobilePointSteering ? "Point" : "Stick");
+	DrawMobileButton(MobileControlBox(right - margin - buttonW * 2 - gap,
+		top + buttonH + gap, buttonW, buttonH), mobileHostileAssist ? "Assist on" : "Assist off",
+		mobileHostileAssist);
+	DrawMobileButton(MobileControlBox(x0 - buttonW - gap, y0 - (buttonH + gap) * 2,
+		buttonW, buttonH), "Fire", mobileHeldControl == 4);
+}
+
+
+
+bool MainPanel::HandleMobileControlClick(const Point &point)
+{
+	const double left = Screen::Left();
+	const double right = Screen::Right();
+	const double top = Screen::Top();
+	const double bottom = Screen::Bottom();
+	const double margin = 18.;
+	const double w = 84.;
+	const double h = 48.;
+	const double gap = 7.;
+	auto box = [](double x, double y, double width, double height) {
+		return MobileControlBox(x, y, width, height);
+	};
+	const double x0 = right - margin - w;
+	const double y0 = bottom - margin - h;
+	const double topY = top + margin;
+	if(box(left + margin, topY, w, h).Contains(point))
+	{
+		engine.TogglePause();
+		return true;
+	}
+	if(box(left + margin + w + gap, topY, w, h).Contains(point))
+	{
+		mobileFastForward = !mobileFastForward;
+		ToggleFastForwardFromTouch();
+		return true;
+	}
+	if(box(right - margin - w * 2 - gap, topY, w, h).Contains(point))
+	{
+		engine.GiveCommand(Command::NEAREST);
+		return true;
+	}
+	if(box(x0, topY, w, h).Contains(point))
+	{
+		engine.GiveCommand(Command::LAND);
+		return true;
+	}
+	if(box(right - margin - w, topY + h + gap, w, h).Contains(point))
+	{
+		mobilePointSteering = !mobilePointSteering;
+		Messages::Add({mobilePointSteering ? "Point steering enabled." : "Heading stick enabled.",
+			GameData::MessageCategories().Get("medium")});
+		return true;
+	}
+	if(box(right - margin - w * 2 - gap, topY + h + gap, w, h).Contains(point))
+	{
+		mobileHostileAssist = !mobileHostileAssist;
+		return true;
+	}
+	if(box(x0 - w - gap, y0 - (h + gap) * 2, w, h).Contains(point))
+	{
+		mobileHeldControl = 4;
+		return true;
+	}
+	if(box(x0, y0, w, h).Contains(point))
+	{
+		mobileHeldControl = 1;
+		return true;
+	}
+	if(box(x0 - w - gap, y0, w, h).Contains(point))
+	{
+		mobileHeldControl = 2;
+		return true;
+	}
+	if(box(x0, y0 - h - gap, w, h).Contains(point))
+	{
+		engine.GiveCommand(Command::STOP);
+		return true;
+	}
+	if(box(x0 - w - gap, y0 - h - gap, w, h).Contains(point))
+	{
+		mobileHeldControl = 3;
+		return true;
+	}
+	const Point stick(left + margin + 62., bottom - margin - 64.);
+	if(!mobilePointSteering && point.DistanceSquared(stick) <= 62. * 62.)
+	{
+		mobileHeadingActive = true;
+		mobileHeadingPoint = point;
+		return true;
+	}
+	if(mobilePointSteering)
+	{
+		mobileHeadingActive = true;
+		mobileHeadingPoint = point;
+		return true;
+	}
+	return false;
+}
+
+
+
+void MainPanel::UpdateMobileControl()
+{
+	if(mobileHeldControl == 1)
+		engine.GiveCommand(Command::FORWARD);
+	else if(mobileHeldControl == 2)
+		engine.GiveCommand(Command::BACK);
+	else if(mobileHeldControl == 3)
+		engine.GiveCommand(Command::AFTERBURNER | Command::FORWARD);
+	else if(mobileHeldControl == 4)
+		engine.GiveCommand(Command::PRIMARY | Command::AUTOSTEER);
+
+	if(mobileHeadingActive)
+	{
+		const Point center = mobilePointSteering ? Point() :
+			Point(Screen::Left() + 80., Screen::Bottom() - 82.);
+		Point direction = mobileHeadingPoint - center;
+		const double magnitude = direction.Length();
+		if(magnitude > 6.)
+		{
+			Command command;
+			if(player.Flagship())
+			{
+				// Adapted from Rian Shelley's GPL-3.0-or-later 2023
+				// endless-mobile Engine.cpp TouchScreen steering rule. Both schemes
+				// turn toward the touch vector; each applies its own thrust band.
+				const double degrees = (player.Flagship()->Facing() - Angle(direction)).Degrees();
+				if(degrees < -2.)
+					command.Set(Command::RIGHT);
+				else if(degrees > 2.)
+					command.Set(Command::LEFT);
+				if(mobilePointSteering ? abs(degrees) < 25. : magnitude > 34.)
+					command.Set(Command::FORWARD);
+			}
+			engine.GiveCommand(command);
+		}
+	}
+	if(mobileHostileAssist)
+		engine.GiveCommand(Command::NEAREST | Command::PRIMARY | Command::AUTOSTEER);
+}
+#endif
 
 
 

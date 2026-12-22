@@ -84,6 +84,8 @@ public:
 	void Go();
 	// Whether the player has the game paused.
 	bool IsPaused() const;
+	// Toggle simulation pause from an in-game iOS touch control.
+	void TogglePause();
 
 	// Give a command on behalf of the player, used for integration tests.
 	void GiveCommand(const Command &command);

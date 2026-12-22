@@ -192,6 +192,35 @@ void Files::Init(const char *const *argv)
 		throw runtime_error("Unable to create pilots directory!");
 	if(!Exists(userPluginPath))
 		throw runtime_error("Unable to create plugins directory!");
+
+#if defined(__APPLE__) && defined(ES_GLES)
+	// M2 gate fixtures are bundled for validation builds and copied only when the
+	// user has no save or pilot with the same name. Saves remain local to this app.
+	const filesystem::path fixtureRoot = resources / "m2-fixtures";
+	if(Exists(fixtureRoot / "saves") && Exists(fixtureRoot / "pilots"))
+	{
+		for(const auto &entry : filesystem::directory_iterator(fixtureRoot / "saves"))
+			if(entry.is_regular_file())
+			{
+				error_code error;
+				filesystem::copy_file(entry.path(), savePath / entry.path().filename(),
+					filesystem::copy_options::skip_existing, error);
+				if(error)
+					Logger::Log("Unable to seed M2 save fixture " + entry.path().filename().string()
+						+ ": " + error.message(), Logger::Level::WARNING);
+			}
+		for(const auto &entry : filesystem::directory_iterator(fixtureRoot / "pilots"))
+			if(entry.is_regular_file())
+			{
+				error_code error;
+				filesystem::copy_file(entry.path(), pilotPath / entry.path().filename(),
+					filesystem::copy_options::skip_existing, error);
+				if(error)
+					Logger::Log("Unable to seed M2 pilot fixture " + entry.path().filename().string()
+						+ ": " + error.message(), Logger::Level::WARNING);
+			}
+	}
+#endif
 }
 
 

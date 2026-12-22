@@ -33,6 +33,23 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Interface.h"
 #include "Logger.h"
 #include "MainPanel.h"
+
+#if defined(__APPLE__) && defined(ES_GLES)
+namespace {
+	Uint32 mobileFastForwardEvent = 0;
+}
+
+void ToggleFastForwardFromTouch()
+{
+	if(!mobileFastForwardEvent)
+		mobileFastForwardEvent = SDL_RegisterEvents(1);
+	if(mobileFastForwardEvent == static_cast<Uint32>(-1))
+		return;
+	SDL_Event event{};
+	event.type = mobileFastForwardEvent;
+	SDL_PushEvent(&event);
+}
+#endif
 #include "MenuPanel.h"
 #include "Panel.h"
 #include "PilotProfile.h"
@@ -341,6 +358,13 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 		SDL_Event event;
 		while(SDL_PollEvent(&event))
 		{
+#if defined(__APPLE__) && defined(ES_GLES)
+			if(mobileFastForwardEvent && event.type == mobileFastForwardEvent)
+			{
+				isFastForward = !isFastForward;
+				continue;
+			}
+#endif
 #if defined(__APPLE__) && defined(ES_GLES)
 			// SDL touch coordinates are normalized to the SDL window. Convert one
 			// primary finger into ordinary mouse events so every existing panel

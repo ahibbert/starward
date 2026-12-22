@@ -64,6 +64,11 @@ private:
 	bool ShowHailPanel();
 	bool ShowHelp(bool force);
 	void StepEvents(bool &isActive);
+#if defined(__APPLE__) && defined(ES_GLES)
+	void DrawMobileControls() const;
+	bool HandleMobileControlClick(const Point &point);
+	void UpdateMobileControl();
+#endif
 
 
 private:
@@ -88,4 +93,13 @@ private:
 	bool hasControl = false;
 	bool canClick = false;
 	bool canDrag = false;
+#if defined(__APPLE__) && defined(ES_GLES)
+	// iOS-only flight HUD state; desktop input and layout remain unchanged.
+	int mobileHeldControl = 0;
+	bool mobilePointSteering = false;
+	bool mobileHeadingActive = false;
+	Point mobileHeadingPoint;
+	bool mobileHostileAssist = false;
+	bool mobileFastForward = false;
+#endif
 };
