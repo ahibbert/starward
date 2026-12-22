@@ -86,3 +86,9 @@ The supplied storage contract SHA-256 is `736e55c636fd9fb3789d7c635b4f8a0f843558
 - No new device run or scene screenshot was produced. The prior `iphone-native-probe-presented.png` is Packet A evidence only and is not relabelled as Packet B evidence. `../artifacts/iphone-native-console.log` and `../artifacts/iphone-native-scene.png` do not yet exist.
 - This is an incomplete checkpoint, not a claim that Packet B is accepted. ANGLE remains pending and was not started. The admitted job is still live; do not infer job completion or reservation release from this report.
 - Push route inspection: `~/starward-push.sh` and `io.starward.push.plist` now exist, contrary to the prior v4 wrap-up note. Push outcome is recorded after invoking the route below.
+
+### 2026-12-22 continuation (v5 implementation attempt)
+
+- Updated `ios/probe/main.cpp` to synthesize the shader version prefix using the live `GL_SHADING_LANGUAGE_VERSION`, following `Shader.cpp` digit extraction and ` es` suffix behavior, and to log vertex/fragment compile outcomes separately from program link outcomes.
+- Rebuilt the probe successfully in the foreground with `./ios/build-probe.sh`; the build completed with 28 existing iOS OpenGLES deprecation warnings and no errors.
+- Packet B remains incomplete: the current draw loop is still the diagnostic clear/scissor, and it does not implement game starfield/sprite/font/ring/renderBuffer drawing, FBO save/restore, or ten successful lifecycle cycles. The requested new console and scene screenshot are not yet present. No Packet B device run was performed.
