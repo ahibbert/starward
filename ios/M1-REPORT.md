@@ -42,6 +42,23 @@ Evidence:
 - `../artifacts/m1-fit-run2.png` — excluded from visual acceptance because Messages was foregrounded.
 - `../artifacts/m1-fit-run4.png` — excluded from visual acceptance because capture preceded menu-panel presentation.
 
+## Slice 4c: deterministic drawable sizing (implementation complete; device gate pending)
+
+4b had already corrected the 100% zoom-floor crop and preserved the nonzero presentation framebuffer in `RenderBuffer` construction. This slice adds the missing runtime sizing seam: `AdjustViewport` derives the logical canvas from the actual SDL drawable, scales safe-area insets into drawable pixels, caches the resulting size chain, and ignores duplicate resize events that produce the same final dimensions. The normal and integration draw loops reconcile the drawable before drawing each iOS frame. `GameWindow::Step` re-queries the active framebuffer before swap and restores the context's queried presentation FBO if an offscreen target leaked. Each changed size chain logs reported window points, drawable pixels, whether bounds were transposed, inset points, chosen logical size, viewport pixels, and bound FBO.
+
+The six cold-launch attempts on this host did not pass visual acceptance. The iPhone stayed on the owner's foreground promotion app; the three requested capture attempts show that app, not Endless Sky. The console stream was closed during force-quit, so `m1-cold-launch-1.log` through `m1-cold-launch-6.log` contain no size-chain evidence. No launch is marked as a fitted-menu success from that series. The previously captured post-4b landscape menu images (`m1-fit-fixed.png` and `m1-fit-run3.png`) remain valid visual evidence for the aspect-fit layout, but they predate the deterministic size-chain change. Six cold launches with the game held in the foreground and their per-launch size-chain lines remain required before determinism can be claimed.
+
+Cold-launch capture results:
+
+| Attempt | Screenshot | Result |
+| --- | --- | --- |
+| 1 | `../artifacts/m1-launch-verify-1.png` | Foreground promotion app; not a game frame |
+| 2 | Not captured | Not visually verified |
+| 3 | `../artifacts/m1-launch-verify-3.png` | Foreground promotion app; not a game frame |
+| 4 | Not captured | Not visually verified |
+| 5 | Not captured | Not visually verified |
+| 6 | `../artifacts/m1-launch-verify-6.png` | Foreground promotion app; not a game frame |
+
 ## Remaining M1 gates
 
 Slice 3 title boot is evidenced. The full M1 exit is not yet claimed: credits/panel interaction, pilot save/reload, audio/interruption, second launch, iPad boot, 10× lifecycle cycles, and content/dependency contamination checks remain for the next slice.

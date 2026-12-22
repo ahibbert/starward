@@ -496,6 +496,14 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 				}
 			}
 
+			// UIKit can settle the drawable size after SDL's initial resize event.
+			// Reconcile the shared logical canvas before every iOS frame; duplicate
+			// events are idempotent because AdjustViewport caches its size chain.
+#ifdef __APPLE__
+#ifdef ES_GLES
+			GameWindow::AdjustViewport();
+#endif
+#endif
 			Audio::Step(isFastForward);
 
 			cpuLoadSum += chrono::steady_clock::now() - start;
@@ -623,6 +631,12 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 
 			if(!isHeadless)
 			{
+				// Keep the integration render path in step with late UIKit bounds.
+#ifdef __APPLE__
+#ifdef ES_GLES
+				GameWindow::AdjustViewport();
+#endif
+#endif
 				Audio::Step(isFastForward);
 
 				// Events in this frame may have cleared out the menu, in which case

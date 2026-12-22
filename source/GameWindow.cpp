@@ -49,6 +49,13 @@ namespace {
 	int drawHeight = 0;
 	int safeInsetLeft = 0;
 	int safeInsetTop = 0;
+	GLuint presentationFramebuffer = 0;
+	int configuredDrawableWidth = 0;
+	int configuredDrawableHeight = 0;
+	int configuredInsetLeft = -1;
+	int configuredInsetTop = -1;
+	int configuredInsetRight = -1;
+	int configuredInsetBottom = -1;
 	bool supportsAdaptiveVSync = false;
 
 	// Logs SDL errors and returns true if found
@@ -332,8 +339,7 @@ bool GameWindow::Init(bool headless)
 	glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 #ifdef __APPLE__
 #ifdef ES_GLES
-	GLint presentationFramebuffer = 0;
-	glGetIntegerv(GL_FRAMEBUFFER_BINDING, &presentationFramebuffer);
+	glGetIntegerv(GL_FRAMEBUFFER_BINDING, reinterpret_cast<GLint *>(&presentationFramebuffer));
 	Logger::Log("iOS presentation framebuffer=" + std::to_string(presentationFramebuffer), Logger::Level::INFO);
 #endif
 #endif
@@ -382,6 +388,20 @@ void GameWindow::Quit()
 
 void GameWindow::Step()
 {
+#ifdef __APPLE__
+#ifdef ES_GLES
+	// Re-query the current binding at presentation. A RenderBuffer must never
+	// leak its offscreen target into SDL's swap path.
+	GLint currentFramebuffer = 0;
+	glGetIntegerv(GL_FRAMEBUFFER_BINDING, &currentFramebuffer);
+	if(static_cast<GLuint>(currentFramebuffer) != presentationFramebuffer)
+	{
+		Logger::Log("iOS present restored framebuffer from=" + std::to_string(currentFramebuffer)
+			+ " to=" + std::to_string(presentationFramebuffer), Logger::Level::WARNING);
+		glBindFramebuffer(GL_FRAMEBUFFER, presentationFramebuffer);
+	}
+#endif
+#endif
 	SDL_GL_SwapWindow(mainWindow);
 }
 
@@ -392,7 +412,8 @@ void GameWindow::AdjustViewport(bool noResizeEvent)
 	if(!mainWindow)
 		return;
 
-	// Get the window's size in screen coordinates.
+	// Get the SDL window size for input/save state, but derive the render canvas
+	// from drawable pixels: UIKit can report stale pre-rotation point bounds.
 	int windowWidth, windowHeight;
 	SDL_GetWindowSize(mainWindow, &windowWidth, &windowHeight);
 
@@ -418,34 +439,61 @@ void GameWindow::AdjustViewport(bool noResizeEvent)
 #endif
 #endif
 	safeInsetLeft = insetLeft; safeInsetTop = insetTop;
-	int contentWidth = max(2, windowWidth - insetLeft - insetRight);
-	int contentHeight = max(2, windowHeight - insetTop - insetBottom);
-	int roundWidth = (contentWidth + 1) & ~1;
-	int roundHeight = (contentHeight + 1) & ~1;
-	Screen::SetRaw(roundWidth, roundHeight, noResizeEvent);
-
 	if(!context)
+	{
+		int contentWidth = max(2, windowWidth - insetLeft - insetRight);
+		int contentHeight = max(2, windowHeight - insetTop - insetBottom);
+		Screen::SetRaw((contentWidth + 1) & ~1, (contentHeight + 1) & ~1, noResizeEvent);
 		return;
+	}
 
-	// Find out the drawable dimensions. If this is a high-DPI display, this
-	// may be larger than the window.
 	SDL_GL_GetDrawableSize(mainWindow, &drawWidth, &drawHeight);
-
-	// Set the viewport to go off the edge of the window, if necessary, to get
-	// everything pixel-aligned.
-	int drawableWidth = drawWidth;
-	int drawableHeight = drawHeight;
-	int pixelLeft = (drawableWidth * insetLeft) / windowWidth;
-	int pixelBottom = (drawableHeight * insetBottom) / windowHeight;
-	drawWidth = (drawableWidth * roundWidth) / windowWidth;
-	drawHeight = (drawableHeight * roundHeight) / windowHeight;
-	glViewport(pixelLeft, pixelBottom, drawWidth, drawHeight);
+	if(drawWidth <= 0 || drawHeight <= 0 || windowWidth <= 0 || windowHeight <= 0)
+		return;
+	const bool transposedBounds = (windowWidth > windowHeight) != (drawWidth > drawHeight);
+	const int pointWidth = transposedBounds ? windowHeight : windowWidth;
+	const int pointHeight = transposedBounds ? windowWidth : windowHeight;
+	const double scaleX = static_cast<double>(drawWidth) / pointWidth;
+	const double scaleY = static_cast<double>(drawHeight) / pointHeight;
+	const int pixelLeft = static_cast<int>(insetLeft * scaleX + 0.5);
+	const int pixelRight = static_cast<int>(insetRight * scaleX + 0.5);
+	const int pixelTop = static_cast<int>(insetTop * scaleY + 0.5);
+	const int pixelBottom = static_cast<int>(insetBottom * scaleY + 0.5);
+	int roundWidth = max(2, drawWidth - pixelLeft - pixelRight);
+	int roundHeight = max(2, drawHeight - pixelTop - pixelBottom);
+	const double logicalScale = min(scaleX, scaleY);
+	roundWidth = max(2, static_cast<int>(roundWidth / logicalScale + 0.5));
+	roundHeight = max(2, static_cast<int>(roundHeight / logicalScale + 0.5));
+	roundWidth = (roundWidth + 1) & ~1;
+	roundHeight = (roundHeight + 1) & ~1;
+	if(roundWidth == Screen::RawWidth() && roundHeight == Screen::RawHeight()
+		&& drawWidth == configuredDrawableWidth && drawHeight == configuredDrawableHeight
+		&& insetLeft == configuredInsetLeft && insetTop == configuredInsetTop
+		&& insetRight == configuredInsetRight && insetBottom == configuredInsetBottom)
+		return;
+	configuredDrawableWidth = drawWidth;
+	configuredDrawableHeight = drawHeight;
+	configuredInsetLeft = insetLeft;
+	configuredInsetTop = insetTop;
+	configuredInsetRight = insetRight;
+	configuredInsetBottom = insetBottom;
+	Screen::SetRaw(roundWidth, roundHeight, noResizeEvent);
+	const int viewportWidth = max(2, drawWidth - pixelLeft - pixelRight);
+	const int viewportHeight = max(2, drawHeight - pixelTop - pixelBottom);
+	glViewport(pixelLeft, pixelBottom, viewportWidth, viewportHeight);
 #ifdef __APPLE__
 #ifdef ES_GLES
-	Logger::Log("iOS safe area drawable px left=" + std::to_string(pixelLeft)
-		+ " bottom=" + std::to_string(pixelBottom) + " viewport=" + std::to_string(drawWidth)
-		+ "x" + std::to_string(drawHeight) + " drawable=" + std::to_string(drawableWidth)
-		+ "x" + std::to_string(drawableHeight), Logger::Level::INFO);
+	GLint fbo = 0;
+	glGetIntegerv(GL_FRAMEBUFFER_BINDING, &fbo);
+	Logger::Log("iOS size-chain window=" + std::to_string(windowWidth) + "x" + std::to_string(windowHeight)
+		+ " drawable=" + std::to_string(drawWidth) + "x" + std::to_string(drawHeight)
+		+ " transposed=" + std::to_string(transposedBounds)
+		+ " insetPts=" + std::to_string(insetLeft) + "," + std::to_string(insetTop) + ","
+		+ std::to_string(insetRight) + "," + std::to_string(insetBottom)
+		+ " logical=" + std::to_string(roundWidth) + "x" + std::to_string(roundHeight)
+		+ " viewportPx=" + std::to_string(pixelLeft) + "," + std::to_string(pixelBottom) + ","
+		+ std::to_string(viewportWidth) + "x" + std::to_string(viewportHeight)
+		+ " fbo=" + std::to_string(fbo), Logger::Level::INFO);
 #endif
 #endif
 }
