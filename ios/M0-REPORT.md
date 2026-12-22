@@ -29,3 +29,9 @@ Not started. Device install, console evidence and screenshot are pending.
 ## Verdict
 
 Pending physical iPhone evidence. The M0 hard exit criterion has not been met.
+
+## Run checkpoint (2026-12-22 21:15 AEDT)
+
+The installed Mac Code bridge reports the queue empty and unreserved, with native build, signing/delivery, and coding capabilities marked as recorded capabilities rather than automatic admission. No build was submitted in this checkpoint. The worker requires a fresh owner reservation and exact admitted job/resource contract; these have not yet been prepared, so dependency installation and device work remain unstarted. The storage guard is currently satisfied for the 10 GiB floor but reports the internal 50 GB target unmet. This is not treated as a build failure or a reason to fall back from the external SSD.
+
+Immediate next action: prepare a finite, source-pinned Stage 1 native job contract under the SSD and claim a short reservation before creating vcpkg/build outputs. Keep install/build roots on the external SSD and declare any unavoidable internal writes. Do not claim a graphics verdict until a physical iPhone probe presents and the required evidence is captured.

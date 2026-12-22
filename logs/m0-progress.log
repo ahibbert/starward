@@ -1,1 +1,2 @@
 2026-12-22T21:14:00+11:00 M0 started; storage and queue rechecked: external UUID matches, queue empty/unreserved, internal free above 10 GiB floor. Stage 1 preparation begun.
+2026-12-22T21:15:00+11:00 Checkpoint: live Mac Code bridge confirms queue empty/unreserved; Stage 1 job contract and reservation not yet prepared, so no dependency build was dispatched. Report records pending work and storage limits.
