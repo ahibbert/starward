@@ -144,6 +144,8 @@ private:
 	// Text entry fields for changing the player's name.
 	std::string firstName;
 	std::string lastName;
+	// Starward iOS text input: this panel owns the SDL text-input session it starts.
+	bool textInputStarted = false;
 	// Text substitutions (player's name, and ship name).
 	std::map<std::string, std::string> subs;
 

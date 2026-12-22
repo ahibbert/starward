@@ -30,6 +30,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "text/FontSet.h"
 #include "text/Format.h"
 #include "GameData.h"
+#include "GameWindow.h"
 #include "Government.h"
 #include "MapDetailPanel.h"
 #include "PlayerInfo.h"
@@ -43,6 +44,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "image/SpriteSet.h"
 #include "shader/SpriteShader.h"
 #include "UI.h"
+#include "SDL.h"
 
 #include <array>
 #include <iterator>
@@ -100,6 +102,12 @@ ConversationPanel::ConversationPanel(PlayerInfo &player, const Conversation &con
 
 ConversationPanel::~ConversationPanel()
 {
+	if(textInputStarted)
+	{
+		// Starward iOS text input: release the keyboard if pilot-name entry exits early.
+		SDL_StopTextInput();
+		textInputStarted = false;
+	}
 	Audio::Resume();
 }
 
@@ -186,9 +194,19 @@ void ConversationPanel::Draw()
 			// Handle mouse clicks in whatever field is not selected.
 			if(side != choice)
 			{
-				AddZone(Rectangle(center, fieldSize), [this, side](){ this->ClickName(side); });
+				AddZone(Rectangle(center, fieldSize), [this, side](){
+					// Starward iOS text input: selecting the other name field raises the keyboard.
+					SDL_StartTextInput();
+					textInputStarted = true;
+					this->ClickName(side);
+				});
 				continue;
 			}
+			AddZone(Rectangle(center, fieldSize), [this](){
+				// Starward iOS text input: tapping the active field re-raises the keyboard.
+				SDL_StartTextInput();
+				textInputStarted = true;
+			});
 
 			// Color selected text box, or flicker if user attempts an error.
 			FillShader::Fill(center, fieldSize, (flickerTime % 6 > 3) ? dim : selectionColor);
@@ -200,6 +218,17 @@ void ConversationPanel::Draw()
 			center.X() += font.FormattedWidth({choice ? lastName : firstName, layout}) - 67;
 			FillShader::Fill(center, Point(1., 16.), dim);
 		}
+
+		// Starward iOS text input: keep the active name field visible above the keyboard.
+		const Point activeCenter = point + Point(choice ? 420 : 190, 7);
+		const Rectangle activeField(activeCenter, fieldSize);
+		const double scale = Screen::Zoom() / 100.;
+		SDL_Rect inputRect{
+			static_cast<int>((activeField.Left() - Screen::Left()) * scale + GameWindow::SafeInsetLeft()),
+			static_cast<int>((activeField.Top() - Screen::Top()) * scale + GameWindow::SafeInsetTop()),
+			static_cast<int>(activeField.Width() * scale),
+			static_cast<int>(activeField.Height() * scale)};
+		SDL_SetTextInputRect(&inputRect);
 
 		font.Draw("First name:", point + Point(40, 0), dim);
 		font.Draw({firstName, layout}, point + Point(120, 0), choice ? gray : bright);
@@ -316,7 +345,12 @@ bool ConversationPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &comm
 		else if((key == SDLK_DELETE || key == SDLK_BACKSPACE) && !name.empty())
 			name.erase(name.size() - 1);
 		else if(key == '\t' || ((key == SDLK_RETURN || key == SDLK_KP_ENTER) && otherName.empty()))
+		{
 			choice = !choice;
+			// Starward iOS text input: keep text input active after switching name fields.
+			SDL_StartTextInput();
+			textInputStarted = true;
+		}
 		else if((key == SDLK_RETURN || key == SDLK_KP_ENTER) && (firstName.empty() || lastName.empty()))
 			flickerTime = 18;
 		else if((key == SDLK_RETURN || key == SDLK_KP_ENTER) && !firstName.empty() && !lastName.empty())
@@ -330,6 +364,9 @@ bool ConversationPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &comm
 			subs["<last>"] = player.LastName();
 
 			Goto(node + 1);
+			// Starward iOS text input: successful name submission closes the keyboard.
+			SDL_StopTextInput();
+			textInputStarted = false;
 		}
 		else
 			return false;

@@ -25,6 +25,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "text/Font.h"
 #include "text/FontSet.h"
 #include "GameData.h"
+#include "GameWindow.h"
 #include "MapDetailPanel.h"
 #include "PlayerInfo.h"
 #include "Point.h"
@@ -36,6 +37,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "shader/SpriteShader.h"
 #include "TextArea.h"
 #include "UI.h"
+#include "SDL.h"
 
 #include <cmath>
 #include <utility>
@@ -125,6 +127,7 @@ namespace {
 
 DialogPanel::~DialogPanel()
 {
+	StopTextInput();
 	Audio::Resume();
 }
 
@@ -242,6 +245,17 @@ void DialogPanel::Draw()
 	// Draw the input, if any.
 	if(AcceptsInput())
 	{
+		// Starward iOS text input: keep the input field above the on-screen keyboard.
+		const Point inputSize(Width() - HORIZONTAL_PADDING, INPUT_HEIGHT);
+		const Rectangle inputField(inputPos, inputSize);
+		const double scale = Screen::Zoom() / 100.;
+		SDL_Rect inputRect{
+			static_cast<int>((inputField.Left() - Screen::Left()) * scale + GameWindow::SafeInsetLeft()),
+			static_cast<int>((inputField.Top() - Screen::Top()) * scale + GameWindow::SafeInsetTop()),
+			static_cast<int>(inputField.Width() * scale),
+			static_cast<int>(inputField.Height() * scale)};
+		SDL_SetTextInputRect(&inputRect);
+
 		FillShader::Fill(inputPos, Point(Width() - HORIZONTAL_PADDING, INPUT_HEIGHT), (flickerTime % 6 > 3) ? dim : back);
 		if(flickerTime)
 			--flickerTime;
@@ -319,6 +333,29 @@ DialogPanel::DialogPanel(DialogInit &init)
 	AddChild(text);
 
 	isOkDisabled = !ValidateInput();
+	if(AcceptsInput())
+		StartTextInput();
+}
+
+
+
+void DialogPanel::StartTextInput()
+{
+	// Starward iOS text input: input dialogs raise (or re-raise) the SDL keyboard.
+	SDL_StartTextInput();
+	textInputStarted = true;
+}
+
+
+
+void DialogPanel::StopTextInput()
+{
+	if(textInputStarted)
+	{
+		// Starward iOS text input: ensure every close path dismisses the keyboard.
+		SDL_StopTextInput();
+		textInputStarted = false;
+	}
 }
 
 
@@ -461,6 +498,7 @@ bool DialogPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, b
 		if(boolFun)
 		{
 			DoCallback(activeButton == 1);
+			StopTextInput();
 			GetUI().Pop(this);
 		}
 		else if(activeButton == 1 || isMission)
@@ -470,6 +508,7 @@ bool DialogPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, b
 			if(!isOkDisabled)
 			{
 				DoCallback();
+				StopTextInput();
 				GetUI().Pop(this);
 			}
 			else
@@ -479,10 +518,16 @@ bool DialogPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, b
 		{
 			// Do third button callback. If this returns true, also close the dialog.
 			if(buttonThree.buttonAction && buttonThree.buttonAction(input))
+			{
+				StopTextInput();
 				GetUI().Pop(this);
+			}
 		}
 		else
+		{
+			StopTextInput();
 			GetUI().Pop(this);
+		}
 	}
 	else if((key == 'm' || command.Has(Command::MAP)) && system && player)
 		GetUI().Push(new MapDetailPanel(*player, system, true));
@@ -498,6 +543,8 @@ bool DialogPanel::Click(int x, int y, MouseButton button, int clicks)
 {
 	if(button != MouseButton::LEFT)
 		return false;
+	if(AcceptsInput())
+		StartTextInput();
 	Point clickPos(x, y);
 
 	const Sprite *sprite = SpriteSet::Get("ui/dialog cancel");

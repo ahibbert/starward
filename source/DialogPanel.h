@@ -212,6 +212,11 @@ protected:
 
 
 private:
+	// Starward iOS text input: track this dialog's SDL text-input session for all exit paths.
+	void StartTextInput();
+	void StopTextInput();
+	bool textInputStarted = false;
+
 	void DoCallback(bool isOk = true) const;
 	// The width of the dialog, excluding margins.
 	int Width() const;
