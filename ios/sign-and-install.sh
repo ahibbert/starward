@@ -2,13 +2,13 @@
 set -eu
 export HOME=/Users/aydinsareff-hibbert
 W=/Volumes/Mac-Development/MacMini/starward
-APP=$W/build/Starward.app
+APP=$W/build/ios-engine-configure/endless-sky.app
 PROFILE=/tmp/starward-dev.mobileprovision
 IDENTITY=1D3FBBD2762DE7B0157CDEF3344AC6DA12B50755
 DEVICE=00008140-000C31683A01801C
 STAGE=$HOME/starward-stage/app
 echo "=== START $(date) ==="
-rm -rf "$STAGE"; mkdir -p "$STAGE"; cp -R "$APP" "$STAGE/Starward.app"; APP="$STAGE/Starward.app"
+rm -rf "$STAGE"; mkdir -p "$STAGE"; cp -R "$APP" "$STAGE/EndlessSky.app"; APP="$STAGE/EndlessSky.app"
 security cms -D -i "$PROFILE" > /tmp/starward-profile.plist 2>/dev/null
 python3 - <<'PY'
 import plistlib
@@ -21,7 +21,7 @@ cp "$PROFILE" "$APP/embedded.mobileprovision"
 codesign -f -s "$IDENTITY" --entitlements /tmp/starward-entitlements.plist --timestamp=none "$APP"
 codesign -v "$APP"
 xcrun devicectl device install app --device "$DEVICE" "$APP"
-xcrun devicectl device process launch --device "$DEVICE" --terminate-existing --console com.pebblerocket.starward > "$W/artifacts/iphone-console.log" 2>&1 &
+xcrun devicectl device process launch --device "$DEVICE" --terminate-existing --console com.pebblerocket.starward > "$W/artifacts/m1-iphone-console.log" 2>&1 &
 P=$!; sleep 30; kill "$P" 2>/dev/null || true; wait "$P" 2>/dev/null || true
-echo "=== LAUNCH OUTPUT ==="; cat "$W/artifacts/iphone-console.log"
+echo "=== LAUNCH OUTPUT ==="; cat "$W/artifacts/m1-iphone-console.log"
 echo "=== END $(date) ==="

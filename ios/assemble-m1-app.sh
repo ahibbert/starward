@@ -6,7 +6,8 @@ for dir in data images shaders sounds; do
   rm -rf "$APP/$dir"
   cp -R "$ROOT/$dir" "$APP/$dir"
 done
-for file in copyright license.txt changelog; do cp "$ROOT/$file" "$APP/$file"; done
+for file in copyright license.txt changelog credits.txt keys.txt; do cp "$ROOT/$file" "$APP/$file"; done
+cp "$ROOT/ios/EndlessSky-Info.plist" "$APP/Info.plist"
 python3 - "$ROOT" "$APP" <<'PY'
 from pathlib import Path
 import hashlib,sys
