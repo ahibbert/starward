@@ -28,7 +28,7 @@ Started native GLES probe implementation under `ios/probe/`. It builds for arm64
 ### Stage 3 — device run
 
 - Probe app installed on iPhone UDID `00008140-000C31683A01801C` using the GUI LaunchAgent route; install reported success.
-- Launch attempts terminated with signal 5 before usable probe logs. No accepted scene screenshot or runtime shader results. iPad and ANGLE were not attempted.
+- Launch attempts terminated with signal 5 before usable probe logs. Pulled iPhone crash reports under `../artifacts/iphone-crashlogs/`; the report identifies `EXC_BREAKPOINT` in UIKit's `___UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption_block_invoke` during scene creation, before `main`/SDL rendering. This isolates the current smallest reproducer to a minimal SDL2 iOS app using the legacy UIApplication lifecycle on iOS 27.2.1, not a shader or GLES failure. No accepted scene screenshot or runtime shader results. iPad and ANGLE were not attempted.
 
 ## Verdict
 
