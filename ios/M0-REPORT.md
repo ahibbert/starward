@@ -78,3 +78,11 @@ The supplied storage contract SHA-256 is `736e55c636fd9fb3789d7c635b4f8a0f843558
 
 - Requested GUI push could not be performed: `/Users/aydinsareff-hibbert/starward-push.sh` and LaunchAgent `io.starward.push` are absent (`launchctl print gui/501/io.starward.push` reports no such service). Local commits are retained on `starward/0.11.4-ios`; remote head was not verified.
 - No native M0 acceptance or ANGLE verdict is claimed. Packet B remains the outstanding source/device work described above.
+
+### 2026-12-22 continuation (v5 Packet B attempt)
+
+- Read the complete v5 brief. The exact admitted coding job is still running as `20261222T105230-b4e7f396` for task `6jFFrfC9rc2CJMWR`, under reservation generation `ace737d1c2c34b1cae7ae8dc7fc79e67`; coordinator sample at 2026-12-22T10:53:06Z shows this generation reserved and no other queued job. The bound storage contract is present and declares the SSD source, dependency, cache, temporary, output and artifact routes plus its demonstrated 1 GiB internal signing-stage exception.
+- Re-inspected the probe and game shader sources. Current `ios/probe/main.cpp` still prepends a fixed `#version 300 es`, emits link but not compile outcomes, draws only a clear/scissor diagnostic and exits on quit. The current packaged app has shaders but no real image/font texture-array assets. The requested representative scene, exact `Shader.cpp` version synthesis behavior, offscreen FBO binding evidence, and ten completed background/return cycles therefore remain unimplemented and unverified in this packet.
+- No new device run or scene screenshot was produced. The prior `iphone-native-probe-presented.png` is Packet A evidence only and is not relabelled as Packet B evidence. `../artifacts/iphone-native-console.log` and `../artifacts/iphone-native-scene.png` do not yet exist.
+- This is an incomplete checkpoint, not a claim that Packet B is accepted. ANGLE remains pending and was not started. The admitted job is still live; do not infer job completion or reservation release from this report.
+- Push route inspection: `~/starward-push.sh` and `io.starward.push.plist` now exist, contrary to the prior v4 wrap-up note. Push outcome is recorded after invoking the route below.
