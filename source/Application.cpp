@@ -341,6 +341,68 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 		SDL_Event event;
 		while(SDL_PollEvent(&event))
 		{
+#if defined(__APPLE__) && defined(ES_GLES)
+			// SDL touch coordinates are normalized to the SDL window. Convert one
+			// primary finger into ordinary mouse events so every existing panel
+			// shares the mouse path, including its fitted safe-area transform.
+			static bool touchActive = false;
+			static SDL_FingerID activeFinger = 0;
+			if(event.type == SDL_FINGERDOWN)
+			{
+				if(touchActive)
+					continue;
+				const SDL_TouchFingerEvent finger = event.tfinger;
+				int w = 0, h = 0;
+				SDL_Window *window = SDL_GetWindowFromID(finger.windowID);
+				if(!window)
+					continue;
+				touchActive = true;
+				activeFinger = finger.fingerId;
+				SDL_GetWindowSize(window, &w, &h);
+				event.type = SDL_MOUSEBUTTONDOWN;
+				event.button.windowID = finger.windowID;
+				event.button.which = SDL_TOUCH_MOUSEID;
+				event.button.button = SDL_BUTTON_LEFT;
+				event.button.state = SDL_PRESSED;
+				event.button.clicks = 1;
+				event.button.x = static_cast<int>(finger.x * w);
+				event.button.y = static_cast<int>(finger.y * h);
+			}
+			else if(event.type == SDL_FINGERMOTION || event.type == SDL_FINGERUP)
+			{
+				const SDL_TouchFingerEvent finger = event.tfinger;
+				if(!touchActive || finger.fingerId != activeFinger)
+					continue;
+				int w = 0, h = 0;
+				SDL_Window *window = SDL_GetWindowFromID(finger.windowID);
+				if(!window)
+					continue;
+				SDL_GetWindowSize(window, &w, &h);
+				if(event.type == SDL_FINGERMOTION)
+				{
+					event.type = SDL_MOUSEMOTION;
+					event.motion.windowID = finger.windowID;
+					event.motion.which = SDL_TOUCH_MOUSEID;
+					event.motion.state = SDL_BUTTON_LMASK;
+					event.motion.x = static_cast<int>(finger.x * w);
+					event.motion.y = static_cast<int>(finger.y * h);
+					event.motion.xrel = static_cast<int>(finger.dx * w);
+					event.motion.yrel = static_cast<int>(finger.dy * h);
+				}
+				else
+				{
+					event.type = SDL_MOUSEBUTTONUP;
+					event.button.windowID = finger.windowID;
+					event.button.which = SDL_TOUCH_MOUSEID;
+					event.button.button = SDL_BUTTON_LEFT;
+					event.button.state = SDL_RELEASED;
+					event.button.clicks = 1;
+					event.button.x = static_cast<int>(finger.x * w);
+					event.button.y = static_cast<int>(finger.y * h);
+					touchActive = false;
+				}
+			}
+#endif
 			UI &activeUI = (menuPanels.IsEmpty() ? gamePanels : menuPanels);
 
 			// If the mouse moves, reset the cursor movement timeout.

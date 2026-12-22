@@ -146,6 +146,11 @@ bool GameWindow::Init(bool headless)
 	}
 
 	// This needs to be called before any other SDL commands.
+#if defined(__APPLE__) && defined(ES_GLES)
+	// Avoid SDL's second touch-to-mouse stream; Application.cpp maps touch
+	// itself so all taps and drags share the fitted UI coordinate path once.
+	SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");
+#endif
 	if(!checkSDL(SDL_Init(SDL_INIT_VIDEO)))
 		return false;
 
