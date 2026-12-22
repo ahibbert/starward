@@ -28,6 +28,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #ifdef ES_GLES
 extern "C" void ES_GetSafeAreaInsets(SDL_Window *, float *, float *, float *, float *);
 extern "C" void ES_LogUIKitState(SDL_Window *, const char *);
+extern "C" bool ES_RestoreLandscapeGeometry(SDL_Window *);
 #endif
 #endif
 
@@ -464,6 +465,19 @@ void GameWindow::AdjustViewport(bool noResizeEvent)
 	SDL_GL_GetDrawableSize(mainWindow, &drawWidth, &drawHeight);
 	if(drawWidth <= 0 || drawHeight <= 0 || windowWidth <= 0 || windowHeight <= 0)
 		return;
+#if defined(__APPLE__) && defined(ES_GLES)
+	if(windowHeight > windowWidth && !SDL_IsTextInputActive())
+	{
+		static Uint32 lastRestoreAttempt = 0;
+		Uint32 now = SDL_GetTicks();
+		if(!lastRestoreAttempt || now - lastRestoreAttempt >= 500)
+		{
+			lastRestoreAttempt = now;
+			bool restored = ES_RestoreLandscapeGeometry(mainWindow);
+			Logger::Log(string("iOS geometry restore attempted=") + (restored ? "1" : "0"), Logger::Level::INFO);
+		}
+	}
+#endif
 	const bool transposedBounds = (windowWidth > windowHeight) != (drawWidth > drawHeight);
 	const int pointWidth = transposedBounds ? windowHeight : windowWidth;
 	const int pointHeight = transposedBounds ? windowWidth : windowHeight;
