@@ -217,8 +217,13 @@ endif()
 
 # Link with OpenGL or OpenGL ES.
 if(ES_GLES)
-	find_package(OpenGL REQUIRED OpenGL EGL)
-	target_link_libraries(ExternalLibraries INTERFACE OpenGL::OpenGL OpenGL::EGL)
+	if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+		find_library(OPENGLES_FRAMEWORK OpenGLES REQUIRED)
+		target_link_libraries(ExternalLibraries INTERFACE "${OPENGLES_FRAMEWORK}")
+	else()
+		find_package(OpenGL REQUIRED OpenGL EGL)
+		target_link_libraries(ExternalLibraries INTERFACE OpenGL::OpenGL OpenGL::EGL)
+	endif()
 	target_compile_definitions(EndlessSkyLib PUBLIC ES_GLES)
 else()
 	# The Steam runtime can't rely on GLVND being available, so link against the legacy interface.

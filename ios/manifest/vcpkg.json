@@ -1,10 +1,36 @@
 {
-  "name": "starward-m0-probe",
+  "name": "starward-ios-engine",
   "version-string": "0.1.0",
   "dependencies": [
-    { "name": "sdl2", "version>=" : "2.32.10" },
+    {
+      "name": "sdl2",
+      "version>=": "2.32.10"
+    },
     "libpng",
-    "libjpeg-turbo"
+    "libjpeg-turbo",
+    {
+      "name": "libavif",
+      "features": [
+        "dav1d"
+      ]
+    },
+    "openal-soft",
+    "libmad",
+    "libflac",
+    "minizip",
+    "libuuid"
   ],
-  "builtin-baseline": "a3476c776ee5604e46bc6f71845a5e35026e1865"
+  "builtin-baseline": "a3476c776ee5604e46bc6f71845a5e35026e1865",
+  "features": {
+    "sdl2": {
+      "description": "Engine SDL2 selection",
+      "dependencies": [
+        "sdl2"
+      ]
+    },
+    "system-libs": {
+      "description": "Engine system library set",
+      "dependencies": []
+    }
+  }
 }
