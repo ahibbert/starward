@@ -1,50 +1,65 @@
-# Endless Sky
+# Starward — Unofficial Port
 
-Explore other star systems. Earn money by trading, carrying passengers, or completing missions. Use your earnings to buy a better ship or to upgrade the weapons and engines on your current one. Blow up pirates. Take sides in a civil war. Or leave human space behind and hope to find some friendly aliens whose culture is more civilized than your own...
+**An unofficial iOS (iPhone and iPad) port of [Endless Sky](https://github.com/endless-sky/endless-sky).**
 
-------
+Endless Sky is a free, open source space trading and combat game created by
+Michael Zahniser and the Endless Sky contributors. It has an Android port,
+but no iOS version. This project brings it to modern iPhones and iPads,
+starting from the pinned upstream release **v0.11.4**
+(`406661ebc4920816d02ac66e7e89e18554cfe0c8`).
 
-Endless Sky is a sandbox-style space exploration game similar to Elite, Escape Velocity, or Star Control. You start out as the captain of a tiny spaceship and can choose what to do from there. The game includes a major plot line and many minor missions, but you can choose whether you want to play through the plot or strike out on your own as a merchant or bounty hunter or explorer.
+Upstream's own README is preserved in this repository as
+[README.upstream.md](README.upstream.md).
 
-See the [player's manual](https://github.com/endless-sky/endless-sky/wiki/PlayersManual) for more information, or the [home page](https://endless-sky.github.io/) for screenshots and the occasional blog post.
+## Why this exists
 
-## Installing the game
+This project exists to support the open source game and its community —
+nothing else. It is a labour of love by a player who wants Endless Sky in
+his pocket, and who wants anything useful built here to be available to
+the upstream project.
 
-Official releases of Endless Sky are available as direct downloads from [GitHub](https://github.com/endless-sky/endless-sky/releases/latest), on [Steam](https://store.steampowered.com/app/404410/Endless_Sky/), on [GOG](https://gog.com/game/endless_sky), and on [Flathub](https://flathub.org/apps/details/io.github.endless_sky.endless_sky). Other package managers may also include the game, though the specific version provided may not be up-to-date.
+## Non-monetisation pledge
 
-## System Requirements
+**This port is free, and it will not be monetised in any way — no price,
+no ads, no in-app purchases, no paid content, ever.**
 
-Endless Sky has very minimal system requirements, meaning most systems should be able to run the game. The most restrictive requirement is likely that your device must support at least OpenGL 3.
+If you would like to give money, give it to the people who actually made
+the game: support the Endless Sky project via
+[endless-sky.github.io](https://endless-sky.github.io/). They earn it;
+this port just carries their work to a new screen.
 
-|Hardware | Minimum | Recommended |
-|---|----:|----:|
-|RAM | 750 MB | 2 GB |
-|Graphics | OpenGL 2.0* | OpenGL 3.0 |
-|Screen Resolution | 1024x768 | 1920x1080 |
-|Storage Free | 400 MB | 1.5 GB |
+## Unofficial status and credit
 
-\* For OpenGL 2 devices, [custom shaders](https://github.com/endless-sky/endless-sky/wiki/CreatingPlugins#shaders) are needed.
+This port is **not affiliated with, sponsored by, or endorsed by** the
+Endless Sky project. All credit for the game — its code, art, music,
+writing and design — belongs to Michael Zahniser and the Endless Sky
+contributors. Touch-input work is adapted, with credit, from
+[thewierdnut/endless-mobile](https://github.com/thewierdnut/endless-mobile),
+the Android port; each adopted change records its origin.
 
-|Operating System | Minimum Version |
-|---|---|
-|Linux | Any modern distribution (equivalent of Ubuntu 20.04) |
-|MacOS | 10.15 |
-|Windows | XP (5.1) |
+The project owner will contact the Endless Sky maintainers once a working
+prototype exists. Until then, nothing here should be read as speaking
+for them.
 
-It may be possible to run Endless Sky on other operating systems, though it is not officially supported.
+## Licence
 
-## Building from source
+- Game code: GNU General Public License v3 or later, as upstream
+  (see `license.txt`).
+- Art, music and other assets: under their upstream licences, recorded
+  per-file in `copyright` (GPL-3+, CC BY-SA, CC BY, CC0 and public domain,
+  as applicable to each work). Those notices ship with the game.
+- This repository is the complete corresponding source for any binary
+  distributed from it, including the iOS patch set under `ios/` and any
+  platform commits on top of the pinned upstream tag.
 
-Development is done using [CMake](https://cmake.org) to compile the project. Most popular IDEs are supported through their respective CMake integration.
+## Status and scope
 
-For full installation instructions, consult the [Build Instructions](docs/readme-developer.md) readme.
+Work in progress, started 22 December 2026. The first target is
+deliberately narrow:
 
-## Contributing
-
-As a free and open source game, Endless Sky is the product of many people's work. Contributions of artwork, storylines, and other writing are most in-demand, though there is a loosely defined [roadmap](https://github.com/endless-sky/endless-sky/wiki/DevelopmentRoadmap). Those who wish to [contribute](docs/CONTRIBUTING.md) are encouraged to review the [wiki](https://github.com/endless-sky/endless-sky/wiki), and to post in the [community-run Discord](https://discord.gg/ZeuASSx) beforehand. Those who prefer to use Steam can use its [discussion rooms](https://steamcommunity.com/app/404410/discussions/) as well, or GitHub's [discussion zone](https://github.com/endless-sky/endless-sky/discussions).
-
-Endless Sky's main discussion and development area was once [Google Groups](https://groups.google.com/g/endless-sky), but due to factors outside our control, it is now inaccessible to new users, and should not be used anymore.
-
-## Licensing
-
-Endless Sky is a free, open source game. The [source code](https://github.com/endless-sky/endless-sky/) is available under the GPL v3 license, and all the artwork is either public domain or released under a variety of Creative Commons (and similarly permissive) licenses. (To determine the copyright status of any of the artwork, consult the [copyright file](https://github.com/endless-sky/endless-sky/blob/master/copyright).)
+- Pinned upstream base: v0.11.4 (see branch name).
+- iPhone and iPad, landscape, touch-first flight controls.
+- Full bundled game content, offline play, local saves.
+- No plugins, no TestFlight or App Store release yet — direct
+  development installs only, until the flight controls have been
+  proven fun on real devices.
