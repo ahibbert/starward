@@ -132,7 +132,11 @@ void MapDetailPanel::Step()
 		DoHelp("map advanced stars");
 	}
 	if(!player.GetPlanet())
+#if defined(__APPLE__) && defined(ES_GLES)
+		DoHelp("map mobile");
+#else
 		DoHelp("map");
+#endif
 }
 
 

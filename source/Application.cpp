@@ -39,6 +39,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #if defined(__APPLE__) && defined(ES_GLES)
 namespace {
+	bool mobileFastForwardActive = false;
 	Uint32 mobileFastForwardEvent = 0;
 	Uint32 mobileMenuEvent = 0;
 }
@@ -63,6 +64,11 @@ void ToggleFastForwardFromTouch()
 	SDL_Event event{};
 	event.type = mobileFastForwardEvent;
 	SDL_PushEvent(&event);
+}
+
+bool IsFastForwardFromTouch()
+{
+	return mobileFastForwardActive;
 }
 #endif
 #include "MenuPanel.h"
@@ -359,7 +365,12 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 	int frameRate = 60;
 	FrameTimer timer(frameRate);
 	bool isDebugPaused = false;
+#if defined(__APPLE__) && defined(ES_GLES)
+	mobileFastForwardActive = false;
+	bool &isFastForward = mobileFastForwardActive;
+#else
 	bool isFastForward = false;
+#endif
 	bool appInBackground = false;
 
 	// Limit how quickly full-screen mode can be toggled.

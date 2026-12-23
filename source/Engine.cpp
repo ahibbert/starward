@@ -1633,9 +1633,15 @@ void Engine::EnterSystem()
 	// since the new player ships can make at most four jumps before landing.
 	if(today <= player.StartData().GetDate() + 4)
 	{
+#if defined(__APPLE__) && defined(ES_GLES)
+		Messages::Add(*GameData::Messages().Get("basics mobile 1"));
+		Messages::Add(*GameData::Messages().Get("basics mobile 2"));
+		Messages::Add(*GameData::Messages().Get("basics mobile 3"));
+#else
 		Messages::Add(*GameData::Messages().Get("basics 1"));
 		Messages::Add(*GameData::Messages().Get("basics 2"));
 		Messages::Add(*GameData::Messages().Get("basics 3"));
+#endif
 	}
 }
 

@@ -12,5 +12,6 @@ int RunApplication(int argc, char *argv[]);
 #if defined(__APPLE__) && defined(ES_GLES)
 // Queue a fast-forward toggle through the normal application event loop.
 void ToggleFastForwardFromTouch();
+bool IsFastForwardFromTouch();
 void RequestMobileMenu();
 #endif

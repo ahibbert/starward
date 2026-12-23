@@ -115,6 +115,5 @@ private:
 	Uint32 pointStart = 0;
 	Point pointOrigin;
 	bool mobileHostileAssist = false;
-	bool mobileFastForward = false;
 #endif
 };

@@ -131,6 +131,15 @@ message "basics 2"
 message "basics 3"
 	text `To see a help message again, press <Show help>. To see all help messages again, go to the main menu, select Preferences, go to Settings, then locate and select "Reactivate first-time help."`
 
+message "basics mobile 1"
+	text `Map opens your chart. Pick a star, then tap Done and Jump.`
+
+message "basics mobile 2"
+	text `Tap Land to approach. Stop cancels autopilot.`
+
+message "basics mobile 3"
+	text `Drag to steer in Stick mode. Tap Normal or Fast to change speed.`
+
 message "map received"
 	text "You received a map of nearby systems."
 

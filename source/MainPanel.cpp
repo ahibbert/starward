@@ -418,7 +418,7 @@ void MainPanel::DrawMobileControls() const
 		if(button.role == Mobile::Assist)
 			label = mobileHostileAssist ? "Assist on" : "Assist off";
 		if(button.role == Mobile::Fast)
-			label = mobileFastForward ? "Fast" : "Normal";
+			label = IsFastForwardFromTouch() ? "Fast" : "Normal";
 		if(button.role == Mobile::Pause && engine.IsPaused())
 			label = "Resume";
 		DrawMobileButton(button.box, label, mobileControls.Held(button.role)
@@ -584,7 +584,6 @@ void MainPanel::UpdateMobileControl()
 			case Mobile::DeployRecall: engine.GiveCommand(Command::DEPLOY); break;
 			case Mobile::Stop: engine.GiveCommand(Command::STOP); reset = true; break;
 			case Mobile::Fast:
-				mobileFastForward = !mobileFastForward;
 				ToggleFastForwardFromTouch();
 				break;
 		}
@@ -804,9 +803,14 @@ bool MainPanel::ShowHelp(bool force)
 	}
 	if(flagship->IsTargetable())
 	{
+#if defined(__APPLE__) && defined(ES_GLES)
+		const string navigationHelp = "navigation mobile";
+#else
+		const string navigationHelp = "navigation";
+#endif
 		if(force)
-			forced.push_back("navigation");
-		else if(DoHelp("navigation"))
+			forced.push_back(navigationHelp);
+		else if(DoHelp(navigationHelp))
 			return true;
 	}
 	if(flagship->IsDestroyed())

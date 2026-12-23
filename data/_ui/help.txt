@@ -68,6 +68,9 @@ help "map"
 	`This map shows all the star systems you know about and the hyperspace links between them. You can use the map to plot a hyperspace course by clicking on the system you want to travel to. To initiate a jump to that system, close the map and press <Initiate hyperspace jump>.`
 	`You can also press F to search the map for a specific system or planet.`
 
+help "map mobile"
+	`Tap a star system to choose it and set your destination. Tap Done to return to flight, then tap Jump to travel. Tap a planet to choose where to land.`
+
 help "map advanced"
 	`As you explore more of the galaxy, the star map will quickly become a very powerful tool. Clicking on a distant system will automatically plot the quickest route to it. You can Shift+click on systems to plot a route between them, or Control+click to select a system without setting a route to it.`
 	`There are many other useful modes the map can be set to. Click on one of the buttons in the lower right corner to learn more.`
@@ -151,6 +154,9 @@ help "navigation"
 	`Your ship does not jump until you release the jump key. Once you have escorts, you can hold the key to get them ready to jump, then release it to have them all jump simultaneously.`
 	`When you reach a new system, you can press <Land on planet / station> to land on any inhabited planets that are there.`
 	`Also, don't worry about crashing into asteroids or other ships; your ship will fly safely below or above them.`
+
+help "navigation mobile"
+	`Tap Map, tap a star system to set your route, then tap Done. Tap Jump to travel. Tap Land to approach a planet or station. Stop cancels autopilot. Tap Pause to stop time and Resume to continue. Drag the stick to turn. Push past the inner ring to accelerate.`
 
 help "outfitter"
 	`Here, you can buy new equipment for your ship. Your ship has a limited amount of "outfit space," and most outfits use up some of that space.`
