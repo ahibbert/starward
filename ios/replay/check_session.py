@@ -270,12 +270,20 @@ def check(log_path: Path, manifest_path: Path, expected: list[str], touch_only: 
         if int(depth) and (not observed or observed[-1][0] != value):
             observed.append((value, index))
     cursor = 0
-    for step, item in enumerate(expected):
-        require_action = step > 0 or len(expected) == 1
+    for step, milestone in enumerate(expected):
+        item, separator, sequence = milestone.partition("@")
+        threshold = first_action if step > 0 or len(expected) == 1 else -1
+        if separator:
+            anchor = int(sequence) if sequence.isascii() and sequence.isdecimal() else -1
+            if (not pushed.get(anchor, "").startswith("type=1792 ") or accounted.get(anchor) not in
+                    ("dispatch target=MobileTouch phase=down", "dispatch target=legacy-UI phase=handled")):
+                errors.append(f"milestone requires an accepted DOWN sequence: {milestone}")
+                break
+            threshold = positions[anchor]
         found = next((i for i in range(cursor, len(observed)) if observed[i][0] == item
-                      and (not require_action or observed[i][1] > first_action)), None)
+                      and observed[i][1] > threshold), None)
         if found is None:
-            errors.append(f"expected ordered panel transition not found: {item}")
+            errors.append(f"expected ordered panel transition not found: {milestone}")
             break
         cursor = found + 1
     return errors
@@ -285,7 +293,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("log", type=Path)
     parser.add_argument("manifest", type=Path)
-    parser.add_argument("--expect", action="append", default=[], metavar="CHANNEL:TOP")
+    parser.add_argument("--expect", action="append", default=[], metavar="CHANNEL:TOP[@DOWN_SEQ]")
     parser.add_argument("--touch-only", action="store_true")
     args = parser.parse_args()
     if not args.touch_only or not args.expect:

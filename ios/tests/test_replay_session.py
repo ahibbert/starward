@@ -201,6 +201,27 @@ class ReplaySessionCheck(unittest.TestCase):
         for kind in (768, 771, 1024, 1025, 1026, 1027):
             self.assertTrue(self.run_trace("".join(lines) + f"elapsed_ms=2110 external-input type={kind}\n"))
 
+    def test_route_milestones_follow_their_own_press(self):
+        script = b"at 10 tap .2 .4 80 7\nat 100 tap .6 .2 70 7\n"
+        self.write_script(script)
+        lines = protocol_trace(script, panel=False).splitlines(keepends=True)
+        menu = "elapsed_ms=0 panel-stack menu{depth=1 top=MenuPanel} game{depth=0 top=none}\n"
+        load = "elapsed_ms=12 panel-stack menu{depth=2 top=LoadPanel} game{depth=0 top=none}\n"
+        game = "elapsed_ms=101 panel-stack menu{depth=0 top=none} game{depth=1 top=MainPanel}\n"
+        lines.insert(1, menu)
+        first = next(i for i, line in enumerate(lines) if "dispatch seq=0 " in line)
+        lines.insert(first + 1, load)
+        second = next(i for i, line in enumerate(lines) if "dispatch seq=2 " in line)
+        def run(index, anchor):
+            self.log_path.write_text("".join(lines[:index] + [game] + lines[index:]), encoding="utf-8")
+            return check(self.log_path, self.manifest_path,
+                         ["menu:MenuPanel", "menu:LoadPanel@0", "game:MainPanel@" + anchor], True)
+        self.assertEqual(run(second + 1, "2"), [])
+        self.assertTrue(run(first + 2, "2"))
+        self.assertTrue(run(second + 1, "1"))
+        self.assertTrue(run(second + 1, "999"))
+        self.assertTrue(run(second + 1, "n/a"))
+
     def test_held_final_contact_is_valid(self):
         held = b"at 0 down 0.2 0.3 7\n"
         self.write_script(held)
