@@ -1,0 +1,42 @@
+# Isolated M2v2 engine fixtures
+
+`generate.cpp` is a host executable entry point, built against the same engine
+objects/libraries as this checkout (excluding the normal main), with `-I source`
+and the project's C++ standard/dependencies. It has no machine-specific includes
+or paths. Build and run directly in the host checkout. This is a host-only test tool.
+
+```text
+fixture-generator <absolute resource-root> <fresh disposable config dir>
+```
+
+The resource root contains `data/starts.txt`. The config directory must be an
+absolute path that does not exist, including an empty existing directory. Never
+pass an owner config directory. A failed run leaves diagnostic output in its new
+directory; use another fresh directory for the next run. No old fixtures are read,
+overwritten or removed.
+
+On success the new `saves/` and `pilots/` directories each contain exactly three
+files: M2v2 Intro Pilot, M2v2 Sparrow Combat and M2v2 Carrier Combat (engine-normalized
+identifiers). Other engine config support files are expected. The redundant
+spaceport snapshot created by the engine's initial Save is removed from this
+new disposable directory and its profile registration, leaving one save per pilot.
+
+One stable PlayerInfo owns every condition binding during GameData loading,
+per-player default StartConditions, generation and reload. No start or mission
+flags are fabricated. Each pair passes checks before saving and after loading:
+the five default conditions/license, New Boston/Rutilicus, legitimate owned
+flagship, crew/location, capacity, individual and fleet FlightCheck, and derived
+ship conditions. All three retain the exact offered Intro [0] landing mission:
+one passenger destined for New Greenland. The simple Intro Sparrow is unchanged.
+The combat Sparrow exchanges one Beam Laser for a Meteor Missile Launcher and
+30 missiles using engine capacity/outfit APIs. The Carrier keeps its stock armed
+secondary loadout and owns a compatible Dagger Fighter. Both combat flagships must
+have a mounted secondary with ammunition after reload.
+
+`ENGINE_COLD_LOAD_OK` is printed for each pair and `M2V2_FIXTURES_OK` only after
+all checks pass. Reload clears PlayerInfo and reads saved data; it is not a fresh
+process. These are offered missions, not accepted passenger saves. Acceptance,
+arrival, single 10000-credit payment, actual missile firing/ammo decrement,
+takeoff bay loading, deploy/recall and physical-device touch acceptance remain
+separate checks. A landed carrier normally has empty bays; the owned fighter and
+engine compatibility/flight checks establish its readiness, not deploy success.

@@ -1,0 +1,72 @@
+"""Exercise the shipping shell script on a temporary miniature app; no live profiles."""
+from pathlib import Path
+import os
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+IOS = Path(__file__).resolve().parents[1]
+PILOTS = ("M2v2 Intro Pilot", "M2v2 Sparrow Combat", "M2v2 Carrier Combat")
+
+
+class FixturePackaging(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.app = self.root / "Game.app"
+        self.app.mkdir()
+        self.gate = self.root / "gate profiles"
+        (self.root / "ios").mkdir()
+        for name in ("assemble-m1-app.sh", "EndlessSky-Info.plist"):
+            shutil.copy(IOS / name, self.root / "ios")
+        for name in ("data", "images", "shaders", "sounds"):
+            (self.root / name).mkdir()
+            (self.root / name / "asset").write_text("sample")
+        for name in ("credits.txt", "copyright", "license.txt", "keys.txt", "changelog"):
+            (self.root / name).write_text(name)
+        for folder in ("pilots", "saves"):
+            for base in (self.gate, self.root / "ios/fixtures/endless-sky"):
+                (base / folder).mkdir(parents=True)
+                for pilot in PILOTS:
+                    (base / folder / (pilot + ".txt")).write_text(pilot)
+        (self.gate / "saves/Unrelated pilot.txt").write_text("private")
+        (self.gate / "recent.txt").write_text("private")
+
+    def assemble(self, gate=False):
+        env = dict(os.environ, APP=str(self.app))
+        env.pop("STARWARD_M2_FIXTURE_DIR", None)
+        if gate:
+            env["STARWARD_M2_FIXTURE_DIR"] = str(self.gate)
+        return subprocess.run(["sh", str(self.root / "ios/assemble-m1-app.sh")],
+            env=env, capture_output=True, text=True)
+
+    def test_clean_reassembly_removes_gate_content(self):
+        result = self.assemble(True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(len((self.app / "m2-fixtures-manifest.tsv").read_text().splitlines()), 7)
+        self.assertEqual({str(p.relative_to(self.app / "m2-fixtures")) for p in
+            (self.app / "m2-fixtures").rglob("*") if p.is_file()},
+            {f"{group}/{pilot}.txt" for group in ("pilots", "saves") for pilot in PILOTS})
+        result = self.assemble()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(list(self.app.glob("m2-fixtures*")), [])
+        self.assertEqual(len((self.app / "content-manifest.tsv").read_text().splitlines()), 5)
+        self.assertEqual((self.gate / "saves/Unrelated pilot.txt").read_text(), "private")
+
+    def test_missing_save_rejected_before_app_changes(self):
+        (self.gate / "saves/M2v2 Intro Pilot.txt").unlink()
+        self.assertNotEqual(self.assemble(True).returncode, 0)
+        self.assertEqual(list(self.app.iterdir()), [])
+
+    def test_symlink_cannot_package_an_unrelated_save(self):
+        entry = self.gate / "saves/M2v2 Intro Pilot.txt"
+        entry.unlink()
+        entry.symlink_to(self.gate / "saves/Unrelated pilot.txt")
+        self.assertNotEqual(self.assemble(True).returncode, 0)
+        self.assertEqual(list(self.app.iterdir()), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

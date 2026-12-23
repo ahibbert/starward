@@ -161,7 +161,18 @@ void Files::Init(const char *const *argv)
 	if(config.empty())
 	{
 		// Create the directory for the saved games, preferences, etc., if necessary.
-		char *str = SDL_GetPrefPath(nullptr, "endless-sky");
+		const char *profileDirectory = "endless-sky";
+#if defined(__APPLE__) && defined(ES_GLES)
+		// Validation and scripted runs must never read, autosave or overwrite
+		// a real pilot, including a pilot from the original M2 installation.
+#ifdef STARWARD_REPLAY_TOOLS
+		profileDirectory = "starward-replay-v2";
+#else
+		if(Exists(resources / "m2-fixtures"))
+			profileDirectory = "starward-m2-v2";
+#endif
+#endif
+		char *str = SDL_GetPrefPath(nullptr, profileDirectory);
 		if(!str)
 			throw runtime_error("Unable to get path to config directory!");
 		config = str;

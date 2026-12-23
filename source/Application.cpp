@@ -40,6 +40,18 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #if defined(__APPLE__) && defined(ES_GLES)
 namespace {
 	Uint32 mobileFastForwardEvent = 0;
+	Uint32 mobileMenuEvent = 0;
+}
+
+void RequestMobileMenu()
+{
+	if(!mobileMenuEvent)
+		mobileMenuEvent = SDL_RegisterEvents(1);
+	if(mobileMenuEvent == static_cast<Uint32>(-1))
+		return;
+	SDL_Event event{};
+	event.type = mobileMenuEvent;
+	SDL_PushEvent(&event);
 }
 
 void ToggleFastForwardFromTouch()
@@ -76,9 +88,11 @@ void ToggleFastForwardFromTouch()
 #include "windows/WinVersion.h"
 #endif
 
+#include <algorithm>
 #include <chrono>
 #include <iostream>
 #include <map>
+#include <tuple>
 
 #include <cassert>
 #include <future>
@@ -358,8 +372,29 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 
 	const bool isHeadless = (testContext.CurrentTest() && !debugMode);
 
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	struct TouchCapture {
+		int64_t token;
+		bool flight;
+		int x, y, w, h, dw, dh, zoom, insetX, insetY;
+	};
+	using TouchKey = tuple<SDL_TouchID, SDL_FingerID, Uint32>;
+	map<TouchKey, TouchCapture> captures;
+	int64_t serial = 0;
+	weak_ptr<Panel> touchOwner;
+	auto cancelTouches = [&]() {
+		if(auto panel = touchOwner.lock())
+			panel->CancelMobileControls();
+		captures.clear();
+		touchOwner.reset();
+	};
+#endif
+
 	auto ProcessEvents = [&menuPanels, &gamePanels, &player, &cursorTime, &toggleTimeout, &debugMode, &isDebugPaused,
 			&isFastForward, &appInBackground
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+			, &touchOwner, &captures, &cancelTouches, &serial
+#endif
 #ifdef STARWARD_REPLAY_TOOLS
 			, &replayDriver
 #endif
@@ -368,6 +403,10 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 	#ifdef STARWARD_REPLAY_TOOLS
 		replayDriver.Advance();
 	#endif
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+		if(!captures.empty() && touchOwner.lock() != (menuPanels.IsEmpty() ? gamePanels : menuPanels).Top())
+			cancelTouches();
+#endif
 		const Preferences::FastForwardCapsLockSync fastforwardCapsLockSync = Preferences::GetFastForwardCapsLockSync();
 		const bool fastForwardSyncToCapsLock = fastforwardCapsLockSync == Preferences::FastForwardCapsLockSync::ALWAYS
 			|| (fastforwardCapsLockSync == Preferences::FastForwardCapsLockSync::DEFAULT
@@ -388,104 +427,110 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 				continue;
 			}
 #endif
-#if defined(__APPLE__) && defined(ES_GLES)
-			// SDL touch coordinates are normalized to the SDL window. Convert one
-			// primary finger into ordinary mouse events so every existing panel
-			// shares the mouse path, including its fitted safe-area transform.
-			static bool touchActive = false;
-			static SDL_FingerID activeFinger = 0;
-			static int touchX = 0;
-			static int touchY = 0;
-			// A touch never survives an app background or foreground
-			// transition (UIKit cancels it), so never let one linger.
-			if(event.type == SDL_APP_WILLENTERBACKGROUND || event.type == SDL_APP_DIDENTERFOREGROUND)
-				touchActive = false;
-			if(event.type == SDL_FINGERDOWN)
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+			auto owner = (menuPanels.IsEmpty() ? gamePanels : menuPanels).Top();
+			if(touchOwner.lock() != owner)
+				cancelTouches();
+			if(event.type == SDL_APP_WILLENTERBACKGROUND || event.type == SDL_APP_DIDENTERFOREGROUND
+					|| (event.type == SDL_WINDOWEVENT && (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST
+						|| event.window.event == SDL_WINDOWEVENT_RESIZED || event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED)))
+				cancelTouches();
+			if(event.type == SDL_FINGERDOWN || event.type == SDL_FINGERMOTION || event.type == SDL_FINGERUP)
 			{
-				const SDL_TouchFingerEvent finger = event.tfinger;
-				int w = 0, h = 0;
+				if(!owner || appInBackground)
+					continue;
+				const auto finger = event.tfinger;
+				const auto type = event.type;
+				const TouchKey key{finger.touchId, finger.fingerId, finger.windowID};
+				auto found = captures.find(key);
 				SDL_Window *window = SDL_GetWindowFromID(finger.windowID);
-				if(!window)
-					continue;
-				if(touchActive)
+				int w = 0, h = 0, dw = 0, dh = 0;
+				if(window)
 				{
-					// The previous touch never delivered its FINGERUP; it can
-					// be lost across scene or background transitions, and a
-					// stale active touch would silently drop every later tap.
-					// Release the stale touch through the UI first, then treat
-					// this press as a fresh one.
-					SDL_Event release{};
-					release.type = SDL_MOUSEBUTTONUP;
-					release.button.windowID = finger.windowID;
-					release.button.which = SDL_TOUCH_MOUSEID;
-					release.button.button = SDL_BUTTON_LEFT;
-					release.button.state = SDL_RELEASED;
-					release.button.clicks = 1;
-					release.button.x = touchX;
-					release.button.y = touchY;
-					(menuPanels.IsEmpty() ? gamePanels : menuPanels).Handle(release);
-					touchActive = false;
+					SDL_GetWindowSize(window, &w, &h);
+					SDL_GL_GetDrawableSize(window, &dw, &dh);
 				}
-				touchActive = true;
-				activeFinger = finger.fingerId;
-				SDL_GetWindowSize(window, &w, &h);
-				int drawableWidth = 0, drawableHeight = 0;
-				SDL_GL_GetDrawableSize(window, &drawableWidth, &drawableHeight);
-				if((w > h) != (drawableWidth > drawableHeight))
+				const auto xy = Mobile::WindowPoint(finger.x, finger.y, w, h, dw, dh);
+				const int zoom = Screen::Zoom(), ix = GameWindow::SafeInsetLeft(), iy = GameWindow::SafeInsetTop();
+				if(xy.first < 0 || zoom <= 0)
 				{
-					int transposedWidth = w;
-					w = h;
-					h = transposedWidth;
+					cancelTouches();
+					continue;
 				}
-				touchX = static_cast<int>(finger.x * w);
-				touchY = static_cast<int>(finger.y * h);
-				event.type = SDL_MOUSEBUTTONDOWN;
-				event.button.windowID = finger.windowID;
-				event.button.which = SDL_TOUCH_MOUSEID;
-				event.button.button = SDL_BUTTON_LEFT;
-				event.button.state = SDL_PRESSED;
-				event.button.clicks = 1;
-				event.button.x = touchX;
-				event.button.y = touchY;
-			}
-			else if(event.type == SDL_FINGERMOTION || event.type == SDL_FINGERUP)
-			{
-				const SDL_TouchFingerEvent finger = event.tfinger;
-				if(!touchActive || finger.fingerId != activeFinger)
+				const Point point(Screen::Left() + (xy.first - ix) * 100. / zoom,
+					Screen::Top() + (xy.second - iy) * 100. / zoom);
+				if(type == SDL_FINGERDOWN)
+				{
+					if(found != captures.end())
+						continue;
+					const int64_t token = ++serial;
+					bool flight = owner->MobileTouch(token, Panel::TouchPhase::DOWN, point);
+					// The legacy mouse path has one pointer; flight controls are independent.
+					if(!flight && any_of(captures.begin(), captures.end(),
+						[](const auto &entry) { return !entry.second.flight; }))
+						continue;
+					touchOwner = owner;
+					found = captures.emplace(key, TouchCapture{token, flight, xy.first, xy.second,
+						w, h, dw, dh, zoom, ix, iy}).first;
+					if(flight)
+						continue;
+				}
+				else if(found == captures.end())
 					continue;
-				// Clear the state before anything that can fail, so a failed
-				// window lookup can never leave a stale active touch behind.
-				if(event.type == SDL_FINGERUP)
-					touchActive = false;
-				int w = 0, h = 0;
-				SDL_Window *window = SDL_GetWindowFromID(finger.windowID);
-				if(!window)
+
+				auto &capture = found->second;
+				if(capture.w != w || capture.h != h || capture.dw != dw || capture.dh != dh
+					|| capture.zoom != zoom || capture.insetX != ix || capture.insetY != iy)
+				{
+					cancelTouches();
 					continue;
-				SDL_GetWindowSize(window, &w, &h);
-				touchX = static_cast<int>(finger.x * w);
-				touchY = static_cast<int>(finger.y * h);
-				if(event.type == SDL_FINGERMOTION)
+				}
+				if(capture.flight)
+				{
+					owner->MobileTouch(capture.token, type == SDL_FINGERUP ? Panel::TouchPhase::UP
+						: Panel::TouchPhase::MOVE, point);
+					if(type == SDL_FINGERUP)
+						captures.erase(found);
+					continue;
+				}
+				const int dx = xy.first - capture.x, dy = xy.second - capture.y;
+				capture.x = xy.first;
+				capture.y = xy.second;
+				event = {};
+				if(type == SDL_FINGERMOTION)
 				{
 					event.type = SDL_MOUSEMOTION;
 					event.motion.windowID = finger.windowID;
 					event.motion.which = SDL_TOUCH_MOUSEID;
 					event.motion.state = SDL_BUTTON_LMASK;
-					event.motion.x = touchX;
-					event.motion.y = touchY;
-					event.motion.xrel = static_cast<int>(finger.dx * w);
-					event.motion.yrel = static_cast<int>(finger.dy * h);
+					event.motion.x = xy.first;
+					event.motion.y = xy.second;
+					event.motion.xrel = dx;
+					event.motion.yrel = dy;
 				}
 				else
 				{
-					event.type = SDL_MOUSEBUTTONUP;
+					event.type = type == SDL_FINGERDOWN ? SDL_MOUSEBUTTONDOWN : SDL_MOUSEBUTTONUP;
 					event.button.windowID = finger.windowID;
 					event.button.which = SDL_TOUCH_MOUSEID;
 					event.button.button = SDL_BUTTON_LEFT;
-					event.button.state = SDL_RELEASED;
+					event.button.state = type == SDL_FINGERDOWN ? SDL_PRESSED : SDL_RELEASED;
 					event.button.clicks = 1;
-					event.button.x = touchX;
-					event.button.y = touchY;
+					event.button.x = xy.first;
+					event.button.y = xy.second;
+					if(type == SDL_FINGERUP)
+						captures.erase(found);
 				}
+			}
+			if(mobileMenuEvent && event.type == mobileMenuEvent)
+			{
+				cancelTouches();
+				if(menuPanels.IsEmpty() && owner && owner->IsInterruptible())
+				{
+					menuPanels.Push(make_shared<MenuPanel>(player, gamePanels));
+					UI::PlaySound(UI::UISound::NORMAL);
+				}
+				continue;
 			}
 #endif
 			UI &activeUI = (menuPanels.IsEmpty() ? gamePanels : menuPanels);
@@ -581,6 +626,10 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 			{
 				isFastForward = !isFastForward;
 			}
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+			if(touchOwner.lock() != (menuPanels.IsEmpty() ? gamePanels : menuPanels).Top())
+				cancelTouches();
+#endif
 #ifdef STARWARD_REPLAY_TOOLS
 			replayDriver.Observe(event, menuPanels, gamePanels);
 #endif

@@ -18,12 +18,13 @@ if [[ ! "$LABEL" =~ ^[A-Za-z0-9._-]+$ ]]; then
 	echo "label may contain only letters, numbers, dot, underscore and dash" >&2
 	exit 2
 fi
-mkdir -p "$OUT"
-rm -f "$OUT"/screen-*.png "$OUT/console.log" "$OUT/replay-log.txt"
+mkdir -p "$ROOT/artifacts"
+mkdir "$OUT" || { echo "Choose an unused evidence label" >&2; exit 2; }
+cp "$SCRIPT" "$OUT/replay-script.txt"
 
 xcrun devicectl device copy to --device "$DEVICE" --domain-type appDataContainer \
 	--domain-identifier "$BUNDLE_ID" --source "$SCRIPT" \
-	--destination "Library/Application Support/endless-sky/replay-script.txt"
+	--destination "Library/Application Support/starward-replay-v2/replay-script.txt"
 xcrun devicectl device process launch --device "$DEVICE" --terminate-existing --console "$BUNDLE_ID" \
 	> "$OUT/console.log" 2>&1 &
 CONSOLE_PID=$!
@@ -39,7 +40,7 @@ while (( $(date +%s) - START < DURATION )); do
 done
 
 xcrun devicectl device copy from --device "$DEVICE" --domain-type appDataContainer \
-	--domain-identifier "$BUNDLE_ID" --source "Library/Application Support/endless-sky/replay-log.txt" \
+	--domain-identifier "$BUNDLE_ID" --source "Library/Application Support/starward-replay-v2/replay-log.txt" \
 	--destination "$OUT/replay-log.txt"
 kill "$CONSOLE_PID" 2>/dev/null || true
 wait "$CONSOLE_PID" 2>/dev/null || true

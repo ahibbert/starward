@@ -54,6 +54,24 @@ ReplayDriver::ReplayDriver()
 			string remainder;
 			getline(fields, remainder);
 			istringstream args(remainder);
+			auto fingerId = [&args]() -> SDL_FingerID
+			{
+				long long id = 1;
+				if(args >> id)
+				{
+					if(id < 1)
+						throw runtime_error("finger_id must be positive");
+				}
+				else if(!args.eof())
+					throw runtime_error("finger_id must be an integer");
+				return static_cast<SDL_FingerID>(id);
+			};
+			auto requireEnd = [&args]()
+			{
+				string extra;
+				if(args >> extra)
+					throw runtime_error("unexpected extra field: " + extra);
+			};
 			if(operation == "tap")
 			{
 				double x, y;
@@ -61,12 +79,18 @@ ReplayDriver::ReplayDriver()
 				if(!(args >> x >> y) || x < 0. || x > 1. || y < 0. || y > 1.)
 					throw runtime_error("tap requires normalized x/y in [0,1]");
 				if(args >> hold)
+				{
 					if(hold < 1)
 						throw runtime_error("tap hold_ms must be positive");
+				}
+				else if(!args.eof())
+					throw runtime_error("tap hold_ms must be an integer");
+				SDL_FingerID id = fingerId();
+				requireEnd();
 				SDL_Event down{};
 				down.type = SDL_FINGERDOWN;
 				down.tfinger.touchId = 1;
-				down.tfinger.fingerId = 1;
+				down.tfinger.fingerId = id;
 				down.tfinger.x = static_cast<float>(x);
 				down.tfinger.y = static_cast<float>(y);
 				Schedule(down, at, "at " + to_string(milliseconds) + " tap " + to_string(x) + " " + to_string(y));
@@ -79,20 +103,31 @@ ReplayDriver::ReplayDriver()
 				double x, y;
 				if(!(args >> x >> y) || x < 0. || x > 1. || y < 0. || y > 1.)
 					throw runtime_error(operation + " requires normalized x/y in [0,1]");
+				SDL_FingerID id = fingerId();
+				requireEnd();
 				SDL_Event event{};
 				event.type = operation == "down" ? SDL_FINGERDOWN : SDL_FINGERMOTION;
 				event.tfinger.touchId = 1;
-				event.tfinger.fingerId = 1;
+				event.tfinger.fingerId = id;
 				event.tfinger.x = static_cast<float>(x);
 				event.tfinger.y = static_cast<float>(y);
+				fingerPositions[id] = {event.tfinger.x, event.tfinger.y};
 				Schedule(event, at, line);
 			}
 			else if(operation == "up")
 			{
+				SDL_FingerID id = fingerId();
+				requireEnd();
+				auto position = fingerPositions.find(id);
+				if(position == fingerPositions.end())
+					throw runtime_error("up requires a preceding down for this finger_id");
 				SDL_Event event{};
 				event.type = SDL_FINGERUP;
 				event.tfinger.touchId = 1;
-				event.tfinger.fingerId = 1;
+				event.tfinger.fingerId = id;
+				event.tfinger.x = position->second.first;
+				event.tfinger.y = position->second.second;
+				fingerPositions.erase(position);
 				Schedule(event, at, line);
 			}
 			else if(operation == "key")

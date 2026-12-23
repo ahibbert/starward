@@ -20,6 +20,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "SDL.h"
 
+#include <cstdint>
 #include <functional>
 #include <list>
 #include <memory>
@@ -57,6 +58,14 @@ public:
 public:
 	// Make the destructor virtual just in case any derived class needs it.
 	virtual ~Panel() = default;
+
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	enum class TouchPhase { DOWN, MOVE, UP };
+	// Ordinary panels use the one-pointer UI bridge. Flight owns each
+	// captured contact until release, dismissal or a system cancellation.
+	virtual bool MobileTouch(std::int64_t, TouchPhase, const Point &) { return false; }
+	virtual void CancelMobileControls() {}
+#endif
 
 #ifdef STARWARD_REPLAY_TOOLS
 	// Stable panel label used only by opt-in device replay diagnostics.

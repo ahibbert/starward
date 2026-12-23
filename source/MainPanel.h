@@ -21,6 +21,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Engine.h"
 
 #include <list>
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+#include "ios/MobileControls.h"
+#endif
 
 class PlayerInfo;
 class ShipEvent;
@@ -52,6 +55,10 @@ public:
 
 	// Get the underlying game engine used by the game.
 	Engine &GetEngine();
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	bool MobileTouch(std::int64_t id, TouchPhase phase, const Point &point) override;
+	void CancelMobileControls() override;
+#endif
 
 
 protected:
@@ -68,9 +75,8 @@ private:
 	bool ShowHailPanel();
 	bool ShowHelp(bool force);
 	void StepEvents(bool &isActive);
-#if defined(__APPLE__) && defined(ES_GLES)
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
 	void DrawMobileControls() const;
-	bool HandleMobileControlClick(const Point &point);
 	void UpdateMobileControl();
 #endif
 
@@ -97,12 +103,17 @@ private:
 	bool hasControl = false;
 	bool canClick = false;
 	bool canDrag = false;
-#if defined(__APPLE__) && defined(ES_GLES)
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
 	// iOS-only flight HUD state; desktop input and layout remain unchanged.
-	int mobileHeldControl = 0;
+	Mobile::Controls mobileControls;
+	bool mobileWasActive = false;
+	const Ship *mobileJumpShip = nullptr;
+	const System *mobileJumpSystem = nullptr;
+	std::vector<const System *> mobileJumpRoute;
 	bool mobilePointSteering = false;
-	bool mobileHeadingActive = false;
-	Point mobileHeadingPoint;
+	std::int64_t pointContact = 0;
+	Uint32 pointStart = 0;
+	Point pointOrigin;
 	bool mobileHostileAssist = false;
 	bool mobileFastForward = false;
 #endif

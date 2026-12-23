@@ -1,0 +1,8 @@
+elapsed_ms=0 session-start script=old-run.txt
+elapsed_ms=1 script-loaded commands=3 clock=milliseconds-since-app-start
+elapsed_ms=2 panel-stack menu{depth=1 top=WrongPanel} game{depth=0 top=none}
+elapsed_ms=0 session-start script=05_two_thumb.txt
+elapsed_ms=1 script-loaded commands=7 clock=milliseconds-since-app-start
+elapsed_ms=2 command at 0 mark two-thumb-start
+elapsed_ms=3 panel-stack menu{depth=1 top=MenuPanel} game{depth=0 top=none}
+elapsed_ms=4 panel-stack menu{depth=0 top=none} game{depth=1 top=MainPanel}

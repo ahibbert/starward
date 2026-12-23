@@ -1,0 +1,9 @@
+# Two independent touch streams. Finger IDs are stable within this script.
+at 0 mark two-thumb-start
+at 300 down 0.27 0.76 11
+at 340 down 0.73 0.76 22
+at 650 move 0.31 0.71 11
+at 690 move 0.69 0.71 22
+at 980 up 11
+at 1020 up 22
+at 1300 mark two-thumb-release

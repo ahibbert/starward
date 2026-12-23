@@ -25,6 +25,14 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "ConversationPanel.h"
 #include "DialogPanel.h"
 #include "text/FontSet.h"
+#include "text/Font.h"
+#include "shader/FillShader.h"
+#include "Application.h"
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+#include "ios/LandingLayout.h"
+#include "image/Sprite.h"
+#include "shader/SpriteShader.h"
+#endif
 #include "text/Format.h"
 #include "GameData.h"
 #include "Gamerules.h"
@@ -95,6 +103,12 @@ PlanetPanel::~PlanetPanel()
 
 void PlanetPanel::Step()
 {
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	// Service panels are cached in shared_ptrs. Their destructors need not
+	// run when popped, so restore the base layout on actual activation.
+	if(GetUI().IsTop(this))
+		Screen::SetPanelMinimumHeight(0);
+#endif
 	// If the player is dead, pop the planet panel.
 	if(player.IsDead())
 	{
@@ -234,6 +248,68 @@ void PlanetPanel::Draw()
 			info.SetCondition("has outfitter");
 	}
 
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	if(!selectedPanel)
+	{
+		const Mobile::LandingLayout layout(Screen::RawWidth(), Screen::RawHeight());
+		const double scale = 100. / Screen::Zoom();
+		const auto &font = FontSet::Get(18);
+		auto drawButton = [&](bool right, int row, string label, SDL_Keycode key, bool available = true) {
+			const Rectangle box = Rectangle::FromCorner(Screen::TopLeft()
+				+ Point(layout.Left(right), layout.Top(row)) * scale, Point(layout.column, layout.row) * scale);
+			const bool depart = key == 'd';
+			FillShader::Fill(box, !available ? Color(.06f, .09f, .11f)
+				: depart ? Color(.07f, .37f, .46f) : Color(.10f, .18f, .23f));
+			if(key == 'p' && font.Width(label) > box.Width() - 8.)
+				label = "Port";
+			font.Draw(label, box.Center() - .5 * Point(font.Width(label), font.Height()),
+				Color(available ? .95f : .5f));
+			if(!available)
+				return;
+			AddZone(box, [this, key]() {
+				if(key == SDLK_ESCAPE)
+					RequestMobileMenu();
+				else
+					KeyDown(key, 0, key == 'm' ? Command::MAP : key == 'g' ? Command::MESSAGE_LOG : Command::NONE, true);
+			});
+		};
+		drawButton(false, 0, "Menu", SDLK_ESCAPE);
+		drawButton(false, 1, "Trading", 't', info.HasCondition("has trade"));
+		drawButton(false, 2, "Job Board", 'j', info.HasCondition("has job board"));
+		drawButton(false, 3, "Player Info", 'i');
+		drawButton(false, 4, "Bank", 'b', info.HasCondition("has bank"));
+		drawButton(false, 5, planet.HasNamedPort() ? planet.GetPort().DisplayName() : "Spaceport",
+			'p', info.HasCondition("has port"));
+		drawButton(true, 0, "Map", 'm');
+		drawButton(true, 1, "Shipyard", 's', info.HasCondition("has shipyard"));
+		drawButton(true, 2, "Outfitter", 'o', info.HasCondition("has outfitter"));
+		drawButton(true, 3, "Hire Crew", 'h', info.HasCondition("can hire crew"));
+		drawButton(true, 4, "Messages", 'g');
+		drawButton(true, 5, "Depart", 'd', info.HasCondition("has ship"));
+
+		const Sprite *landscape = planet.Landscape();
+		if(landscape && landscape->Height() > 0 && landscape->Width() > 0)
+			SpriteShader::Draw(landscape, Point(0., Screen::Top() + (layout.margin + .5 * layout.ImageHeight()) * scale),
+				min(layout.contentWidth * scale / landscape->Width(), layout.ImageHeight() * scale / landscape->Height()));
+		string name = planet.DisplayName();
+		if(font.Width(name) <= layout.contentWidth * scale)
+			font.Draw(name, Point(-.5 * font.Width(name), Screen::Top() + (layout.TextTop() - 25.) * scale), Color(.95f));
+		description->SetText(planet.Description().ToString());
+		return;
+	}
+
+	// Planet services use the existing panel stack. Keep a visible way out
+	// even where the desktop interface relies on clicking the landscape.
+	if(GetUI().Top() == selectedPanel)
+	{
+		const double scale = 100. / Screen::Zoom();
+		Rectangle back = Rectangle::FromCorner(Screen::TopLeft() + Point(8., 8.) * scale, Point(90., 44.) * scale);
+		FillShader::Fill(back, Color(.1f, .18f, .23f));
+		const auto &font = FontSet::Get(18);
+		font.Draw("Back", back.Center() - .5 * Point(font.Width("Back"), font.Height()), Color(.95f));
+		AddZone(back, 'l');
+	}
+#endif
 	const Interface *ui = GameData::Interfaces().Get(Screen::Width() < 1280 ? "planet (small screen)" : "planet");
 	ui->Draw(info, this);
 
@@ -348,9 +424,17 @@ bool PlanetPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, b
 
 void PlanetPanel::Resize()
 {
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	const Mobile::LandingLayout layout(Screen::RawWidth(), Screen::RawHeight());
+	const double scale = 100. / Screen::Zoom();
+	description->SetRect(Rectangle::FromCorner(Point(-.5 * layout.contentWidth * scale,
+		Screen::Top() + layout.TextTop() * scale), Point(max(1., layout.contentWidth * scale),
+		max(1., (layout.height - layout.TextTop() - layout.margin) * scale))));
+#else
 	const Interface &planetInterface = *GameData::Interfaces().Get(
 		Screen::Width() < 1280 ? "planet (small screen)" : "planet");
 	description->SetRect(planetInterface.GetBox("content"));
+#endif
 }
 
 

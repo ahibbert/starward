@@ -2,13 +2,39 @@
 set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 APP=${APP:-"$ROOT/../build/ios-engine-configure/endless-sky.app"}
+case "$APP" in
+  /*.app) test -d "$APP" && test ! -L "$APP" || exit 2 ;;
+  *) echo "APP must point to an existing absolute .app directory" >&2; exit 2 ;;
+esac
+# Only explicitly requested validation builds receive disposable profiles.
+# Check every input before touching an existing assembled bundle.
+fixtures=${STARWARD_M2_FIXTURE_DIR:-}
+if [ -n "$fixtures" ]; then
+  for group in saves pilots; do
+    for pilot in "M2v2 Intro Pilot" "M2v2 Sparrow Combat" "M2v2 Carrier Combat"; do
+      path="$fixtures/$group/$pilot.txt"
+      if [ ! -f "$path" ] || [ ! -s "$path" ] || [ -L "$path" ]; then
+        echo "Missing, empty or linked validation profile: $path" >&2
+        exit 2
+      fi
+    done
+  done
+fi
 for dir in data images shaders sounds; do
   rm -rf "$APP/$dir"
   cp -R "$ROOT/$dir" "$APP/$dir"
 done
 for file in copyright license.txt changelog credits.txt keys.txt; do cp "$ROOT/$file" "$APP/$file"; done
 rm -rf "$APP/m2-fixtures"
-cp -R "$ROOT/ios/fixtures/endless-sky" "$APP/m2-fixtures"
+rm -f "$APP/m2-fixtures-manifest.tsv"
+if [ -n "$fixtures" ]; then
+  for group in saves pilots; do
+    mkdir -p "$APP/m2-fixtures/$group"
+    for pilot in "M2v2 Intro Pilot" "M2v2 Sparrow Combat" "M2v2 Carrier Combat"; do
+      cp "$fixtures/$group/$pilot.txt" "$APP/m2-fixtures/$group/"
+    done
+  done
+fi
 cp "$ROOT/ios/EndlessSky-Info.plist" "$APP/Info.plist"
 python3 - "$ROOT" "$APP" <<'PY'
 from pathlib import Path
@@ -22,6 +48,9 @@ manifest=app/'content-manifest.tsv'
 manifest.write_text('path\tbytes\tsha256\n'+''.join(f'{a}\t{b}\t{c}\n' for a,b,c in rows))
 print(f'RUNTIME_FILES={len(rows)} RUNTIME_BYTES={sum(b for _,b,_ in rows)}')
 print(f'MANIFEST={manifest}')
+if not (app/'m2-fixtures').is_dir():
+ print('M2_FIXTURE_FILES=0')
+ sys.exit(0)
 fixture_rows=[]
 for d in ('saves','pilots'):
  for p in sorted((app/'m2-fixtures'/d).rglob('*')):

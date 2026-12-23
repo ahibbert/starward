@@ -48,6 +48,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "opengl.h"
 
+#include <array>
 #include <cmath>
 #include <sstream>
 #include <string>
@@ -57,18 +58,18 @@ using namespace std;
 namespace {
 	const double MINIMUM_DRAG_BOX_SIZE = 25.;
 
-#if defined(__APPLE__) && defined(ES_GLES)
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
 	// All geometry is positioned from Screen's already fitted safe-area canvas.
 	Rectangle MobileControlBox(double x, double y, double w, double h)
 	{
-		return Rectangle(Point(x, y), Point(w, h));
+		return Rectangle::FromCorner(Point(x, y), Point(w, h));
 	}
 
 	void DrawMobileButton(const Rectangle &box, const char *label, bool active = false)
 	{
 		FillShader::Fill(box, active ? Color(.12f, .52f, .68f, .88f) : Color(.08f, .12f, .18f, .78f));
 		const Font &font = FontSet::Get(14);
-		font.Draw(label, Point(box.Left() + 7., box.Center().Y() - font.Height() / 2.), Color(.9f));
+		font.Draw(label, box.Center() - Point(font.Width(label) / 2., font.Height() / 2.), Color(.9f));
 	}
 #endif
 }
@@ -145,15 +146,20 @@ void MainPanel::Step()
 	if(isActive)
 		isActive = !ShowHelp(false);
 
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	const bool flightActive = isActive && !player.IsDead() && !player.GetPlanet() && GetUI().Top().get() == this;
+	if(!flightActive)
+		CancelMobileControls();
+	else if(mobileWasActive)
+		UpdateMobileControl();
+	mobileWasActive = flightActive;
+#endif
 	engine.Step(isActive);
 
 	if(isActive && !engine.IsPaused())
 		player.StepMissionTimers(GetUI());
 
-#if defined(__APPLE__) && defined(ES_GLES)
-	if(isActive)
-		UpdateMobileControl();
-#endif
+
 
 	// Splice new events onto the eventQueue for (eventual) handling. No
 	// other classes use Engine::Events() after Engine::Step() completes.
@@ -161,6 +167,10 @@ void MainPanel::Step()
 	// Handle as many ShipEvents as possible (stopping if no longer active
 	// and updating the isActive flag).
 	StepEvents(isActive);
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	if(!isActive || GetUI().Top().get() != this)
+		CancelMobileControls();
+#endif
 
 	if(isActive)
 		engine.Go();
@@ -175,7 +185,7 @@ void MainPanel::Draw()
 {
 	glClear(GL_COLOR_BUFFER_BIT);
 
-#if defined(__APPLE__) && defined(ES_GLES)
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
 	// While landed, the planet panel owns the screen; drawing the flight
 	// scene and HUD underneath only bleeds radar and status art around it.
 	if(!player.GetPlanet())
@@ -199,8 +209,8 @@ void MainPanel::Draw()
 			isDragging = false;
 	}
 
-#if defined(__APPLE__) && defined(ES_GLES)
-	if(GetUI().IsTop(this))
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	if(GetUI().IsTop(this) && !player.GetPlanet() && !player.IsDead())
 		DrawMobileControls();
 #endif
 }
@@ -298,10 +308,7 @@ bool MainPanel::Click(int x, int y, MouseButton button, int clicks)
 	if(!canClick)
 		return true;
 
-#if defined(__APPLE__) && defined(ES_GLES)
-	if(GetUI().IsTop(this) && HandleMobileControlClick(Point(x, y)))
-		return true;
-#endif
+
 	// Only allow drags that start when clicking was possible.
 	canDrag = true;
 
@@ -312,6 +319,9 @@ bool MainPanel::Click(int x, int y, MouseButton button, int clicks)
 	hasShift = (mod & KMOD_SHIFT);
 	hasControl = (mod & KMOD_CTRL);
 
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	mobileHostileAssist = false;
+#endif
 	engine.LeftClick(dragSource, hasShift, hasControl, clicks);
 
 	return true;
@@ -321,13 +331,7 @@ bool MainPanel::Click(int x, int y, MouseButton button, int clicks)
 
 bool MainPanel::Drag(double dx, double dy)
 {
-#if defined(__APPLE__) && defined(ES_GLES)
-	if(mobileHeadingActive)
-	{
-		mobileHeadingPoint += Point(dx, dy);
-		return true;
-	}
-#endif
+
 	if(!canDrag)
 		return true;
 
@@ -343,14 +347,7 @@ bool MainPanel::Release(int x, int y, MouseButton button)
 	if(button != MouseButton::LEFT)
 		return false;
 
-#if defined(__APPLE__) && defined(ES_GLES)
-	if(mobileHeldControl || mobileHeadingActive)
-	{
-		mobileHeldControl = 0;
-		mobileHeadingActive = false;
-		return true;
-	}
-#endif
+
 
 	if(isDragging)
 	{
@@ -366,179 +363,244 @@ bool MainPanel::Release(int x, int y, MouseButton button)
 
 
 
-#if defined(__APPLE__) && defined(ES_GLES)
-void MainPanel::DrawMobileControls() const
-{
-	const double left = Screen::Left();
-	const double right = Screen::Right();
-	const double bottom = Screen::Bottom();
-	const double margin = 18.;
-	const double buttonW = 84.;
-	const double buttonH = 48.;
-	const double gap = 7.;
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+namespace {
+	struct MobileButton {
+		Mobile::Role role;
+		Rectangle box;
+		const char *label;
+	};
 
-	// Fixed heading stick: the inner band only turns; the outer band adds thrust.
-	const Point stick(left + margin + 62., bottom - margin - 64.);
-	RingShader::Draw(stick, 62., 2., 1., Color(.85f, .9f, .95f, .55f));
-	RingShader::Draw(stick, 28., 1., 1., Color(.8f, .85f, .9f, .32f));
-	if(mobileHeadingActive)
-		RingShader::Draw(mobileHeadingPoint, 17., 0., 1., Color(.15f, .75f, 1.f, .9f));
+	// Convert device points once. Both drawing and input use these rectangles.
+	array<MobileButton, 17> MobileButtons()
+	{
+		const double scale = 100. / Screen::Zoom();
+		const double w = 76. * scale, h = 44. * scale, gap = 5. * scale;
+		const double l = Screen::Left() + 10. * scale, r = Screen::Right() - 10. * scale - w;
+		const double t = Screen::Top() + 10. * scale, b = Screen::Bottom() - 10. * scale - h;
+		const double dx = w + gap, dy = h + gap;
+		return {{
+			{Mobile::Menu, MobileControlBox(l, t, w, h), "Menu"},
+			{Mobile::Map, MobileControlBox(l + dx, t, w, h), "Map"},
+			{Mobile::Jump, MobileControlBox(l + 2 * dx, t, w, h), "Jump"},
+			{Mobile::Land, MobileControlBox(r, t, w, h), "Land"},
+			{Mobile::Pause, MobileControlBox(r - dx, t, w, h), "Pause"},
+			{Mobile::Nearest, MobileControlBox(r - 2 * dx, t, w, h), "Nearest"},
+			{Mobile::Scheme, MobileControlBox(l, t + dy, w, h), "Scheme"},
+			{Mobile::Assist, MobileControlBox(l + dx, t + dy, w, h), "Assist"},
+			{Mobile::Fast, MobileControlBox(l + 2 * dx, t + dy, w, h), "Speed"},
+			{Mobile::NextWeapon, MobileControlBox(r, t + dy, w, h), "Cycle"},
+			{Mobile::DeployRecall, MobileControlBox(r - dx, t + dy, w, h), "Fighters"},
+			{Mobile::Thrust, MobileControlBox(r, b, w, h), "Thrust"},
+			{Mobile::Reverse, MobileControlBox(r - dx, b, w, h), "Reverse"},
+			{Mobile::Boost, MobileControlBox(r, b - dy, w, h), "Boost"},
+			{Mobile::Stop, MobileControlBox(r - dx, b - dy, w, h), "Stop"},
+			{Mobile::Primary, MobileControlBox(r - dx, b - 2 * dy, w, h), "Fire"},
+			{Mobile::Secondary, MobileControlBox(r, b - 2 * dy, w, h), "Secondary"}
+		}};
+	}
 
-	const double x0 = right - margin - buttonW;
-	const double y0 = bottom - margin - buttonH;
-	DrawMobileButton(MobileControlBox(x0, y0, buttonW, buttonH), "Thrust", mobileHeldControl == 1);
-	DrawMobileButton(MobileControlBox(x0 - buttonW - gap, y0, buttonW, buttonH), "Reverse", mobileHeldControl == 2);
-	DrawMobileButton(MobileControlBox(x0, y0 - buttonH - gap, buttonW, buttonH), "Stop");
-	DrawMobileButton(MobileControlBox(x0 - buttonW - gap, y0 - buttonH - gap,
-		buttonW, buttonH), "Boost", mobileHeldControl == 3);
-
-	const double top = Screen::Top() + margin;
-	DrawMobileButton(MobileControlBox(left + margin, top, buttonW, buttonH), "Pause", engine.IsPaused());
-	DrawMobileButton(MobileControlBox(left + margin + buttonW + gap, top, buttonW, buttonH),
-		mobileFastForward ? "Fast" : "Normal", mobileFastForward);
-	DrawMobileButton(MobileControlBox(right - margin - buttonW * 2 - gap, top, buttonW, buttonH), "Nearest");
-	DrawMobileButton(MobileControlBox(right - margin - buttonW, top, buttonW, buttonH), "Land");
-	DrawMobileButton(MobileControlBox(right - margin - buttonW, top + buttonH + gap, buttonW, buttonH),
-		mobilePointSteering ? "Point" : "Stick");
-	DrawMobileButton(MobileControlBox(right - margin - buttonW * 2 - gap,
-		top + buttonH + gap, buttonW, buttonH), mobileHostileAssist ? "Assist on" : "Assist off",
-		mobileHostileAssist);
-	DrawMobileButton(MobileControlBox(x0 - buttonW - gap, y0 - (buttonH + gap) * 2,
-		buttonW, buttonH), "Fire", mobileHeldControl == 4);
+	Point MobileStick()
+	{
+		return Point(Screen::Left() + 82. * 100. / Screen::Zoom(), Screen::Bottom() - 82. * 100. / Screen::Zoom());
+	}
 }
 
 
 
-bool MainPanel::HandleMobileControlClick(const Point &point)
+void MainPanel::DrawMobileControls() const
 {
-	const double left = Screen::Left();
-	const double right = Screen::Right();
-	const double top = Screen::Top();
-	const double bottom = Screen::Bottom();
-	const double margin = 18.;
-	const double w = 84.;
-	const double h = 48.;
-	const double gap = 7.;
-	auto box = [](double x, double y, double width, double height) {
-		return MobileControlBox(x, y, width, height);
-	};
-	const double x0 = right - margin - w;
-	const double y0 = bottom - margin - h;
-	const double topY = top + margin;
-	if(box(left + margin, topY, w, h).Contains(point))
+	for(const auto &button : MobileButtons())
 	{
-		engine.TogglePause();
-		return true;
+		const char *label = button.label;
+		if(button.role == Mobile::Scheme)
+			label = mobilePointSteering ? "Point" : "Stick";
+		if(button.role == Mobile::Assist)
+			label = mobileHostileAssist ? "Assist on" : "Assist off";
+		if(button.role == Mobile::Fast)
+			label = mobileFastForward ? "Fast" : "Normal";
+		if(button.role == Mobile::Pause && engine.IsPaused())
+			label = "Resume";
+		DrawMobileButton(button.box, label, mobileControls.Held(button.role)
+			|| (button.role == Mobile::Assist && mobileHostileAssist)
+			|| (button.role == Mobile::Pause && engine.IsPaused()));
 	}
-	if(box(left + margin + w + gap, topY, w, h).Contains(point))
+	if(!mobilePointSteering)
+		RingShader::Draw(MobileStick(), 62. * 100. / Screen::Zoom(), 2., 1., Color(.85f, .9f, .95f, .55f));
+}
+
+
+
+bool MainPanel::MobileTouch(int64_t id, TouchPhase phase, const Point &point)
+{
+	if(phase == TouchPhase::DOWN)
 	{
-		mobileFastForward = !mobileFastForward;
-		ToggleFastForwardFromTouch();
-		return true;
+		if(!canClick || player.IsDead() || player.GetPlanet())
+			return false;
+		for(const auto &button : MobileButtons())
+			if(button.box.Contains(point))
+			{
+				if(button.role == Mobile::Menu || button.role == Mobile::Map)
+				{
+					CancelMobileControls();
+					if(button.role == Mobile::Menu)
+						RequestMobileMenu();
+					else
+						show = Command::MAP;
+					return true;
+				}
+				if(button.role == Mobile::Jump)
+				{
+					mobileJumpShip = player.Flagship();
+					mobileJumpSystem = player.GetSystem();
+					mobileJumpRoute = player.TravelPlan();
+				}
+				mobileControls.Down(id, button.role, point.X(), point.Y());
+				return true;
+			}
+
+		if(mobilePointSteering)
+		{
+			if(!pointContact && !mobileControls.Held(Mobile::Steering))
+			{
+				pointContact = id;
+				pointStart = SDL_GetTicks();
+				pointOrigin = point;
+			}
+			return true;
+		}
+		if(point.Distance(MobileStick()) <= 62. * 100. / Screen::Zoom())
+		{
+			mobileControls.Down(id, Mobile::Steering, point.X(), point.Y());
+			return true;
+		}
+		return false;
 	}
-	if(box(right - margin - w * 2 - gap, topY, w, h).Contains(point))
+
+	if(id == pointContact)
 	{
-		engine.GiveCommand(Command::NEAREST);
-		return true;
+		if(Mobile::PointSteer(SDL_GetTicks() - pointStart, point.Distance(pointOrigin) * Screen::Zoom() / 100.))
+		{
+			mobileControls.Down(id, Mobile::Steering, point.X(), point.Y());
+			pointContact = 0;
+		}
+		else if(phase == TouchPhase::UP)
+		{
+			pointContact = 0;
+			mobileHostileAssist = false;
+			engine.LeftClick(point, false, false, 1);
+		}
 	}
-	if(box(x0, topY, w, h).Contains(point))
-	{
-		engine.GiveCommand(Command::LAND);
-		return true;
-	}
-	if(box(right - margin - w, topY + h + gap, w, h).Contains(point))
-	{
-		mobilePointSteering = !mobilePointSteering;
-		Messages::Add({mobilePointSteering ? "Point steering enabled." : "Heading stick enabled.",
-			GameData::MessageCategories().Get("medium")});
-		return true;
-	}
-	if(box(right - margin - w * 2 - gap, topY + h + gap, w, h).Contains(point))
-	{
-		mobileHostileAssist = !mobileHostileAssist;
-		return true;
-	}
-	if(box(x0 - w - gap, y0 - (h + gap) * 2, w, h).Contains(point))
-	{
-		mobileHeldControl = 4;
-		return true;
-	}
-	if(box(x0, y0, w, h).Contains(point))
-	{
-		mobileHeldControl = 1;
-		return true;
-	}
-	if(box(x0 - w - gap, y0, w, h).Contains(point))
-	{
-		mobileHeldControl = 2;
-		return true;
-	}
-	if(box(x0, y0 - h - gap, w, h).Contains(point))
-	{
-		engine.GiveCommand(Command::STOP);
-		return true;
-	}
-	if(box(x0 - w - gap, y0 - h - gap, w, h).Contains(point))
-	{
-		mobileHeldControl = 3;
-		return true;
-	}
-	const Point stick(left + margin + 62., bottom - margin - 64.);
-	if(!mobilePointSteering && point.DistanceSquared(stick) <= 62. * 62.)
-	{
-		mobileHeadingActive = true;
-		mobileHeadingPoint = point;
-		return true;
-	}
-	if(mobilePointSteering)
-	{
-		mobileHeadingActive = true;
-		mobileHeadingPoint = point;
-		return true;
-	}
-	return false;
+	bool inside = false;
+	for(const auto &button : MobileButtons())
+		if(button.role == mobileControls.Role(id) && button.box.Contains(point))
+			inside = true;
+	mobileControls.Move(id, point.X(), point.Y(), inside);
+	if(phase == TouchPhase::UP)
+		mobileControls.Up(id);
+	return true;
+}
+
+
+
+void MainPanel::CancelMobileControls()
+{
+	mobileControls.Cancel();
+	pointContact = 0;
+	mobileHostileAssist = false;
+	mobileWasActive = false;
+	mobileJumpShip = nullptr;
+	mobileJumpSystem = nullptr;
+	mobileJumpRoute.clear();
+	isDragging = false;
+	canDrag = false;
 }
 
 
 
 void MainPanel::UpdateMobileControl()
 {
-	if(mobileHeldControl == 1)
-		engine.GiveCommand(Command::FORWARD);
-	else if(mobileHeldControl == 2)
-		engine.GiveCommand(Command::BACK);
-	else if(mobileHeldControl == 3)
-		engine.GiveCommand(Command::AFTERBURNER | Command::FORWARD);
-	else if(mobileHeldControl == 4)
-		engine.GiveCommand(Command::PRIMARY | Command::AUTOSTEER);
-
-	if(mobileHeadingActive)
+	if(pointContact && Mobile::PointSteer(SDL_GetTicks() - pointStart, 0.))
 	{
-		const Point center = mobilePointSteering ? Point() :
-			Point(Screen::Left() + 80., Screen::Bottom() - 82.);
-		Point direction = mobileHeadingPoint - center;
-		const double magnitude = direction.Length();
-		if(magnitude > 6.)
-		{
-			Command command;
-			if(player.Flagship())
-			{
-				// Adapted from Rian Shelley's GPL-3.0-or-later 2023
-				// endless-mobile Engine.cpp TouchScreen steering rule. Both schemes
-				// turn toward the touch vector; each applies its own thrust band.
-				const double degrees = (player.Flagship()->Facing() - Angle(direction)).Degrees();
-				if(degrees < -2.)
-					command.Set(Command::RIGHT);
-				else if(degrees > 2.)
-					command.Set(Command::LEFT);
-				if(mobilePointSteering ? abs(degrees) < 25. : magnitude > 34.)
-					command.Set(Command::FORWARD);
-			}
-			engine.GiveCommand(command);
-		}
+		mobileControls.Down(pointContact, Mobile::Steering, pointOrigin.X(), pointOrigin.Y());
+		pointContact = 0;
 	}
-	if(mobileHostileAssist)
-		engine.GiveCommand(Command::NEAREST | Command::PRIMARY | Command::AUTOSTEER);
+	bool reset = false;
+	mobileControls.Step([&](const Mobile::Contact &contact) {
+		switch(contact.role)
+		{
+			case Mobile::Thrust: engine.GiveCommand(Command::FORWARD); break;
+			case Mobile::Reverse: engine.GiveCommand(Command::BACK); break;
+			case Mobile::Boost: engine.GiveCommand(Command::AFTERBURNER | Command::FORWARD); break;
+			case Mobile::Primary: engine.GiveCommand(Command::PRIMARY | Command::AUTOSTEER); break;
+			case Mobile::Secondary: engine.GiveCommand(Command::SECONDARY); break;
+			case Mobile::Nearest: engine.GiveCommand(Command::NEAREST); break;
+			case Mobile::Steering:
+			{
+				// Point steering adapted from Rian Shelley’s endless-mobile
+				// TouchScreen steering rule under GPL-3.0-or-later.
+				const Point direction = Point(contact.x, contact.y) - (mobilePointSteering ? Point() : MobileStick());
+				if(direction.Length() > 6. && player.Flagship())
+				{
+					Command cmd;
+					const double degrees = (player.Flagship()->Facing() - Angle(direction)).Degrees();
+					if(degrees < -2.)
+						cmd.Set(Command::RIGHT);
+					else if(degrees > 2.)
+						cmd.Set(Command::LEFT);
+					if(mobilePointSteering ? abs(degrees) < 25. : direction.Length() > 34. * 100. / Screen::Zoom())
+						cmd.Set(Command::FORWARD);
+					engine.GiveCommand(cmd);
+				}
+				break;
+			}
+			case Mobile::Jump:
+			{
+				const Ship *ship = player.Flagship();
+				const System *next = mobileJumpRoute.empty() ? nullptr : mobileJumpRoute.back();
+				if(next && ship && ship == mobileJumpShip && player.GetSystem() == mobileJumpSystem
+					&& player.TravelPlan() == mobileJumpRoute && ship->JumpNavigation().CanJump(player.GetSystem(), next)
+					&& ship->JumpNavigation().JumpFuel(next) > 0. && ship->FuelLevel() >= ship->JumpNavigation().JumpFuel(next))
+				{
+					engine.GiveCommand(Command::JUMP);
+					Messages::Add({"Jump requested. Stop cancels autopilot.", GameData::MessageCategories().Get("medium")});
+				}
+				else
+					Messages::Add({"Check your route and fuel on Map.", GameData::MessageCategories().Get("high")});
+				mobileJumpShip = nullptr;
+				mobileJumpRoute.clear();
+				break;
+			}
+			case Mobile::Land: engine.GiveCommand(Command::LAND); break;
+			case Mobile::Pause: engine.TogglePause(); reset = true; break;
+			case Mobile::Scheme:
+				mobilePointSteering = !mobilePointSteering;
+				reset = true;
+				Messages::Add({mobilePointSteering ? "Hold or drag to steer. Tap to target." : "Drag the stick to steer.",
+					GameData::MessageCategories().Get("medium")});
+				break;
+			case Mobile::Assist: mobileHostileAssist = !mobileHostileAssist; break;
+			case Mobile::NextWeapon: engine.GiveCommand(Command::SELECT); break;
+			case Mobile::DeployRecall: engine.GiveCommand(Command::DEPLOY); break;
+			case Mobile::Stop: engine.GiveCommand(Command::STOP); reset = true; break;
+			case Mobile::Fast:
+				mobileFastForward = !mobileFastForward;
+				ToggleFastForwardFromTouch();
+				break;
+		}
+	});
+	if(reset)
+		CancelMobileControls();
+	if(mobileHostileAssist && player.Flagship() && !engine.IsPaused())
+	{
+		const Ship &ship = *player.Flagship();
+		auto target = ship.GetTargetShip();
+		if(target && Mobile::AssistCanFire(target->GetGovernment()->IsEnemy(ship.GetGovernment()),
+			target->GetSystem() == ship.GetSystem(), target->IsTargetable(), target->IsDisabled(), target->IsYours()))
+			engine.GiveCommand(Command::PRIMARY | Command::AUTOSTEER);
+		else
+			engine.GiveCommand(Command::NEAREST);
+	}
 }
 #endif
 

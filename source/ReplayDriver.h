@@ -14,7 +14,9 @@ Foundation, either version 3 of the License, or (at your option) any later versi
 #include <chrono>
 #include <filesystem>
 #include <fstream>
+#include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 class UI;
@@ -41,6 +43,7 @@ private:
 	std::filesystem::path configPath;
 	std::ofstream log;
 	std::vector<Scheduled> commands;
+	std::map<SDL_FingerID, std::pair<float, float>> fingerPositions;
 	size_t nextCommand = 0;
 	std::string previousStack;
 };

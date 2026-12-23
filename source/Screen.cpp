@@ -117,7 +117,8 @@ void Screen::SetZoom(int percent, bool noEvent)
 	minZoom = max(minZoom, minimumZoom);
 	// Use increments of 10, like the user setting
 	minZoom -= minZoom % 10;
-	EFFECTIVE_ZOOM = min(minZoom, UserZoom());
+	// A transient scene resize can leave less than one 10% increment.
+	EFFECTIVE_ZOOM = max(10, min(minZoom, UserZoom()));
 
 	WIDTH = RAW_WIDTH * 100 / EFFECTIVE_ZOOM;
 	HEIGHT = RAW_HEIGHT * 100 / EFFECTIVE_ZOOM;
