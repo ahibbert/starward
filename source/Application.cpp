@@ -414,6 +414,9 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 		SDL_Event event;
 		while(SDL_PollEvent(&event))
 		{
+#ifdef STARWARD_REPLAY_TOOLS
+			auto replaySequence = replayDriver.Dequeued(event);
+#endif
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
 			if(event.type == SDL_WINDOWEVENT && (event.window.event == SDL_WINDOWEVENT_RESIZED
 				|| event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED))
@@ -424,6 +427,9 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 			if(mobileFastForwardEvent && event.type == mobileFastForwardEvent)
 			{
 				isFastForward = !isFastForward;
+#ifdef STARWARD_REPLAY_TOOLS
+				if(replaySequence) replayDriver.Ignored(*replaySequence, "mobile-fast-forward-toggle");
+#endif
 				continue;
 			}
 #endif
@@ -438,7 +444,12 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 			if(event.type == SDL_FINGERDOWN || event.type == SDL_FINGERMOTION || event.type == SDL_FINGERUP)
 			{
 				if(!owner || appInBackground)
+				{
+#ifdef STARWARD_REPLAY_TOOLS
+					if(replaySequence) replayDriver.Ignored(*replaySequence, !owner ? "no-owner" : "background");
+#endif
 					continue;
+				}
 				const auto finger = event.tfinger;
 				const auto type = event.type;
 				const TouchKey key{finger.touchId, finger.fingerId, finger.windowID};
@@ -455,6 +466,9 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 				if(xy.first < 0 || zoom <= 0)
 				{
 					cancelTouches();
+#ifdef STARWARD_REPLAY_TOOLS
+					if(replaySequence) replayDriver.Ignored(*replaySequence, "invalid-geometry");
+#endif
 					continue;
 				}
 				const Point point(Screen::Left() + (xy.first - ix) * 100. / zoom,
@@ -462,27 +476,50 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 				if(type == SDL_FINGERDOWN)
 				{
 					if(found != captures.end())
+					{
+#ifdef STARWARD_REPLAY_TOOLS
+						if(replaySequence) replayDriver.Ignored(*replaySequence, "duplicate-down");
+#endif
 						continue;
+					}
 					const int64_t token = ++serial;
 					bool flight = owner->MobileTouch(token, Panel::TouchPhase::DOWN, point);
 					// The legacy mouse path has one pointer; flight controls are independent.
 					if(!flight && any_of(captures.begin(), captures.end(),
 						[](const auto &entry) { return !entry.second.flight; }))
+					{
+#ifdef STARWARD_REPLAY_TOOLS
+						if(replaySequence) replayDriver.Ignored(*replaySequence, "legacy-pointer-busy");
+#endif
 						continue;
+					}
 					touchOwner = owner;
 					found = captures.emplace(key, TouchCapture{token, flight, xy.first, xy.second,
 						w, h, dw, dh, zoom, ix, iy}).first;
 					if(flight)
+					{
+#ifdef STARWARD_REPLAY_TOOLS
+						if(replaySequence) replayDriver.Delivered(*replaySequence, "MobileTouch", "down");
+#endif
 						continue;
+					}
 				}
 				else if(found == captures.end())
+				{
+#ifdef STARWARD_REPLAY_TOOLS
+					if(replaySequence) replayDriver.Ignored(*replaySequence, "missing-capture");
+#endif
 					continue;
+				}
 
 				auto &capture = found->second;
 				if(capture.w != w || capture.h != h || capture.dw != dw || capture.dh != dh
 					|| capture.zoom != zoom || capture.insetX != ix || capture.insetY != iy)
 				{
 					cancelTouches();
+#ifdef STARWARD_REPLAY_TOOLS
+					if(replaySequence) replayDriver.Ignored(*replaySequence, "geometry-changed");
+#endif
 					continue;
 				}
 				if(capture.flight)
@@ -491,6 +528,10 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 						: Panel::TouchPhase::MOVE, point);
 					if(type == SDL_FINGERUP)
 						captures.erase(found);
+#ifdef STARWARD_REPLAY_TOOLS
+					if(replaySequence) replayDriver.Delivered(*replaySequence, "MobileTouch",
+						 type == SDL_FINGERUP ? "up" : "move");
+#endif
 					continue;
 				}
 				const int dx = xy.first - capture.x, dy = xy.second - capture.y;
@@ -619,7 +660,14 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 			else if(activeUI.Handle(event))
 			{
 				// The UI handled the event.
+#ifdef STARWARD_REPLAY_TOOLS
+				if(replaySequence) replayDriver.Delivered(*replaySequence, "legacy-UI", "handled");
+#endif
 			}
+#ifdef STARWARD_REPLAY_TOOLS
+			else if(replaySequence)
+				replayDriver.Ignored(*replaySequence, "legacy-ui-unhandled");
+#endif
 			else if(event.type == SDL_KEYDOWN && !event.key.repeat
 					&& (Command(eventKeyCode).Has(Command::FASTFORWARD))
 					&& !fastForwardSyncToCapsLock)

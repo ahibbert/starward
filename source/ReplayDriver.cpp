@@ -17,9 +17,32 @@ Foundation, either version 3 of the License, or (at your option) any later versi
 
 #include <algorithm>
 #include <cctype>
+#include <cstdint>
+#include <iterator>
+#include <limits>
+#include <map>
 #include <sstream>
 
 using namespace std;
+
+namespace {
+string ReplayPayload(const SDL_Event &event)
+{
+	if(event.type == SDL_FINGERDOWN || event.type == SDL_FINGERMOTION || event.type == SDL_FINGERUP)
+		return "type=" + to_string(event.type) + " touch=" + to_string(event.tfinger.touchId)
+			+ " window=" + to_string(event.tfinger.windowID) + " finger=" + to_string(event.tfinger.fingerId) + " x=" + to_string(event.tfinger.x)
+			+ " y=" + to_string(event.tfinger.y);
+	if(event.type == SDL_KEYDOWN || event.type == SDL_KEYUP)
+	{
+#ifdef ES_USE_SDL3
+		return "type=" + to_string(event.type) + " window=" + to_string(event.key.windowID) + " key=" + to_string(event.key.key);
+#else
+		return "type=" + to_string(event.type) + " window=" + to_string(event.key.windowID) + " key=" + to_string(event.key.keysym.sym);
+#endif
+	}
+	return "type=" + to_string(event.type);
+}
+}
 
 ReplayDriver::ReplayDriver()
 	: started(chrono::steady_clock::now()), configPath(Files::Config() / "replay-script.txt")
@@ -30,12 +53,51 @@ ReplayDriver::ReplayDriver()
 	log.open(Files::Config() / "replay-log.txt", ios::app);
 	if(!log)
 		return;
-	Log("session-start script=" + configPath.filename().string());
+	ifstream runInput(Files::Config() / "replay-run-id.txt");
+	if(!getline(runInput, runId) || runId.empty() || !all_of(runId.begin(), runId.end(), [](unsigned char c) {
+		return isxdigit(c) || c == '-';
+	}))
+	{
+		Log("session-start protocol=2 run=missing touch=0 script_hex=");
+		Log("session-error invalid-run-id");
+		return;
+	}
 
-	ifstream input(configPath);
+	ifstream input(configPath, ios::binary);
+	if(!input.is_open())
+	{
+		Log("session-start protocol=2 run=" + runId + " touch=0 script_hex=");
+		Log("session-error script-open-failed");
+		return;
+	}
+	string script((istreambuf_iterator<char>(input)), istreambuf_iterator<char>());
+	if(input.bad())
+	{
+		Log("session-start protocol=2 run=" + runId + " touch=0 script_hex=");
+		Log("session-error script-read-failed");
+		return;
+	}
+	uint64_t token = 0;
+	for(char c : runId)
+		if(isxdigit(static_cast<unsigned char>(c)))
+			token = (token << 4) ^ static_cast<uint64_t>(isdigit(static_cast<unsigned char>(c)) ? c - '0'
+				: tolower(static_cast<unsigned char>(c)) - 'a' + 10);
+	replayTouch = static_cast<SDL_TouchID>(-(static_cast<int64_t>(token & 0x3fffffffffffffffULL) + 1));
+	string encoded;
+	static constexpr char digits[] = "0123456789abcdef";
+	for(unsigned char c : script)
+	{
+		encoded += digits[c >> 4];
+		encoded += digits[c & 15];
+	}
+	Log("session-start protocol=2 run=" + runId + " touch=" + to_string(replayTouch) + " script_hex=" + encoded);
+
+	istringstream inputLines(script);
 	string line;
 	size_t lineNumber = 0;
-	while(getline(input, line))
+	chrono::milliseconds lastInputAt{-1};
+	map<SDL_FingerID, chrono::milliseconds> tapRelease;
+	while(getline(inputLines, line))
 	{
 		++lineNumber;
 		istringstream fields(line);
@@ -51,6 +113,9 @@ ReplayDriver::ReplayDriver()
 			if(!(fields >> milliseconds >> operation) || milliseconds < 0)
 				throw runtime_error("expected nonnegative time and operation");
 			auto at = chrono::milliseconds(milliseconds);
+			if(at < lastInputAt)
+				throw runtime_error("schedule times must be nondecreasing");
+			lastInputAt = at;
 			string remainder;
 			getline(fields, remainder);
 			istringstream args(remainder);
@@ -89,10 +154,13 @@ ReplayDriver::ReplayDriver()
 				requireEnd();
 				SDL_Event down{};
 				down.type = SDL_FINGERDOWN;
-				down.tfinger.touchId = 1;
+				down.tfinger.touchId = replayTouch;
 				down.tfinger.fingerId = id;
 				down.tfinger.x = static_cast<float>(x);
 				down.tfinger.y = static_cast<float>(y);
+				if(fingerPositions.contains(id) || at < tapRelease[id])
+					throw runtime_error("overlapping tap");
+				tapRelease[id] = at + chrono::milliseconds(hold);
 				Schedule(down, at, "at " + to_string(milliseconds) + " tap " + to_string(x) + " " + to_string(y));
 				SDL_Event up = down;
 				up.type = SDL_FINGERUP;
@@ -107,10 +175,14 @@ ReplayDriver::ReplayDriver()
 				requireEnd();
 				SDL_Event event{};
 				event.type = operation == "down" ? SDL_FINGERDOWN : SDL_FINGERMOTION;
-				event.tfinger.touchId = 1;
+				event.tfinger.touchId = replayTouch;
 				event.tfinger.fingerId = id;
 				event.tfinger.x = static_cast<float>(x);
 				event.tfinger.y = static_cast<float>(y);
+				if(operation == "move" && !fingerPositions.contains(id))
+					throw runtime_error("move without down");
+				if(operation == "down" && (fingerPositions.contains(id) || at < tapRelease[id]))
+					throw runtime_error("overlapping down");
 				fingerPositions[id] = {event.tfinger.x, event.tfinger.y};
 				Schedule(event, at, line);
 			}
@@ -123,7 +195,7 @@ ReplayDriver::ReplayDriver()
 					throw runtime_error("up requires a preceding down for this finger_id");
 				SDL_Event event{};
 				event.type = SDL_FINGERUP;
-				event.tfinger.touchId = 1;
+				event.tfinger.touchId = replayTouch;
 				event.tfinger.fingerId = id;
 				event.tfinger.x = position->second.first;
 				event.tfinger.y = position->second.second;
@@ -157,7 +229,8 @@ ReplayDriver::ReplayDriver()
 				getline(args >> ws, label);
 				if(label.empty())
 					throw runtime_error("mark requires a label");
-				commands.push_back({at, {}, "at " + to_string(milliseconds) + " mark " + label, true});
+				Schedule({}, at, "mark " + label);
+				commands.back().isMark = true;
 			}
 			else
 				throw runtime_error("unknown operation: " + operation);
@@ -168,12 +241,24 @@ ReplayDriver::ReplayDriver()
 		}
 	}
 	stable_sort(commands.begin(), commands.end(), [](const Scheduled &a, const Scheduled &b) { return a.at < b.at; });
+	accounted.assign(commands.size(), false);
+	for(size_t i = 0; i < commands.size(); ++i)
+	{
+		commands[i].sequence = i;
+		const Scheduled &command = commands[i];
+		if(command.isMark)
+			Log("schedule seq=" + to_string(i) + " at=" + to_string(command.at.count())
+				+ " type=mark label=" + command.description.substr(5));
+		else
+			Log("schedule seq=" + to_string(i) + " at=" + to_string(command.at.count()) + " "
+				+ ReplayPayload(command.event));
+	}
 	Log("script-loaded commands=" + to_string(commands.size()) + " clock=milliseconds-since-app-start");
 }
 
 void ReplayDriver::Schedule(SDL_Event event, chrono::milliseconds at, string description)
 {
-	commands.push_back({at, event, std::move(description), false});
+	commands.push_back({at, event, std::move(description), 0, false});
 }
 
 void ReplayDriver::Advance()
@@ -184,9 +269,12 @@ void ReplayDriver::Advance()
 	while(nextCommand < commands.size() && commands[nextCommand].at <= elapsed)
 	{
 		Scheduled &command = commands[nextCommand++];
-		Log("command " + command.description);
 		if(command.isMark)
+		{
+			Log("mark seq=" + to_string(command.sequence));
+			accounted[command.sequence] = true;
 			continue;
+		}
 		SDL_Window *window = SDL_GetKeyboardFocus();
 		if(!window)
 			window = SDL_GetWindowFromID(1);
@@ -200,7 +288,87 @@ void ReplayDriver::Advance()
 				command.event.key.windowID = windowId;
 		}
 		if(SDL_PushEvent(&command.event) != 1)
-			Log("push-failed type=" + to_string(command.event.type));
+		{
+			Log("push-failed seq=" + to_string(command.sequence) + " type=" + to_string(command.event.type));
+			accounted[command.sequence] = true;
+		}
+		else
+		{
+			Log("push seq=" + to_string(command.sequence) + " " + ReplayPayload(command.event));
+			pending.push_back({command.sequence, command.event, false});
+		}
+	}
+	MaybeComplete();
+}
+
+
+optional<size_t> ReplayDriver::Dequeued(const SDL_Event &event)
+{
+	if(!log)
+		return nullopt;
+	for(Pending &item : pending)
+	{
+		if(item.dequeued || item.event.type != event.type)
+			continue;
+		bool matches = false;
+		if(event.type == SDL_FINGERDOWN || event.type == SDL_FINGERMOTION || event.type == SDL_FINGERUP)
+			matches = item.event.tfinger.touchId == event.tfinger.touchId && event.tfinger.touchId == replayTouch
+				&& item.event.tfinger.windowID == event.tfinger.windowID
+				&& item.event.tfinger.fingerId == event.tfinger.fingerId && item.event.tfinger.x == event.tfinger.x
+				&& item.event.tfinger.y == event.tfinger.y;
+		else if(event.type == SDL_KEYDOWN || event.type == SDL_KEYUP)
+		{
+#ifdef ES_USE_SDL3
+			matches = item.event.key.windowID == event.key.windowID && item.event.key.key == event.key.key;
+#else
+			matches = item.event.key.windowID == event.key.windowID && item.event.key.keysym.sym == event.key.keysym.sym;
+#endif
+		}
+		if(matches)
+		{
+			item.dequeued = true;
+			Log("dequeue seq=" + to_string(item.sequence) + " " + ReplayPayload(event));
+			return item.sequence;
+		}
+	}
+	if(event.type == SDL_FINGERDOWN || event.type == SDL_FINGERMOTION || event.type == SDL_FINGERUP)
+		Log(event.tfinger.touchId == replayTouch ? "replay-unmatched " + ReplayPayload(event)
+			: "external-input " + ReplayPayload(event));
+	else if(event.type == SDL_KEYDOWN || event.type == SDL_KEYUP)
+		Log("external-input " + ReplayPayload(event));
+	return nullopt;
+}
+
+
+void ReplayDriver::Delivered(size_t sequence, const string &target, const string &phase)
+{
+	if(sequence < accounted.size())
+	{
+		Log("dispatch seq=" + to_string(sequence) + " target=" + target + " phase=" + phase);
+		accounted[sequence] = true;
+		MaybeComplete();
+	}
+}
+
+
+void ReplayDriver::Ignored(size_t sequence, const string &reason)
+{
+	if(sequence < accounted.size())
+	{
+		Log("ignored seq=" + to_string(sequence) + " reason=" + reason);
+		accounted[sequence] = true;
+		MaybeComplete();
+	}
+}
+
+
+void ReplayDriver::MaybeComplete()
+{
+	if(!completionLogged && nextCommand == commands.size()
+		&& all_of(accounted.begin(), accounted.end(), [](bool value) { return value; }))
+	{
+		Log("complete scheduled=" + to_string(commands.size()));
+		completionLogged = true;
 	}
 }
 

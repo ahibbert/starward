@@ -15,6 +15,8 @@ Foundation, either version 3 of the License, or (at your option) any later versi
 #include <filesystem>
 #include <fstream>
 #include <map>
+#include <optional>
+#include <deque>
 #include <string>
 #include <utility>
 #include <vector>
@@ -26,6 +28,9 @@ class ReplayDriver final {
 public:
 	ReplayDriver();
 	void Advance();
+	std::optional<size_t> Dequeued(const SDL_Event &event);
+	void Delivered(size_t sequence, const std::string &target, const std::string &phase);
+	void Ignored(size_t sequence, const std::string &reason);
 	void Observe(const SDL_Event &event, const UI &menuPanels, const UI &gamePanels);
 
 private:
@@ -33,18 +38,30 @@ private:
 		std::chrono::milliseconds at{};
 		SDL_Event event{};
 		std::string description;
+		size_t sequence = 0;
 		bool isMark = false;
+	};
+	struct Pending {
+		size_t sequence;
+		SDL_Event event;
+		bool dequeued = false;
 	};
 
 	void Log(const std::string &message);
 	void Schedule(SDL_Event event, std::chrono::milliseconds at, std::string description);
+	void MaybeComplete();
 
 	std::chrono::steady_clock::time_point started;
 	std::filesystem::path configPath;
 	std::ofstream log;
 	std::vector<Scheduled> commands;
+	std::deque<Pending> pending;
+	std::vector<bool> accounted;
 	std::map<SDL_FingerID, std::pair<float, float>> fingerPositions;
 	size_t nextCommand = 0;
+	SDL_TouchID replayTouch = 0;
+	std::string runId;
+	bool completionLogged = false;
 	std::string previousStack;
 };
 

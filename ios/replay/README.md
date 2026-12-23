@@ -4,7 +4,9 @@ This tooling is an opt-in device test aid for reproducing touch sequences agains
 
 The driver starts after game data and the SDL window are initialized and just before the UI loop. Script time zero is therefore driver startup, not process creation. If `replay-script.txt` is absent from `Files::Config()`, the driver has no log file, pushes no events, and does no ongoing work. `Files::Config()` is the same per-app data container that contains the `saves/` directory.
 
-When a script exists, each scheduled command is logged and pushed through `SDL_PushEvent`. Finger commands use normalized SDL window coordinates and the same `SDL_FINGER*` conversion already used for physical input. IDs default to 1; `down`, `move`, and `up` accept an optional positive `finger_id`, allowing concurrent fingers. An `up` carries the last scripted position for that ID. Key commands synthesize SDL key down and up. The application handles every event in its ordinary pump. The driver also logs menu and game stack changes with depth and the top panel kind, plus window and logical dimensions on resize and background/foreground lifecycle events. It appends to `replay-log.txt`; the host runner clears only its local evidence folder, not device config data.
+When a script exists, the runner copies an immutable snapshot and a fresh run token beside it. The driver logs protocol version, run token, and exact script bytes in hexadecimal, then records the sorted expanded schedule, including generated tap/key releases. Each successful push is matched to the original event at SDL dequeue by exact payload and a run-specific negative touch ID. The iOS event path records delivery to `MobileTouch` or the legacy UI, or a reason for ignoring a dequeued event, before early exits. A terminal completion receipt is emitted only after all scheduled items have run and every pushed input is accounted for. Logs append to `replay-log.txt`; only the host evidence folder is fresh per run.
+
+Script times must be nondecreasing in source order. Down/move/up use normalized coordinates; IDs default to 1. Moves require an active down, duplicate downs remain schedulable for lost-release cases, reused IDs after release are supported, and a final held finger is intentional when the script omits its release. Keys synthesize SDL key down and up. Touch-only checking rejects them.
 
 ## Script format
 
@@ -29,7 +31,7 @@ at 6150 up 11
 - `at <ms> key <SDL key name>` sends key down and key up 80 ms apart. Names are accepted by `SDL_GetKeyFromName`, for example `Escape` and `Return`.
 - `at <ms> mark <label>` writes a labelled log entry without sending an input event.
 
-Commands with the same due time retain their source order. Unrecognized or extra fields are logged as `script-error` and that line is skipped. Deliberately leaving a finger down is supported; a later down can exercise the application's lost-release recovery. Script logs show scheduling and panel-stack observations; they do not prove that SDL delivered an event to a particular widget or that a user-visible action completed.
+Commands with the same due time retain their source order. Unrecognized or extra fields are logged as `script-error` and that line is skipped. Deliberately leaving a finger down is supported; a new down on the same ID requires release first. Script logs show scheduling and panel-stack observations; they do not prove that SDL delivered an event to a particular widget or that a user-visible action completed.
 
 ## Build and install
 
@@ -70,16 +72,17 @@ DEVICE=00008122-001848C43A9A801C src/ios/replay/run-replay.sh /path/to/script.tx
 
 The runner copies the script to `Library/Application Support/starward-replay-v2/replay-script.txt` beside the `saves/` directory in the app data container, launches with console attached, captures screenshots at the requested interval, and pulls `Library/Application Support/starward-replay-v2/replay-log.txt`. Output goes to `artifacts/replay-<label>/` with `console.log`, numbered PNGs, and the pulled replay log. Keep these local artifacts out of commits.
 
-Check the newest session in the cumulative log so an earlier passing run cannot mask a later failure:
+Check the newest session in the cumulative log against its immutable snapshot and run manifest so an older pass, reused basename, or changed script bytes cannot mask the actual run:
 
 ```sh
-python3 src/ios/replay/check_session.py artifacts/replay-two-thumb/replay-log.txt 05_two_thumb.txt \
+python3 src/ios/replay/check_session.py artifacts/replay-two-thumb/replay-log.txt \
+  artifacts/replay-two-thumb/run-manifest.json \
   --touch-only --expect menu:MenuPanel --expect game:MainPanel
 ```
 
-Declare every panel transition required by the scenario using observed diagnostic kinds. The checker rejects parse/script errors, failed event pushes, and key commands for declared touch-only scripts. It only checks ordered log evidence; it does not establish transaction delivery, hit testing, or successful interaction semantics.
+Declare every panel transition required by the scenario using observed diagnostic kinds. The checker verifies run token and exact bytes, ordered schedule and marks, exact successful-push/dequeue payload pairs, one dispatch or scenario-allowed ignore per contact, terminal completion, and ordered panel transitions. It rejects unsolicited input, parse errors, failed pushes, missing/duplicate receipts and synthetic keys in touch-only runs. Delivery evidence does not establish hit testing or successful widget semantics.
 
-For fixture packaging, a gate profile root can be selected with `STARWARD_M2_FIXTURE_DIR=/path/to/profile`; otherwise the assembled replay app uses its repository fixture set. The profile root is expected to contain the documented `pilots/` and `saves/` inputs.
+For fixture packaging, a gate profile root can be selected with `STARWARD_M2_FIXTURE_DIR=/path/to/profile`; otherwise no fixtures are assembled. The profile root is expected to contain the documented `pilots/` and `saves/` inputs.
 
 ## Shipped-binary separation check
 
@@ -90,3 +93,7 @@ strings build/ios-engine-configure/endless-sky.app/endless-sky | rg -i 'PROBE|KB
 ```
 
 It must produce no matches. The option-off build does not compile the driver or its guarded panel labels and hooks. If an upstream string ever causes a match, identify its owning symbol/string in the log and add a narrower scan for this tooling's distinctive strings.
+
+### Host producer test
+
+Build ios/tests/replay-producer.cpp and source/ReplayDriver.cpp with STARWARD_REPLAY_TOOLS, SDL2 and the host engine library. Run python3 -B ios/tests/check_replay_driver.py /absolute/path/to/the/test-binary from the repository. The dummy video driver provides a real hidden SDL window and event queue. The dispatch sink is synthetic, so the test checks script and event fidelity only. For an intentional cancellation the manifest must declare the exact sequence and reason in an allowed_ignored object, e.g. {"5":"missing-capture"}. Normal runs allow none.

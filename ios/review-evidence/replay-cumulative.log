@@ -1,8 +1,33 @@
-elapsed_ms=0 session-start script=old-run.txt
-elapsed_ms=1 script-loaded commands=3 clock=milliseconds-since-app-start
-elapsed_ms=2 panel-stack menu{depth=1 top=WrongPanel} game{depth=0 top=none}
-elapsed_ms=0 session-start script=05_two_thumb.txt
-elapsed_ms=1 script-loaded commands=7 clock=milliseconds-since-app-start
-elapsed_ms=2 command at 0 mark two-thumb-start
-elapsed_ms=3 panel-stack menu{depth=1 top=MenuPanel} game{depth=0 top=none}
-elapsed_ms=4 panel-stack menu{depth=0 top=none} game{depth=1 top=MainPanel}
+elapsed_ms=0 session-start protocol=2 run=0123456789abcdef0123456789abcdef touch=-1337 script_hex=232054776f20696e646570656e64656e7420746f7563682073747265616d732e2046696e676572204944732061726520737461626c652077697468696e2074686973207363726970742e0a61742030206d61726b2074776f2d7468756d622d73746172740a61742033303020646f776e20302e323720302e37362031310a61742033343020646f776e20302e373320302e37362032320a617420363530206d6f766520302e333120302e37312031310a617420363930206d6f766520302e363920302e37312032320a6174203938302075702031310a617420313032302075702032320a61742031333030206d61726b2074776f2d7468756d622d72656c656173650a
+elapsed_ms=0 schedule seq=0 at=0 type=mark label=two-thumb-start
+elapsed_ms=0 mark seq=0
+elapsed_ms=300 schedule seq=1 at=300 type=1792 touch=-1337 window=0 finger=11 x=0.270000 y=0.760000
+elapsed_ms=300 push seq=1 type=1792 touch=-1337 window=1 finger=11 x=0.270000 y=0.760000
+elapsed_ms=300 dequeue seq=1 type=1792 touch=-1337 window=1 finger=11 x=0.270000 y=0.760000
+elapsed_ms=300 dispatch seq=1 target=legacy-UI phase=handled
+elapsed_ms=340 schedule seq=2 at=340 type=1792 touch=-1337 window=0 finger=22 x=0.730000 y=0.760000
+elapsed_ms=340 push seq=2 type=1792 touch=-1337 window=1 finger=22 x=0.730000 y=0.760000
+elapsed_ms=340 dequeue seq=2 type=1792 touch=-1337 window=1 finger=22 x=0.730000 y=0.760000
+elapsed_ms=340 dispatch seq=2 target=legacy-UI phase=handled
+elapsed_ms=650 schedule seq=3 at=650 type=1794 touch=-1337 window=0 finger=11 x=0.310000 y=0.710000
+elapsed_ms=650 push seq=3 type=1794 touch=-1337 window=1 finger=11 x=0.310000 y=0.710000
+elapsed_ms=650 dequeue seq=3 type=1794 touch=-1337 window=1 finger=11 x=0.310000 y=0.710000
+elapsed_ms=650 dispatch seq=3 target=legacy-UI phase=handled
+elapsed_ms=690 schedule seq=4 at=690 type=1794 touch=-1337 window=0 finger=22 x=0.690000 y=0.710000
+elapsed_ms=690 push seq=4 type=1794 touch=-1337 window=1 finger=22 x=0.690000 y=0.710000
+elapsed_ms=690 dequeue seq=4 type=1794 touch=-1337 window=1 finger=22 x=0.690000 y=0.710000
+elapsed_ms=690 dispatch seq=4 target=legacy-UI phase=handled
+elapsed_ms=980 schedule seq=5 at=980 type=1793 touch=-1337 window=0 finger=11 x=0.310000 y=0.710000
+elapsed_ms=980 push seq=5 type=1793 touch=-1337 window=1 finger=11 x=0.310000 y=0.710000
+elapsed_ms=980 dequeue seq=5 type=1793 touch=-1337 window=1 finger=11 x=0.310000 y=0.710000
+elapsed_ms=980 dispatch seq=5 target=legacy-UI phase=handled
+elapsed_ms=1020 schedule seq=6 at=1020 type=1793 touch=-1337 window=0 finger=22 x=0.690000 y=0.710000
+elapsed_ms=1020 push seq=6 type=1793 touch=-1337 window=1 finger=22 x=0.690000 y=0.710000
+elapsed_ms=1020 dequeue seq=6 type=1793 touch=-1337 window=1 finger=22 x=0.690000 y=0.710000
+elapsed_ms=1020 dispatch seq=6 target=legacy-UI phase=handled
+elapsed_ms=1300 schedule seq=7 at=1300 type=mark label=two-thumb-release
+elapsed_ms=1300 mark seq=7
+elapsed_ms=2000 script-loaded commands=8 clock=milliseconds-since-app-start
+elapsed_ms=2001 panel-stack menu{depth=1 top=MenuPanel} game{depth=0 top=none}
+elapsed_ms=2002 panel-stack menu{depth=0 top=none} game{depth=1 top=MainPanel}
+elapsed_ms=2100 complete scheduled=8

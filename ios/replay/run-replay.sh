@@ -21,10 +21,27 @@ fi
 mkdir -p "$ROOT/artifacts"
 mkdir "$OUT" || { echo "Choose an unused evidence label" >&2; exit 2; }
 cp "$SCRIPT" "$OUT/replay-script.txt"
+RUN_ID=$(uuidgen | tr '[:upper:]' '[:lower:]' | tr -d '-')
+printf '%s\n' "$RUN_ID" > "$OUT/replay-run-id.txt"
+python3 - "$OUT" "$RUN_ID" <<'PY'
+import hashlib
+import json
+import sys
+from pathlib import Path
+out = Path(sys.argv[1])
+script = (out / "replay-script.txt").read_bytes()
+(out / "run-manifest.json").write_text(json.dumps({
+    "run_id": sys.argv[2], "script": "replay-script.txt",
+    "sha256": hashlib.sha256(script).hexdigest()
+}, indent=2) + "\n", encoding="utf-8")
+PY
 
 xcrun devicectl device copy to --device "$DEVICE" --domain-type appDataContainer \
-	--domain-identifier "$BUNDLE_ID" --source "$SCRIPT" \
+	--domain-identifier "$BUNDLE_ID" --source "$OUT/replay-script.txt" \
 	--destination "Library/Application Support/starward-replay-v2/replay-script.txt"
+xcrun devicectl device copy to --device "$DEVICE" --domain-type appDataContainer \
+	--domain-identifier "$BUNDLE_ID" --source "$OUT/replay-run-id.txt" \
+	--destination "Library/Application Support/starward-replay-v2/replay-run-id.txt"
 xcrun devicectl device process launch --device "$DEVICE" --terminate-existing --console "$BUNDLE_ID" \
 	> "$OUT/console.log" 2>&1 &
 CONSOLE_PID=$!
