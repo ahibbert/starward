@@ -1,3 +1,4 @@
+#include "UI.h"
 #include "DataFile.h"
 #include "Files.h"
 #include "GameData.h"
@@ -74,6 +75,14 @@ void Validate(PlayerInfo &player, const std::string &model, bool combat, bool ca
 	}
 	// Query the real landing offer, without accepting it or manufacturing mission state.
 	Mission *intro = player.MissionToOffer(Mission::LANDING);
+	if(intro && intro->TrueName() == "Archon Personality Compatibility Patch")
+	{
+		// Resolve only this invisible compatibility patch. Passing a UI lets the engine
+		// preserve any visible offer choice instead of bypassing it.
+		UI ui;
+		Require(intro->Do(Mission::OFFER, player, &ui) && !ui.Top(), "compatibility action opened UI");
+		intro = player.MissionToOffer(Mission::LANDING);
+	}
 	Require(intro && intro->TrueName() == "Intro [0]" && intro->Passengers() == 1
 		&& intro->Destination() && intro->Destination()->TrueName() == "New Greenland",
 		"exact Intro [0] landing passenger offer unavailable");
@@ -96,9 +105,9 @@ void MakeFixture(PlayerInfo &player, const DataNode &startNode, const std::strin
 	Ship &ship = *player.Ships().front();
 	if(combat && !carrier)
 	{
-		// One Beam Laser plus a Meteor launcher fits the Sparrow's 25 weapon capacity.
+		// The 14-space Meteor Missile Launcher exceeds the 12 space left after its beam laser.
 		Require(ship.AddOutfit(GameData::Outfits().Get("Beam Laser"), -1) == -1, "could not remove beam laser");
-		for(const auto &[name, count] : {std::pair<const char *, int>{"Meteor Missile Launcher", 1}, {"Meteor Missile", 30}})
+		for(const auto &[name, count] : {std::pair<const char *, int>{"Meteor Missile Pod", 1}, {"Meteor Missile", 7}})
 		{
 			const Outfit *outfit = GameData::Outfits().Get(name);
 			Require(outfit && ship.Attributes().CanAdd(*outfit, count) >= count, std::string("outfit does not fit: ") + name);
@@ -107,6 +116,9 @@ void MakeFixture(PlayerInfo &player, const DataNode &startNode, const std::strin
 	}
 	if(carrier)
 		Require(player.GiftShip(GameData::Ships().Get("Dagger"), "M2v2 Carried Dagger", "") != nullptr, "could not gift fighter");
+	// Gifted ships update their own cargo, but not the player's aggregate capacities.
+	// Refresh those before mission-offer checks, which depend on aggregate free bunks.
+	player.UpdateCargoCapacities();
 	Validate(player, model, combat, carrier);
 	player.Save();
 	// Save() also creates a first-save spaceport snapshot. This directory was
@@ -125,7 +137,7 @@ void MakeFixture(PlayerInfo &player, const DataNode &startNode, const std::strin
 	// Reload into the SAME object: GameData's condition expressions retain this store's address.
 	player.Load(save, pilot);
 	Validate(player, model, combat, carrier);
-	std::cout << "ENGINE_COLD_LOAD_OK pilot=" << player.Identifier() << " flagship=" << model
+	std::cout << "ENGINE_RELOAD_OK pilot=" << player.Identifier() << " flagship=" << model
 		<< " intro=Intro[0] passengers=1 destination=NewGreenland secondary=" << combat
 		<< " owned_fighter=" << carrier << '\n';
 }
