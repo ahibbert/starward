@@ -34,12 +34,12 @@ the player's aggregate capacity; mission offer checks use that aggregate free
 bunk count. Each pair passes checks before saving and after loading:
 the five default conditions/license, New Boston/Rutilicus, legitimate owned
 flagship, crew/location, capacity, individual and fleet FlightCheck, and derived
-ship conditions. All three retain the exact offered Intro [0] landing mission:
+ship conditions. All four retain the exact offered Intro [0] landing mission:
 one passenger destined for New Greenland. If the first landing offer is the
 exact invisible `Archon Personality Compatibility Patch`, the generator calls
 its `Mission::OFFER` action with a UI object and verifies that it opened no UI,
 then queries the offer again. It never accepts an offer or bypasses a visible
-choice. The simple Intro Sparrow is unchanged. The combat Sparrow exchanges one
+choice. Both Intro Sparrows keep their stock loadout. The combat Sparrow exchanges one
 Beam Laser for a Meteor Missile Pod and seven missiles using engine
 capacity/outfit APIs: the 14-space Meteor Missile Launcher exceeds the 12 space
 left after removing the beam laser. The Carrier keeps its stock armed
