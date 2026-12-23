@@ -429,6 +429,14 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 				touchActive = true;
 				activeFinger = finger.fingerId;
 				SDL_GetWindowSize(window, &w, &h);
+				int drawableWidth = 0, drawableHeight = 0;
+				SDL_GL_GetDrawableSize(window, &drawableWidth, &drawableHeight);
+				if((w > h) != (drawableWidth > drawableHeight))
+				{
+					int transposedWidth = w;
+					w = h;
+					h = transposedWidth;
+				}
 				touchX = static_cast<int>(finger.x * w);
 				touchY = static_cast<int>(finger.y * h);
 				event.type = SDL_MOUSEBUTTONDOWN;
