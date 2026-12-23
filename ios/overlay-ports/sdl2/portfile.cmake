@@ -11,7 +11,7 @@ vcpkg_from_github(
         0005-uiscene-lifecycle.patch
         0006-uikit-keyboard-view-center.patch
         0007-uikit-computeviewframe-no-transpose.patch
-        0008-uikit-layout-orientation-guard.patch
+        0008-uikit-layout-orientation-guard.patch # rev2: UIWindow via window driver data (self.view.window is nil during scene restoration)
 )
 
 string(COMPARE EQUAL "${VCPKG_LIBRARY_LINKAGE}" "static" SDL_STATIC)
