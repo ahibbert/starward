@@ -16,6 +16,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #pragma once
 
 #include "Panel.h"
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+#include "ios/DialogueTouch.h"
+#endif
 
 #include "text/WrappedText.h"
 
@@ -65,6 +68,10 @@ protected:
 	virtual bool Drag(double dx, double dy) override;
 	virtual bool Scroll(double dx, double dy) override;
 	virtual bool Hover(int x, int y) override;
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	virtual bool MobileTouch(std::int64_t id, TouchPhase phase, const Point &point) override;
+	virtual void CancelMobileControls() override;
+#endif
 
 
 private:
@@ -163,6 +170,10 @@ private:
 	// Whether the mouse moved in the current frame.
 	bool isHovering = false;
 	Point hoverPoint;
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	DialogueTouch::Gesture mobileDialogueTouch;
+	Point mobileTouchLast;
+#endif
 };
 
 

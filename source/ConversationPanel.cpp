@@ -47,6 +47,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "SDL.h"
 
 #include <array>
+#include <cmath>
 #include <iterator>
 #include <ranges>
 
@@ -138,6 +139,9 @@ void ConversationPanel::Step()
 // Draw this panel.
 void ConversationPanel::Draw()
 {
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	vector<DialogueTouch::Target> mobileTargets;
+#endif
 	// Dim out everything outside this panel.
 	DrawBackdrop();
 
@@ -175,12 +179,25 @@ void ConversationPanel::Draw()
 		// The conversation has already ended. Draw a "done" button.
 		static const string done = "[done]";
 		int width = font.Width(done);
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+		int height = static_cast<int>(ceil(44. * 100. / Screen::Zoom()));
+#else
 		int height = font.Height();
+#endif
 		Point off(Screen::Left() + MARGIN + WIDTH - width, point.Y());
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+		const int buttonWidth = max(width + 16, height);
+		Rectangle doneBox = Rectangle::FromCorner(off + Point(width - buttonWidth, 0), Point(buttonWidth, height));
+		FillShader::Fill(doneBox.Center(), doneBox.Dimensions(), selectionColor);
+		font.Draw(done, doneBox.Center() - Point(width, font.Height()) * .5, bright);
+		AddZone(doneBox, [this](){ this->Exit(); });
+		mobileTargets.push_back({-1, {doneBox.Left(), doneBox.Top(), doneBox.Right(), doneBox.Bottom()}});
+#else
 		font.Draw(done, off, bright);
 
 		// Handle clicks on this button.
 		AddZone(Rectangle::FromCorner(off, Point(width, height)), [this](){ this->Exit(); });
+#endif
 	}
 	else if(choices.empty())
 	{
@@ -266,6 +283,9 @@ void ConversationPanel::Draw()
 
 			if(index == choice)
 				FillShader::Fill(center + Point(-5, 0), size + Point(30, 0), selectionColor);
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+			mobileTargets.push_back({index, {zone.Left(), zone.Top(), zone.Right(), zone.Bottom()}});
+#endif
 			AddZone(zone, [this, index](){ this->ClickChoice(index); });
 
 			font.Draw(label, point + Point(-15, 0), dim);
@@ -276,10 +296,55 @@ void ConversationPanel::Draw()
 	}
 	// Store the total height of the text.
 	maxScroll = min(0., Screen::Top() - (point.Y() - scroll) + font.Height() + 15.);
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	mobileDialogueTouch.Sync(node, choice, mobileTargets);
+#endif
 
 	// Reset the hover flag. If the mouse is still moving than the flag will be set in the next frame.
 	isHovering = false;
 }
+
+
+
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+bool ConversationPanel::MobileTouch(int64_t id, TouchPhase phase, const Point &point)
+{
+	if(node >= 0 && choices.empty())
+		return false;
+	if(phase == TouchPhase::DOWN)
+	{
+		const bool captured = mobileDialogueTouch.Down(id, point.X(), point.Y(), Screen::Zoom() / 100.);
+		if(captured)
+			mobileTouchLast = point;
+		// Consume additional fingers so none become legacy mouse clicks.
+		return true;
+	}
+	if(phase == TouchPhase::MOVE)
+	{
+		if(!mobileDialogueTouch.Move(id, point.X(), point.Y()) || !mobileDialogueTouch.Scrolling())
+			return true;
+		Drag(point.X() - mobileTouchLast.X(), point.Y() - mobileTouchLast.Y());
+		mobileTouchLast = point;
+		return true;
+	}
+	auto action = mobileDialogueTouch.Up(id, point.X(), point.Y());
+	if(action)
+	{
+		if(*action < 0)
+			Exit();
+		else
+			ClickChoice(*action);
+	}
+	return true;
+}
+
+
+
+void ConversationPanel::CancelMobileControls()
+{
+	mobileDialogueTouch.Invalidate();
+}
+#endif
 
 
 
@@ -441,6 +506,9 @@ bool ConversationPanel::Hover(int x, int y)
 // The player just selected the given choice.
 void ConversationPanel::Goto(int index, int selectedChoice)
 {
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	CancelMobileControls();
+#endif
 	const ConditionsStore &conditions = player.Conditions();
 	Format::ConditionGetter getter = [&conditions](const string &str, size_t start, size_t length) -> int64_t
 	{
