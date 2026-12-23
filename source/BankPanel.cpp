@@ -59,9 +59,20 @@ BankPanel::BankPanel(PlayerInfo &player)
 
 
 
+BankPanel::~BankPanel()
+{
+	Screen::SetPanelMinimumHeight(0);
+}
+
+
+
 // This is called each frame when the bank is active.
 void BankPanel::Step()
 {
+	if(GetUI().IsTop(this))
+		Screen::SetPanelMinimumHeight(740);
+	else
+		Screen::SetPanelMinimumHeight(0);
 	DoHelp("bank");
 }
 

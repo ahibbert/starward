@@ -50,6 +50,8 @@ public:
 	// Effective zoom level, as restricted by the current resolution / window size.
 	static int Zoom();
 	static void SetZoom(int percent, bool noEvent = false);
+	// Request a taller logical canvas for an iOS panel. Zero restores normal fit.
+	static void SetPanelMinimumHeight(int height);
 
 	static Point Dimensions();
 	static int Width();

@@ -35,6 +35,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "PlayerInfo.h"
 #include "Preferences.h"
 #include "Rectangle.h"
+#include "Screen.h"
 #include "Ship.h"
 #include "ShipInfoPanel.h"
 #include "System.h"
@@ -157,6 +158,8 @@ PlayerInfoPanel::PlayerInfoPanel(PlayerInfo &player, InfoPanelState panelState)
 
 PlayerInfoPanel::~PlayerInfoPanel()
 {
+	// Restore the standard fit after the tall info interface is removed.
+	Screen::SetPanelMinimumHeight(0);
 	Audio::Resume();
 }
 
@@ -164,6 +167,11 @@ PlayerInfoPanel::~PlayerInfoPanel()
 
 void PlayerInfoPanel::Step()
 {
+	// The info interface reaches y=320; fit its controls and content on iOS.
+	if(GetUI().IsTop(this))
+		Screen::SetPanelMinimumHeight(650);
+	else
+		Screen::SetPanelMinimumHeight(0);
 	if(GetUI().IsTop(this) && !checkedHelp)
 	{
 		if(DoHelp("player info"))

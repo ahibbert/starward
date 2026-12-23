@@ -29,6 +29,7 @@ class PlayerInfo;
 class BankPanel : public Panel {
 public:
 	explicit BankPanel(PlayerInfo &player);
+	virtual ~BankPanel() override;
 
 	virtual void Step() override;
 	virtual void Draw() override;

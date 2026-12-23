@@ -27,6 +27,7 @@ class PlayerInfo;
 class HiringPanel : public Panel {
 public:
 	explicit HiringPanel(PlayerInfo &player);
+	virtual ~HiringPanel() override;
 
 	virtual void Step() override;
 	virtual void Draw() override;

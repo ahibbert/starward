@@ -28,6 +28,7 @@ namespace {
 	int HEIGHT = 0;
 	int USER_ZOOM = 100;
 	int EFFECTIVE_ZOOM = 100;
+	int PANEL_MINIMUM_HEIGHT = 0;
 }
 
 
@@ -103,6 +104,14 @@ void Screen::SetZoom(int percent, bool noEvent)
 #ifdef __APPLE__
 #ifdef ES_GLES
 	minimumZoom = 80;
+	if(PANEL_MINIMUM_HEIGHT > 0)
+	{
+		// Fit static panel extents by expanding the logical canvas; keep the
+		// viewport transform uniform so drawing and touch coordinates agree.
+		minZoom = min(minZoomX, 100 * RAW_HEIGHT / PANEL_MINIMUM_HEIGHT);
+		minZoom -= minZoom % 10;
+		minimumZoom = minZoom;
+	}
 #endif
 #endif
 	minZoom = max(minZoom, minimumZoom);
@@ -112,6 +121,20 @@ void Screen::SetZoom(int percent, bool noEvent)
 
 	WIDTH = RAW_WIDTH * 100 / EFFECTIVE_ZOOM;
 	HEIGHT = RAW_HEIGHT * 100 / EFFECTIVE_ZOOM;
+}
+
+
+
+void Screen::SetPanelMinimumHeight(int height)
+{
+#if defined(__APPLE__) && defined(ES_GLES)
+	if(PANEL_MINIMUM_HEIGHT == height)
+		return;
+	PANEL_MINIMUM_HEIGHT = max(0, height);
+	SetZoom(USER_ZOOM);
+#else
+	(void)height;
+#endif
 }
 
 

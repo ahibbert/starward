@@ -38,8 +38,19 @@ HiringPanel::HiringPanel(PlayerInfo &player)
 
 
 
+HiringPanel::~HiringPanel()
+{
+	Screen::SetPanelMinimumHeight(0);
+}
+
+
+
 void HiringPanel::Step()
 {
+	if(GetUI().IsTop(this))
+		Screen::SetPanelMinimumHeight(650);
+	else
+		Screen::SetPanelMinimumHeight(0);
 	DoHelp("hiring");
 }
 

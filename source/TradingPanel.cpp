@@ -67,6 +67,7 @@ TradingPanel::TradingPanel(PlayerInfo &player)
 
 TradingPanel::~TradingPanel()
 {
+	Screen::SetPanelMinimumHeight(0);
 	if(profit)
 	{
 		string message = "You sold " + Format::CargoString(tonsSold, "cargo ");
@@ -84,6 +85,10 @@ TradingPanel::~TradingPanel()
 
 void TradingPanel::Step()
 {
+	if(GetUI().IsTop(this))
+		Screen::SetPanelMinimumHeight(740);
+	else
+		Screen::SetPanelMinimumHeight(0);
 	DoHelp("trading");
 }
 
