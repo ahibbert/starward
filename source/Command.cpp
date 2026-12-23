@@ -93,6 +93,7 @@ const Command Command::AUTOSTEER(ONE << 38, "Auto steer");
 const Command Command::WAIT(ONE << 39, "");
 const Command Command::STOP(ONE << 40, "Stop your ship");
 const Command Command::SHIFT(ONE << 41, "");
+const Command Command::MOBILE_ASSIST(ONE << 42, "");
 
 
 

@@ -595,7 +595,7 @@ void MainPanel::UpdateMobileControl()
 		if(target && target->GetGovernment() && ship.GetGovernment()
 			&& Mobile::AssistCanFire(target->GetGovernment()->IsEnemy(ship.GetGovernment()),
 			target->GetSystem() == ship.GetSystem(), target->IsTargetable(), target->IsDisabled(), target->IsYours()))
-			engine.GiveCommand(Command::PRIMARY | Command::AUTOSTEER);
+			engine.GiveCommand(Command::MOBILE_ASSIST);
 		else
 			engine.GiveCommand(Command::NEAREST);
 	}

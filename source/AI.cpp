@@ -31,6 +31,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Hasher.h"
 #include "JumpType.h"
 #include "image/Mask.h"
+#include "ios/MobileControls.h"
 #include "Messages.h"
 #include "Minable.h"
 #include "pi.h"
@@ -564,6 +565,7 @@ void AI::UpdateKeys(PlayerInfo &player, const Command &activeCommands)
 		Messages::Add(*GameData::Messages().Get("coming to a stop"));
 
 	autoPilot |= activeCommands;
+	autoPilot.Clear(Command::MOBILE_ASSIST);
 	if(ShouldCancelAutopilot(*flagship, activeCommands))
 	{
 		bool canceled = (autoPilot.Has(Command::JUMP) && !activeCommands.Has(Command::JUMP | Command::FLEET_JUMP));
@@ -4946,6 +4948,15 @@ void AI::MovePlayer(Ship &ship, Command &activeCommands)
 		PlayerTargetMinable(ship);
 
 	const shared_ptr<const Ship> target = ship.GetTargetShip();
+	// Retargeting above can select a neutral after the touch request was issued.
+	if(activeCommands.Has(Command::MOBILE_ASSIST))
+	{
+		activeCommands.Clear(Command::MOBILE_ASSIST);
+		if(target && target->GetGovernment() && ship.GetGovernment()
+			&& Mobile::AssistCanFire(target->GetGovernment()->IsEnemy(ship.GetGovernment()),
+				target->GetSystem() == ship.GetSystem(), target->IsTargetable(), target->IsDisabled(), target->IsYours()))
+			activeCommands |= Command::PRIMARY | Command::AUTOSTEER;
+	}
 	auto targetOverride = Preferences::Has("Aim turrets with mouse") ^ activeCommands.Has(Command::AIM_TURRET_HOLD)
 		? optional(mousePosition) : std::nullopt;
 	AimTurrets(ship, firingCommands, !Preferences::Has("Turrets focus fire"), targetOverride);

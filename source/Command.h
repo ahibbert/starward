@@ -87,6 +87,8 @@ public:
 	// Modifier command, usually triggered by shift-key. Changes behavior of
 	// other commands like NEAREST, TARGET, HAIL and BOARD.
 	static const Command SHIFT;
+	// Transient mobile assist request, resolved against the final AI target.
+	static const Command MOBILE_ASSIST;
 
 
 public:
