@@ -24,6 +24,28 @@ static void Check(double w, double h)
 			assert(!Intersects(prior, b));
 		occupied.emplace_back(b);
 	};
+	for(bool simple : {false, true})
+	{
+		occupied.clear();
+		add({w / 2. - 22., h / 2. - 22., 44., 44.});
+		for(int i = 0; i < (simple ? 4 : 9); ++i)
+		{
+			auto box = Mobile::MapButton(w, h, simple, i);
+			assert(box.w >= 44. && box.h >= 44.);
+			add(box);
+		}
+	}
+	for(int count : {3, 4})
+	{
+		occupied.clear();
+		for(int i = 0; i < count; ++i)
+		{
+			auto box = Mobile::MenuButton(w, h, count, i);
+			assert(box.w >= 44. && box.h >= 44.);
+			add(box);
+		}
+	}
+	occupied.clear();
 	std::set<int> roles;
 	for(auto button : layout.buttons)
 	{

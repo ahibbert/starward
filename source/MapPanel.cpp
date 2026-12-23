@@ -24,6 +24,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "text/DisplayText.h"
 #include "Fleet.h"
 #include "shader/FogShader.h"
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+#include "ios/FlightCanvas.h"
+#endif
 #include "text/Font.h"
 #include "text/FontSet.h"
 #include "text/Format.h"
@@ -674,9 +677,47 @@ void MapPanel::FinishDrawing(const string &buttonCondition)
 		info.SetCondition("max zoom");
 	if(player.MapZoom() <= static_cast<int>(mapInterface->GetValue("min zoom")))
 		info.SetCondition("min zoom");
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	// Replace undersized legacy touch zones with one non-overlapping grid. The actions
+	// still dispatch through the existing map keys.
+	struct MapAction { SDL_Keycode key; const char *label; bool enabled; };
+	vector<MapAction> actions;
+	if(!isSimplified)
+	{
+		actions.push_back({'s', "Shipyards", buttonCondition != "is shipyards"});
+		actions.push_back({'o', "Outfitters", buttonCondition != "is outfitters"});
+		actions.push_back({'i', "Missions", buttonCondition != "is missions"});
+		actions.push_back({'p', "Ports", buttonCondition != "is ports"});
+		actions.push_back({'t', "Stars", buttonCondition != "is stars"});
+		actions.push_back({SDLK_PLUS, "+", player.MapZoom() < static_cast<int>(mapInterface->GetValue("max zoom"))});
+	}
+	actions.push_back({'d', "Done", true});
+	actions.push_back({'f', "Find", true});
+	actions.push_back({SDLK_MINUS, "-", player.MapZoom() > static_cast<int>(mapInterface->GetValue("min zoom"))});
+	if(isSimplified)
+		actions.insert(actions.end() - 1, MapAction{SDLK_PLUS, "+",
+			player.MapZoom() < static_cast<int>(mapInterface->GetValue("max zoom"))});
+
+	for(size_t i = 0; i < actions.size(); ++i)
+	{
+		const Rectangle box = Mobile::Rect(Mobile::MapButton(Screen::RawWidth(), Screen::RawHeight(),
+			isSimplified, static_cast<int>(i)));
+		FillShader::Fill(box, actions[i].enabled ? Color(.08f, .12f, .18f, .86f) : Color(.08f, .12f, .18f, .48f));
+		const Font &large = FontSet::Get(18);
+		const Font &font = large.Width(actions[i].label) + 4. <= box.Width() ? large : FontSet::Get(14);
+		font.Draw({actions[i].label, {static_cast<int>(box.Width()) - 4, Alignment::CENTER, Truncate::BACK}},
+			Point(box.Left() + 2., box.Center().Y() - font.Height() / 2.),
+			actions[i].enabled ? Color(.95f) : Color(.55f));
+		if(actions[i].enabled)
+			AddZone(box, actions[i].key);
+		else
+			AddZone(box, []() {});
+	}
+#else
 	const Interface *mapButtonUi = GameData::Interfaces().Get(isSimplified ? "map buttons (simplified)" :
 		(Screen::Width() < 1300 ? "map buttons (small screen)" : "map buttons"));
 	mapButtonUi->Draw(info, this);
+#endif
 
 	// Draw the tooltips.
 	if(hoverSystem && tooltip.ShouldDraw())

@@ -221,7 +221,13 @@ bool MapDetailPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command
 		DoHelp("map advanced ports", true);
 		DoHelp("map advanced stars", true);
 		if(!player.GetPlanet())
+		{
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+			DoHelp("map mobile", true);
+#else
 			DoHelp("map", true);
+#endif
+		}
 	}
 	else if((key == SDLK_TAB || command.Has(Command::JUMP)) && player.Flagship())
 	{

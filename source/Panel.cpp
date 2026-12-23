@@ -417,7 +417,12 @@ bool Panel::DoHelp(const string &name, bool force) const
 		return false;
 
 	Preferences::Set(preference);
-	ui->Push(DialogPanel::Info(Format::Capitalize(name) + ":\n\n" + message));
+	string title = name;
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	if(title.ends_with(" mobile"))
+		title.resize(title.size() - 7);
+#endif
+	ui->Push(DialogPanel::Info(Format::Capitalize(title) + ":\n\n" + message));
 
 	return true;
 }

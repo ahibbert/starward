@@ -208,7 +208,7 @@ void MainPanel::Draw()
 	}
 
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
-	if(GetUI().IsTop(this) && !player.GetPlanet() && !player.IsDead())
+	if(GetUI().IsTop(this) && !player.GetPlanet())
 		DrawMobileControls();
 #endif
 }
@@ -369,14 +369,16 @@ namespace {
 		const char *label;
 	};
 
-	array<MobileButton, 17> MobileButtons()
+	array<MobileButton, 17> MobileButtons(const Ship *ship)
 	{
 		array<MobileButton, 17> result;
 		const auto layout = Mobile::Canvas();
+		const bool needsHelp = ship && (ship->IsDisabled() || !ship->JumpsRemaining());
 		for(size_t i = 0; i < result.size(); ++i)
 		{
 			const auto &action = layout.buttons[i];
-			result[i] = {action.role, Mobile::Rect(action.box), action.label};
+			const auto role = Mobile::FlightRole(action.role, needsHelp);
+			result[i] = {role, Mobile::Rect(action.box), role == Mobile::Hail ? "Hail" : action.label};
 		}
 		return result;
 	}
@@ -390,20 +392,15 @@ namespace {
 	{
 		return .5 * Mobile::Canvas().stick.w * Mobile::Units();
 	}
-
-	bool AvailableWhilePaused(Mobile::Role role)
-	{
-		return role == Mobile::Menu || role == Mobile::Pause || role == Mobile::Map;
-	}
 }
 
 
 
 void MainPanel::DrawMobileControls() const
 {
-	for(const auto &button : MobileButtons())
+	for(const auto &button : MobileButtons(player.Flagship()))
 	{
-		if(engine.IsPaused() && !AvailableWhilePaused(button.role))
+		if(!Mobile::ActionVisible(button.role, player.IsDead(), engine.IsPaused()))
 			continue;
 		const char *label = button.label;
 		if(button.role == Mobile::Scheme)
@@ -418,7 +415,7 @@ void MainPanel::DrawMobileControls() const
 			|| (button.role == Mobile::Assist && mobileHostileAssist)
 			|| (button.role == Mobile::Pause && engine.IsPaused()));
 	}
-	if(!mobilePointSteering && !engine.IsPaused())
+	if(!mobilePointSteering && !engine.IsPaused() && !player.IsDead())
 	{
 		RingShader::Draw(MobileStick(), StickRadius(), 2., 1., Color(.64f, .85f, .95f, .72f));
 		RingShader::Draw(MobileStick(), 34. * Mobile::Units(), 1.2f, 1., Color(.52f, .74f, .83f, .54f));
@@ -431,18 +428,18 @@ bool MainPanel::MobileTouch(int64_t id, TouchPhase phase, const Point &point)
 {
 	if(phase == TouchPhase::DOWN)
 	{
-		if(!canClick || player.IsDead() || player.GetPlanet())
+		if(!canClick || player.GetPlanet())
 			return false;
-		for(const auto &button : MobileButtons())
-			if(button.box.Contains(point) && (!engine.IsPaused() || AvailableWhilePaused(button.role)))
+		for(const auto &button : MobileButtons(player.Flagship()))
+			if(button.box.Contains(point) && Mobile::ActionVisible(button.role, player.IsDead(), engine.IsPaused()))
 			{
-				if(button.role == Mobile::Menu || button.role == Mobile::Map)
+				if(button.role == Mobile::Menu || button.role == Mobile::Map || button.role == Mobile::Hail)
 				{
 					CancelMobileControls();
 					if(button.role == Mobile::Menu)
 						RequestMobileMenu();
 					else
-						show = Command::MAP;
+						show = button.role == Mobile::Hail ? Command::HAIL : Command::MAP;
 					return true;
 				}
 				if(button.role == Mobile::Jump)
@@ -455,8 +452,11 @@ bool MainPanel::MobileTouch(int64_t id, TouchPhase phase, const Point &point)
 				return true;
 			}
 
-		if(engine.IsPaused())
+		if(player.IsDead())
 			return true;
+		// The full paused instruments use the same selection path as a world tap.
+		if(engine.IsPaused())
+			return false;
 		if(mobilePointSteering)
 		{
 			if(!pointContact && !mobileControls.Held(Mobile::Steering))
@@ -490,7 +490,7 @@ bool MainPanel::MobileTouch(int64_t id, TouchPhase phase, const Point &point)
 		}
 	}
 	bool inside = false;
-	for(const auto &button : MobileButtons())
+	for(const auto &button : MobileButtons(player.Flagship()))
 		if(button.role == mobileControls.Role(id) && button.box.Contains(point))
 			inside = true;
 	mobileControls.Move(id, point.X(), point.Y(), inside);
@@ -792,6 +792,17 @@ bool MainPanel::ShowHelp(bool force)
 		return false;
 
 	vector<string> forced;
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	const string deathHelp = "recovery mobile";
+	const string disabledHelp = "disabled mobile";
+	const string strandedHelp = "stranded mobile";
+	const string escortHelp = "escorts mobile";
+#else
+	const string deathHelp = "dead";
+	const string disabledHelp = "disabled";
+	const string strandedHelp = "stranded";
+	const string escortHelp = "multiple ship controls";
+#endif
 	// Check if any help messages should be shown.
 	if(Preferences::Has("Control ship with mouse"))
 	{
@@ -815,23 +826,23 @@ bool MainPanel::ShowHelp(bool force)
 	if(flagship->IsDestroyed())
 	{
 		if(force)
-			forced.push_back("dead");
-		else if(DoHelp("dead"))
+			forced.push_back(deathHelp);
+		else if(DoHelp(deathHelp))
 			return true;
 	}
 	else if(flagship->IsDisabled())
 	{
 		if(force)
-			forced.push_back("disabled");
-		else if(DoHelp("disabled"))
+			forced.push_back(disabledHelp);
+		else if(DoHelp(disabledHelp))
 			return true;
 	}
 	bool canRefuel = player.GetSystem()->HasFuelFor(*flagship);
 	if(!flagship->IsHyperspacing() && !flagship->JumpsRemaining() && !canRefuel)
 	{
 		if(force)
-			forced.push_back("stranded");
-		else if(DoHelp("stranded"))
+			forced.push_back(strandedHelp);
+		else if(DoHelp(strandedHelp))
 			return true;
 	}
 	shared_ptr<Ship> target = flagship->GetTargetShip();
@@ -845,10 +856,12 @@ bool MainPanel::ShowHelp(bool force)
 	if(player.Ships().size() > 1)
 	{
 		if(force)
-			forced.push_back("multiple ship controls");
-		else if(DoHelp("multiple ship controls"))
+			forced.push_back(escortHelp);
+		else if(DoHelp(escortHelp))
 			return true;
 	}
+#if !defined(__APPLE__) || !defined(ES_GLES) || defined(ES_USE_SDL3)
+	// The desktop harvest tutorial requires a command with no touch binding.
 	if(flagship->IsTargetable() && player.Ships().size() > 1)
 	{
 		if(force)
@@ -856,6 +869,7 @@ bool MainPanel::ShowHelp(bool force)
 		else if(DoHelp("fleet harvest tutorial"))
 			return true;
 	}
+#endif
 	if(flagship->IsTargetable() && flagship->AsteroidScanPower() && player.Ships().size() > 1)
 	{
 		// Different order of these messages is intentional,

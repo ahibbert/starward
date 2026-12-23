@@ -13,6 +13,23 @@ namespace Mobile {
 		double x, y, w, h;
 	};
 
+	inline Box MapButton(double width, double height, bool simple, int index)
+	{
+		const int columns = simple ? 2 : 3;
+		const int row = index / columns, column = index % columns;
+		const double w = std::clamp(.12 * width, 68., 84.);
+		return {width - 6. - (columns - column) * (w + 4.) + 4.,
+			height - 6. - (columns - row) * 48. + 4., w, 44.};
+	}
+
+	inline Box MenuButton(double width, double height, int count, int index)
+	{
+		const double gap = 8.;
+		const double w = std::min(178., (width - 24. - (count - 1) * gap) / count);
+		const double left = .5 * (width - count * w - (count - 1) * gap);
+		return {left + index * (w + gap), height - 54., w, 46.};
+	}
+
 	struct ActionBox {
 		Role role;
 		Box box;

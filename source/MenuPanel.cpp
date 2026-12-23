@@ -15,6 +15,12 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "MenuPanel.h"
 
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+#include "ios/FlightCanvas.h"
+#include "image/SpriteSet.h"
+#include "shader/SpriteShader.h"
+#endif
+
 #include "audio/Audio.h"
 #include "Command.h"
 #include "Files.h"
@@ -52,6 +58,13 @@ namespace {
 	const int SCROLL_MOD = 2;
 	int scrollSpeed = 1;
 	bool showCreditsWarning = true;
+
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	double MenuInset()
+	{
+		return max(0., 502. - Screen::Width() * .5);
+	}
+#endif
 }
 
 
@@ -166,9 +179,45 @@ void MenuPanel::Draw()
 	if(player.IsLoaded() && !player.Pilot()->IsLocked() && !player.Pilot()->GetGamerules().LockGamerules())
 		info.SetCondition("gamerules unlocked");
 
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	// Keep the artwork and pilot details. The desktop panels have baked-in
+	// button borders, so use the matching plain panels behind the new actions.
+	Information background;
+	background.SetRegion(Rectangle(Point(0., max(0., 234. - Screen::Height() * .5)), Screen::Dimensions()));
+	GameData::Interfaces().Get("menu background")->Draw(background, this);
+	const auto *side = SpriteSet::Get("_menu/buttonless side panel");
+	const double inset = MenuInset();
+	SpriteShader::Draw(side, Point(-360. + inset, 0.));
+	SpriteShader::Draw(side, Point(360. - inset, 0.));
+	info.SetRegion(Rectangle(Point(-inset, 0.), Screen::Dimensions()));
+	GameData::Interfaces().Get("menu player info")->Draw(info, this);
+
+	vector<pair<SDL_Keycode, string>> actions{{'p', "Preferences"}, {'m', "Manage Pilots"}};
+	if(info.HasCondition("gamerules unlocked"))
+		actions.emplace_back('g', "Gamerules");
+	if(info.HasCondition("can load"))
+		actions.emplace_back('e', "Enter Ship");
+	else if(info.HasCondition("pilot dead"))
+		actions.emplace_back('r', "Reload Pilot");
+	else if(!player.IsLoaded() || (player.Pilot()->IsLocked() && player.IsDead()))
+		actions.emplace_back('n', "New Pilot");
+
+	const Font &font = FontSet::Get(18);
+	for(size_t i = 0; i < actions.size(); ++i)
+	{
+		const auto &[key, label] = actions[i];
+		const auto box = Mobile::Rect(Mobile::MenuButton(Screen::RawWidth(), Screen::RawHeight(), actions.size(), i));
+		const bool primary = key == 'n' || key == 'e' || key == 'r';
+		FillShader::Fill(box, primary ? Color(.06f, .33f, .41f) : Color(.06f, .12f, .16f));
+		font.Draw({label, {static_cast<int>(box.Width() - 8.), Alignment::CENTER, Truncate::BACK}},
+			Point(box.Left() + 4., box.Center().Y() - font.Height() * .5), Color(.91f, .97f, 1.f));
+		AddZone(box, key);
+	}
+#else
 	GameData::Interfaces().Get("menu background")->Draw(info, this);
 	mainMenuUi->Draw(info, this);
 	GameData::Interfaces().Get("menu player info")->Draw(info, this);
+#endif
 
 	if(!credits.empty())
 		DrawCredits();
@@ -243,8 +292,12 @@ bool MenuPanel::Click(int x, int y, MouseButton button, int clicks)
 	if(button != MouseButton::LEFT)
 		return false;
 
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	if((mainMenuUi->GetBox("credits") + Point(MenuInset(), 0.)).Contains(Point(x, y)))
+#else
 	// Double clicking on the credits pauses/resumes the credits scroll.
 	if(clicks == 2 && mainMenuUi->GetBox("credits").Contains(Point(x, y)))
+#endif
 	{
 		scrollingPaused = !scrollingPaused;
 		return true;
@@ -258,7 +311,10 @@ bool MenuPanel::Click(int x, int y, MouseButton button, int clicks)
 void MenuPanel::DrawCredits() const
 {
 	const Font &font = FontSet::Get(14);
-	const auto creditsRect = mainMenuUi->GetBox("credits");
+	auto creditsRect = mainMenuUi->GetBox("credits");
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	creditsRect += Point(MenuInset(), 0.);
+#endif
 	const int top = static_cast<int>(creditsRect.Top());
 	const int bottom = static_cast<int>(creditsRect.Bottom());
 	int y = bottom + 5 - scroll / SCROLL_MOD;

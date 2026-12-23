@@ -8,8 +8,20 @@
 namespace Mobile {
 	enum Role {
 		None, Thrust, Reverse, Boost, Primary, Secondary, Steering,
-		Menu, Map, Jump, Land, Pause, Scheme, Assist, NextWeapon, DeployRecall, Stop, Fast, Nearest
+		Menu, Map, Jump, Land, Pause, Scheme, Assist, NextWeapon, DeployRecall, Stop, Fast, Nearest, Hail
 	};
+
+	inline bool ActionVisible(Role role, bool dead, bool paused)
+	{
+		if(dead)
+			return role == Menu;
+		return !paused || role == Menu || role == Pause || role == Map;
+	}
+
+	inline Role FlightRole(Role role, bool needsHelp)
+	{
+		return role == Boost && needsHelp ? Hail : role;
+	}
 
 	struct Contact {
 		int role;

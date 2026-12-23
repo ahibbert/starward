@@ -1427,9 +1427,12 @@ void Engine::ReleaseDrag(const Point &from, const Point &to)
 		Point radarCenter = hud->GetPoint("radar");
 		double radarScale = hud->GetValue("radar scale");
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
-		const auto box = Mobile::Canvas().radar;
-		radarCenter = Mobile::Rect(box).Center();
-		radarScale = Mobile::RadarScale(box, radarScale, hud->GetValue("radar radius"));
+		if(!IsPaused())
+		{
+			const auto box = Mobile::Canvas().radar;
+			radarCenter = Mobile::Rect(box).Center();
+			radarScale = Mobile::RadarScale(box, radarScale, hud->GetValue("radar radius"));
+		}
 #endif
 		clickBox = Rectangle::WithCorners(
 			(from - radarCenter) / radarScale + camera.Center(),
@@ -1500,9 +1503,12 @@ void Engine::LocateClick(const Point &point)
 		Point radarCenter = hud->GetPoint("radar");
 		double radarRadius = hud->GetValue("radar radius");
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
-		const auto box = Mobile::Canvas().radar;
-		radarCenter = Mobile::Rect(box).Center();
-		radarRadius = Mobile::RadarRadius(box);
+		if(!IsPaused())
+		{
+			const auto box = Mobile::Canvas().radar;
+			radarCenter = Mobile::Rect(box).Center();
+			radarRadius = Mobile::RadarRadius(box);
+		}
 #endif
 		if((point - radarCenter).Length() <= radarRadius)
 		{
@@ -2345,8 +2351,9 @@ void Engine::HandleMouseClicks()
 	// Scale the click point to the world coordinates.
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
 	const auto *radarHud = GameData::Interfaces().Get("hud");
-	clickPoint /= isRadarClick ? Mobile::RadarScale(Mobile::Canvas().radar,
-		radarHud->GetValue("radar scale"), radarHud->GetValue("radar radius")) : zoom;
+	const double scale = radarHud->GetValue("radar scale");
+	clickPoint /= isRadarClick ? (IsPaused() ? scale : Mobile::RadarScale(Mobile::Canvas().radar,
+		scale, radarHud->GetValue("radar radius"))) : zoom;
 #else
 	clickPoint /= isRadarClick ? GameData::Interfaces().Get("hud")->GetValue("radar scale") : zoom;
 #endif

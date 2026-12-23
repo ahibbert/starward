@@ -19,6 +19,18 @@ help "bank advanced"
 	`When entering a credit value at the bank, you can put in an exact number, or use the suffixes K, M, B, and T as shorthand for thousands, millions, billions, and trillions. For example, entering a value such as "100k" would count as 100,000 credits.`
 	`Entering a number that is higher than what you or the bank have available will default to the maximum available value. For example, entering "1m" to pay off a 100,000 credit loan will completely pay off the loan without giving extra, should you have available credits.`
 
+help "recovery mobile"
+	`Your ship has been destroyed. Tap Menu, then Reload Pilot if that option is available. You can also open Manage Pilots to choose a saved game.`
+
+help "disabled mobile"
+	`Your ship is disabled. Tap a friendly ship, then tap Hail to ask for repairs. Until you can fly again, Hail replaces Boost.`
+
+help "stranded mobile"
+	`You need fuel to leave this system. Tap Stop so another ship can reach you. Tap a friendly ship, then tap Hail to ask for fuel. Hail replaces Boost when you have no jumps left.`
+
+help "escorts mobile"
+	`Tap an escort or its icon to select it. Tap Fighters to launch your fighters, then tap it again to call them back. Give them time to dock before you jump.`
+
 help "dead"
 	`Uh-oh! You just died. The universe can be a dangerous place for new captains!`
 	`Fortunately, your game is automatically saved every time you leave a planet. To load your most recent saved game, press <Show main menu> to return to the main menu, then click on "Manage Pilots" and "Enter Ship."`

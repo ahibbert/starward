@@ -10,6 +10,16 @@ using namespace Mobile;
 
 int main()
 {
+	for(int i = Thrust; i <= Hail; ++i)
+	{
+		const auto role = static_cast<enum Role>(i);
+		assert(ActionVisible(role, true, false) == (role == Menu));
+		assert(ActionVisible(role, true, true) == (role == Menu));
+		assert(ActionVisible(role, false, true) == (role == Menu || role == Map || role == Pause));
+		assert(ActionVisible(role, false, false));
+		assert(FlightRole(role, false) == role);
+		assert(FlightRole(role, true) == (role == Boost ? Hail : role));
+	}
 	Controls controls;
 	auto frame = [&] {
 		std::set<int> roles;
