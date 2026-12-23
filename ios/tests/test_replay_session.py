@@ -169,6 +169,38 @@ class ReplaySessionCheck(unittest.TestCase):
         self.assertTrue(self.run_trace(trace.replace("push seq=1", "TEMP", 1).replace(
             "dequeue seq=1", "push seq=1", 1).replace("TEMP", "dequeue seq=1", 1)))
 
+    def test_correlated_release_requires_exact_down_and_owner_change(self):
+        script = b"at 10 tap .2 .4 80 7\n"
+        self.write_script(script)
+        trace = protocol_trace(script)
+        release = "dispatch seq=1 target=legacy-UI phase=handled"
+        same = trace.replace(release, "dispatch seq=1 target=release phase=legacy-unconsumed down=0")
+        self.assertEqual(self.run_trace(same), [])
+        self.assertTrue(self.run_trace(same.replace("down=0", "down=1")))
+        self.assertTrue(self.run_trace(same.replace("legacy-UI phase=handled", "MobileTouch phase=down")))
+        self.assertTrue(self.run_trace(same.replace("dequeue seq=1 type=1793 touch=-1337 window=1",
+                                                  "dequeue seq=1 type=1793 touch=-1337 window=2")))
+        changed = same.replace("legacy-unconsumed", "owner-changed")
+        self.assertTrue(self.run_trace(changed))
+        changed = changed.replace("elapsed_ms=90 push", "elapsed_ms=12 owner-change down=0\nelapsed_ms=90 push")
+        self.assertEqual(self.run_trace(changed), [])
+        self.assertTrue(self.run_trace(changed.replace("owner-change down=0", "owner-change down=1")))
+        self.assertTrue(self.run_trace(changed.replace("owner-change down=0", "owner-change down=0\nowner-change down=0")))
+        self.assertTrue(self.run_trace(changed.replace("dispatch seq=0 target=legacy-UI phase=handled",
+                                                       "ignored seq=0 reason=background")))
+        self.assertTrue(self.run_trace(changed.replace("owner-changed", "legacy-unconsumed")))
+        self.assertTrue(self.run_trace(trace.replace(release, "ignored seq=1 reason=missing-capture")))
+
+    def test_foreground_transitions_require_an_input(self):
+        lines = protocol_trace(SCRIPT.read_bytes()).splitlines(keepends=True)
+        snapshots = [line for line in lines if " panel-stack " in line]
+        rest = [line for line in lines if " panel-stack " not in line]
+        self.assertTrue(self.run_trace("".join(rest[:1] + snapshots + rest[1:])))
+        hidden = "".join(lines).replace("menu{depth=0 top=none}", "menu{depth=1 top=MenuPanel}")
+        self.assertTrue(self.run_trace(hidden))
+        for kind in (768, 771, 1024, 1025, 1026, 1027):
+            self.assertTrue(self.run_trace("".join(lines) + f"elapsed_ms=2110 external-input type={kind}\n"))
+
     def test_held_final_contact_is_valid(self):
         held = b"at 0 down 0.2 0.3 7\n"
         self.write_script(held)

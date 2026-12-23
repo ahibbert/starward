@@ -188,7 +188,51 @@ def check(log_path: Path, manifest_path: Path, expected: list[str], touch_only: 
     if ignored_sequences != set(allowed_ignored) or any(
             accounted.get(n) != f"ignored reason={reason}" for n, reason in allowed_ignored.items()):
         errors.append("ignored contact receipts differ from scenario allowances")
-    for seq, result in accounted.items():
+    # A release may legitimately be unconsumed or cancelled by navigation.
+    # Require the accepted DOWN and its exact finger, touch device and window.
+    positions = {}
+    transitions = {}
+    for index, line in enumerate(session):
+        if match := re.search(r"\b(?:dispatch|ignored) seq=(\d+) ", line):
+            positions[int(match.group(1))] = index
+        if match := re.search(r"\bowner-change down=(\d+)$", line):
+            down = int(match.group(1))
+            if down in transitions:
+                errors.append(f"duplicate owner change for sequence {down}")
+            transitions[down] = index
+    live = {}
+    acknowledged = set()
+    first_action = len(session)
+    for seq in sorted(accounted):
+        result = accounted[seq]
+        prior = None
+        contact = re.match(r"type=(179[234]) touch=(-?\d+) window=(\d+) finger=(-?\d+) ", pushed.get(seq, ""))
+        if contact:
+            kind, *key = contact.groups()
+            identity = tuple(key)
+            if kind == "1792":
+                live[identity] = seq
+                if result in ("dispatch target=MobileTouch phase=down", "dispatch target=legacy-UI phase=handled"):
+                    first_action = min(first_action, positions[seq])
+            elif kind == "1793":
+                prior = live.pop(identity, None)
+                if prior in transitions and not result.startswith("dispatch target=release phase=owner-changed "):
+                    errors.append(f"owner change not reconciled at sequence {seq}")
+        if result.startswith("dispatch target=release "):
+            release = re.fullmatch(r"dispatch target=release phase=(owner-changed|legacy-unconsumed) down=(\d+)", result)
+            if not release or not contact or kind != "1793" or prior != int(release.group(2)):
+                errors.append(f"release does not match its contact for sequence {seq}")
+                continue
+            accepted = accounted.get(prior, "")
+            if release.group(1) == "legacy-unconsumed":
+                if accepted != "dispatch target=legacy-UI phase=handled" or prior in transitions:
+                    errors.append(f"unconsumed release lacks handled legacy press for sequence {seq}")
+            elif accepted not in ("dispatch target=MobileTouch phase=down", "dispatch target=legacy-UI phase=handled") or not (
+                    positions[prior] < transitions.get(prior, -1) < positions[seq]):
+                errors.append(f"release lacks a matching owner change for sequence {seq}")
+            else:
+                acknowledged.add(prior)
+            continue
         if result.startswith("dispatch target=MobileTouch") and seq in pushed:
             phase = {"type=1792": "down", "type=1793": "up", "type=1794": "move"}.get(pushed[seq].split()[0])
             if result != f"dispatch target=MobileTouch phase={phase}":
@@ -196,6 +240,8 @@ def check(log_path: Path, manifest_path: Path, expected: list[str], touch_only: 
         if result.startswith("dispatch ") and not re.fullmatch(
                 r"dispatch target=(?:MobileTouch phase=(?:down|move|up)|legacy-UI phase=handled)", result):
             errors.append(f"invalid delivery receipt for sequence {seq}")
+    if set(transitions) != acknowledged:
+        errors.append("unmatched owner-change receipt")
     completions = [line for line in session if " complete " in line]
     if len(completions) != 1:
         errors.append("newest session does not have exactly one terminal completion receipt")
@@ -209,21 +255,29 @@ def check(log_path: Path, manifest_path: Path, expected: list[str], touch_only: 
         if not elapsed or (expected_plan and int(elapsed.group(1)) < max(at for at, _ in expected_plan)):
             errors.append("terminal completion precedes the final scheduled time")
 
-    observed: list[str] = []
-    for line in session:
+    # Only the initial state may precede the first acknowledged press.
+    # Read the foreground stack, not a game panel hidden behind a menu.
+    observed = []
+    for index, line in enumerate(session):
         if " panel-stack " not in line:
             continue
-        for channel, top in re.findall(r"\b(menu|game)\{depth=\d+ top=([^}]+)\}", line):
-            value = f"{channel}:{top}"
-            if not observed or observed[-1] != value:
-                observed.append(value)
+        stack = re.findall(r"(menu|game)\{depth=(\d+) top=([^}]+)\}", line)
+        if len(stack) != 2 or [item[0] for item in stack] != ["menu", "game"]:
+            errors.append("invalid panel-stack receipt")
+            continue
+        channel, depth, top = stack[0] if int(stack[0][1]) else stack[1]
+        value = f"{channel}:{top}"
+        if int(depth) and (not observed or observed[-1][0] != value):
+            observed.append((value, index))
     cursor = 0
-    for item in expected:
-        try:
-            cursor = observed.index(item, cursor) + 1
-        except ValueError:
+    for step, item in enumerate(expected):
+        require_action = step > 0 or len(expected) == 1
+        found = next((i for i in range(cursor, len(observed)) if observed[i][0] == item
+                      and (not require_action or observed[i][1] > first_action)), None)
+        if found is None:
             errors.append(f"expected ordered panel transition not found: {item}")
             break
+        cursor = found + 1
     return errors
 
 

@@ -30,6 +30,7 @@ public:
 	void Advance();
 	std::optional<size_t> Dequeued(const SDL_Event &event);
 	void Delivered(size_t sequence, const std::string &target, const std::string &phase);
+	void OwnerChanged(size_t downSequence);
 	void Ignored(size_t sequence, const std::string &reason);
 	void Observe(const SDL_Event &event, const UI &menuPanels, const UI &gamePanels);
 

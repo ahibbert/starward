@@ -336,6 +336,20 @@ optional<size_t> ReplayDriver::Dequeued(const SDL_Event &event)
 			: "external-input " + ReplayPayload(event));
 	else if(event.type == SDL_KEYDOWN || event.type == SDL_KEYUP)
 		Log("external-input " + ReplayPayload(event));
+	else
+	{
+		bool external = false;
+#ifdef ES_USE_SDL3
+		external = event.type == SDL_EVENT_MOUSE_BUTTON_DOWN || event.type == SDL_EVENT_MOUSE_BUTTON_UP
+			|| event.type == SDL_EVENT_MOUSE_MOTION || event.type == SDL_EVENT_MOUSE_WHEEL
+			|| event.type == SDL_EVENT_TEXT_INPUT;
+#else
+		external = event.type == SDL_MOUSEBUTTONDOWN || event.type == SDL_MOUSEBUTTONUP
+			|| event.type == SDL_MOUSEMOTION || event.type == SDL_MOUSEWHEEL || event.type == SDL_TEXTINPUT;
+#endif
+		if(external)
+			Log("external-input " + ReplayPayload(event));
+	}
 	return nullopt;
 }
 
@@ -348,6 +362,14 @@ void ReplayDriver::Delivered(size_t sequence, const string &target, const string
 		accounted[sequence] = true;
 		MaybeComplete();
 	}
+}
+
+
+
+void ReplayDriver::OwnerChanged(size_t downSequence)
+{
+	if(log)
+		Log("owner-change down=" + to_string(downSequence));
 }
 
 

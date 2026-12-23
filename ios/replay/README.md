@@ -80,6 +80,10 @@ python3 src/ios/replay/check_session.py artifacts/replay-two-thumb/replay-log.tx
   --touch-only --expect menu:MenuPanel --expect game:MainPanel
 ```
 
+The command above illustrates a menu-to-flight route. The bundled two-thumb sample only supplies concurrent contacts. It cannot navigate from a cold launch or prove a passenger trip. Declare the foreground transitions for the actual script and initial state. A starting panel may be visible before input. Later transitions must follow an acknowledged press. When there is just one expectation, use a new foreground destination. Background panels do not count.
+
+A handled press can replace its owner before the release. The driver records the owner change against the original sequence and absorbs the matching release without sending it to the new panel. If the same panel receives a release but has no release action, the driver records it as unconsumed. Both paths require a matching accepted press with the same touch, finger and window. Other missing captures are errors unless explicitly declared for a cancellation test. Original mouse and text events invalidate a touch-only run. Text contents are omitted.
+
 Declare every panel transition required by the scenario using observed diagnostic kinds. The checker verifies run token and exact bytes, ordered schedule and marks, exact successful-push/dequeue payload pairs, one dispatch or scenario-allowed ignore per contact, terminal completion, and ordered panel transitions. It rejects unsolicited input, parse errors, failed pushes, missing/duplicate receipts and synthetic keys in touch-only runs. Delivery evidence does not establish hit testing or successful widget semantics.
 
 For fixture packaging, a gate profile root can be selected with `STARWARD_M2_FIXTURE_DIR=/path/to/profile`; otherwise no fixtures are assembled. The profile root is expected to contain the documented `pilots/` and `saves/` inputs.

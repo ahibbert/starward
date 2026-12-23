@@ -388,12 +388,33 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 		int64_t token;
 		bool flight;
 		int x, y, w, h, dw, dh, zoom, insetX, insetY;
+#ifdef STARWARD_REPLAY_TOOLS
+		optional<size_t> acceptedDown = nullopt;
+#endif
 	};
 	using TouchKey = tuple<SDL_TouchID, SDL_FingerID, Uint32>;
 	map<TouchKey, TouchCapture> captures;
+#ifdef STARWARD_REPLAY_TOOLS
+	map<TouchKey, size_t> ownerChangedDowns;
+#endif
 	int64_t serial = 0;
 	weak_ptr<Panel> touchOwner;
-	auto cancelTouches = [&]() {
+	auto cancelTouches = [&]([[maybe_unused]] bool changedOwner = false) {
+#ifdef STARWARD_REPLAY_TOOLS
+		if(changedOwner)
+		{
+			// Never forward an old UP to a new panel. Keep just the identity
+			// of the acknowledged press for this scripted contact's release.
+			for(const auto &[key, capture] : captures)
+				if(capture.acceptedDown)
+				{
+					ownerChangedDowns[key] = *capture.acceptedDown;
+					replayDriver.OwnerChanged(*capture.acceptedDown);
+				}
+		}
+		else
+			ownerChangedDowns.clear();
+#endif
 		if(auto panel = touchOwner.lock())
 			panel->CancelMobileControls();
 		captures.clear();
@@ -405,6 +426,9 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 			&isFastForward, &appInBackground
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
 			, &touchOwner, &captures, &cancelTouches, &serial
+#ifdef STARWARD_REPLAY_TOOLS
+			, &ownerChangedDowns
+#endif
 #endif
 #ifdef STARWARD_REPLAY_TOOLS
 			, &replayDriver
@@ -416,7 +440,7 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 	#endif
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
 		if(!captures.empty() && touchOwner.lock() != (menuPanels.IsEmpty() ? gamePanels : menuPanels).Top())
-			cancelTouches();
+			cancelTouches(true);
 #endif
 		const Preferences::FastForwardCapsLockSync fastforwardCapsLockSync = Preferences::GetFastForwardCapsLockSync();
 		const bool fastForwardSyncToCapsLock = fastforwardCapsLockSync == Preferences::FastForwardCapsLockSync::ALWAYS
@@ -427,6 +451,10 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 		{
 #ifdef STARWARD_REPLAY_TOOLS
 			auto replaySequence = replayDriver.Dequeued(event);
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+			optional<TouchKey> legacyDownKey;
+			optional<size_t> legacyReleaseDown;
+#endif
 #endif
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
 			if(event.type == SDL_WINDOWEVENT && (event.window.event == SDL_WINDOWEVENT_RESIZED
@@ -447,7 +475,7 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
 			auto owner = (menuPanels.IsEmpty() ? gamePanels : menuPanels).Top();
 			if(touchOwner.lock() != owner)
-				cancelTouches();
+				cancelTouches(true);
 			if(event.type == SDL_APP_WILLENTERBACKGROUND || event.type == SDL_APP_DIDENTERFOREGROUND
 					|| (event.type == SDL_WINDOWEVENT && (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST
 						|| event.window.event == SDL_WINDOWEVENT_RESIZED || event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED)))
@@ -486,6 +514,9 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 					Screen::Top() + (xy.second - iy) * 100. / zoom);
 				if(type == SDL_FINGERDOWN)
 				{
+#ifdef STARWARD_REPLAY_TOOLS
+					ownerChangedDowns.erase(key);
+#endif
 					if(found != captures.end())
 					{
 #ifdef STARWARD_REPLAY_TOOLS
@@ -510,7 +541,11 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 					if(flight)
 					{
 #ifdef STARWARD_REPLAY_TOOLS
-						if(replaySequence) replayDriver.Delivered(*replaySequence, "MobileTouch", "down");
+						if(replaySequence)
+						{
+							found->second.acceptedDown = replaySequence;
+							replayDriver.Delivered(*replaySequence, "MobileTouch", "down");
+						}
 #endif
 						continue;
 					}
@@ -518,7 +553,14 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 				else if(found == captures.end())
 				{
 #ifdef STARWARD_REPLAY_TOOLS
-					if(replaySequence) replayDriver.Ignored(*replaySequence, "missing-capture");
+					auto changed = ownerChangedDowns.find(key);
+					if(type == SDL_FINGERUP && replaySequence && changed != ownerChangedDowns.end())
+					{
+						replayDriver.Delivered(*replaySequence, "release", "owner-changed down=" + to_string(changed->second));
+						ownerChangedDowns.erase(changed);
+					}
+					else if(replaySequence)
+						replayDriver.Ignored(*replaySequence, "missing-capture");
 #endif
 					continue;
 				}
@@ -545,6 +587,12 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 #endif
 					continue;
 				}
+#ifdef STARWARD_REPLAY_TOOLS
+				if(type == SDL_FINGERDOWN)
+					legacyDownKey = key;
+				else if(type == SDL_FINGERUP)
+					legacyReleaseDown = capture.acceptedDown;
+#endif
 				const int dx = xy.first - capture.x, dy = xy.second - capture.y;
 				capture.x = xy.first;
 				capture.y = xy.second;
@@ -576,12 +624,12 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 			}
 			if(mobileMenuEvent && event.type == mobileMenuEvent)
 			{
-				cancelTouches();
 				if(menuPanels.IsEmpty() && owner && owner->IsInterruptible())
 				{
 					menuPanels.Push(make_shared<MenuPanel>(player, gamePanels));
 					UI::PlaySound(UI::UISound::NORMAL);
 				}
+				cancelTouches(owner != (menuPanels.IsEmpty() ? gamePanels : menuPanels).Top());
 				continue;
 			}
 #endif
@@ -672,10 +720,21 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 			{
 				// The UI handled the event.
 #ifdef STARWARD_REPLAY_TOOLS
-				if(replaySequence) replayDriver.Delivered(*replaySequence, "legacy-UI", "handled");
+				if(replaySequence)
+				{
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+					if(legacyDownKey)
+						captures.at(*legacyDownKey).acceptedDown = replaySequence;
+#endif
+					replayDriver.Delivered(*replaySequence, "legacy-UI", "handled");
+				}
 #endif
 			}
 #ifdef STARWARD_REPLAY_TOOLS
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+			else if(replaySequence && legacyReleaseDown)
+				replayDriver.Delivered(*replaySequence, "release", "legacy-unconsumed down=" + to_string(*legacyReleaseDown));
+#endif
 			else if(replaySequence)
 				replayDriver.Ignored(*replaySequence, "legacy-ui-unhandled");
 #endif
@@ -687,7 +746,7 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 			}
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
 			if(touchOwner.lock() != (menuPanels.IsEmpty() ? gamePanels : menuPanels).Top())
-				cancelTouches();
+				cancelTouches(true);
 #endif
 #ifdef STARWARD_REPLAY_TOOLS
 			replayDriver.Observe(event, menuPanels, gamePanels);
