@@ -6,6 +6,7 @@ case "$APP" in
   /*.app) test -d "$APP" && test ! -L "$APP" || exit 2 ;;
   *) echo "APP must point to an existing absolute .app directory" >&2; exit 2 ;;
 esac
+python3 "$ROOT/ios/verify_device_binary.py" "$APP/endless-sky" "$ROOT/ios/EndlessSky-Info.plist"
 # Only explicitly requested validation builds receive disposable profiles.
 # Check every input before touching an existing assembled bundle.
 fixtures=${STARWARD_M2_FIXTURE_DIR:-}

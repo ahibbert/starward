@@ -43,7 +43,7 @@ cmake -S src -B build/ios-replay -G Ninja \
   -DCMAKE_TOOLCHAIN_FILE="$PWD/tools/vcpkg/scripts/buildsystems/vcpkg.cmake" \
   -DVCPKG_INSTALLED_DIR="$PWD/build/installed" \
   -DVCPKG_TARGET_TRIPLET=arm64-ios \
-  -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphoneos -DCMAKE_OSX_ARCHITECTURES=arm64 \
+  -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphoneos -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 \
   -DES_GLES=ON -DES_USE_VCPKG=ON -DES_USE_SYSTEM_LIBRARIES=OFF \
   -DBUILD_TESTING=OFF -DSTARWARD_REPLAY_TOOLS=ON
 cmake --build build/ios-replay --target endless-sky -j4

@@ -2,6 +2,7 @@
 from pathlib import Path
 import os
 import shutil
+import struct
 import subprocess
 import tempfile
 import unittest
@@ -17,9 +18,12 @@ class FixturePackaging(unittest.TestCase):
         self.root = Path(temporary.name)
         self.app = self.root / "Game.app"
         self.app.mkdir()
+        self.header = struct.pack("<8I", 0xFEEDFACF, 0x0100000C, 0, 2, 1, 24, 0, 0)
+        self.executable = self.app / "endless-sky"
+        self.executable.write_bytes(self.header + struct.pack("<6I", 0x32, 24, 2, 15 << 16, 0, 0))
         self.gate = self.root / "gate profiles"
         (self.root / "ios").mkdir()
-        for name in ("assemble-m1-app.sh", "EndlessSky-Info.plist"):
+        for name in ("assemble-m1-app.sh", "EndlessSky-Info.plist", "verify_device_binary.py"):
             shutil.copy(IOS / name, self.root / "ios")
         for name in ("data", "images", "shaders", "sounds"):
             (self.root / name).mkdir()
@@ -42,6 +46,20 @@ class FixturePackaging(unittest.TestCase):
         return subprocess.run(["sh", str(self.root / "ios/assemble-m1-app.sh")],
             env=env, capture_output=True, text=True)
 
+    def test_invalid_target_leaves_resources_untouched(self):
+        self.assertEqual(self.assemble(True).returncode, 0)
+        marker = self.app / "data/marker"
+        marker.write_text("original")
+        for platform, minimum in ((2, (27 << 16) + (3 << 8)), (7, 15 << 16)):
+            self.executable.write_bytes(self.header + struct.pack("<6I", 0x32, 24, platform, minimum, 0, 0))
+            self.assertNotEqual(self.assemble().returncode, 0)
+            self.assertEqual(marker.read_text(), "original")
+        self.executable.write_bytes(self.header)
+        self.assertNotEqual(self.assemble().returncode, 0)
+        self.executable.unlink()
+        self.assertNotEqual(self.assemble().returncode, 0)
+        self.assertEqual(marker.read_text(), "original")
+
     def test_clean_reassembly_removes_gate_content(self):
         result = self.assemble(True)
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -58,14 +76,16 @@ class FixturePackaging(unittest.TestCase):
     def test_missing_save_rejected_before_app_changes(self):
         (self.gate / "saves/M2v2 Intro Pilot.txt").unlink()
         self.assertNotEqual(self.assemble(True).returncode, 0)
-        self.assertEqual(list(self.app.iterdir()), [])
+        self.assertEqual(list(self.app.iterdir()), [self.executable])
+        self.assertEqual(self.executable.read_bytes(), self.header + struct.pack("<6I", 0x32, 24, 2, 15 << 16, 0, 0))
 
     def test_symlink_cannot_package_an_unrelated_save(self):
         entry = self.gate / "saves/M2v2 Intro Pilot.txt"
         entry.unlink()
         entry.symlink_to(self.gate / "saves/Unrelated pilot.txt")
         self.assertNotEqual(self.assemble(True).returncode, 0)
-        self.assertEqual(list(self.app.iterdir()), [])
+        self.assertEqual(list(self.app.iterdir()), [self.executable])
+        self.assertEqual(self.executable.read_bytes(), self.header + struct.pack("<6I", 0x32, 24, 2, 15 << 16, 0, 0))
 
 
 if __name__ == "__main__":

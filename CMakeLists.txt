@@ -69,11 +69,20 @@ set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT EndlessSky)
 set(CMAKE_VS_JUST_MY_CODE_DEBUGGING ON)
 
+# vcpkg's deployment target applies to dependencies. Supply the app's
+# own default before compiler detection when configuring iOS directly.
+if(CMAKE_SYSTEM_NAME STREQUAL "iOS" AND NOT CMAKE_OSX_DEPLOYMENT_TARGET)
+	set(CMAKE_OSX_DEPLOYMENT_TARGET "15.0" CACHE STRING "Minimum iOS version" FORCE)
+endif()
+
 project("Endless Sky" VERSION 0.11.4
 	DESCRIPTION "Space exploration, trading, and combat game."
 	HOMEPAGE_URL https://endless-sky.github.io/
 	LANGUAGES CXX)
 if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+	if(NOT CMAKE_OSX_DEPLOYMENT_TARGET VERSION_EQUAL "15.0")
+		message(FATAL_ERROR "Starward requires the iOS 15.0 deployment target declared in ios/EndlessSky-Info.plist")
+	endif()
 	enable_language(OBJCXX)
 endif()
 if(STARWARD_REPLAY_TOOLS)
