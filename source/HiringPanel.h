@@ -26,6 +26,9 @@ class PlayerInfo;
 // hunting other ships to capture.
 class HiringPanel : public Panel {
 public:
+#ifdef STARWARD_REPLAY_TOOLS
+	const char *DiagnosticKind() const noexcept override { return "HiringPanel"; }
+#endif
 	explicit HiringPanel(PlayerInfo &player);
 	virtual ~HiringPanel() override;
 

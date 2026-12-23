@@ -1,0 +1,3 @@
+at 0 mark title-start
+at 7000 tap 0.75 0.76 150
+at 11000 mark manage-pilots-open

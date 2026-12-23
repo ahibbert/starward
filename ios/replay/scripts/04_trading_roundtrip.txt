@@ -1,0 +1,9 @@
+at 0 mark title-start
+at 7000 tap 0.75 0.76 150
+at 9500 tap 0.17 0.315 150
+at 14000 tap 0.86 0.76 150
+at 17500 mark planet-panel-ready
+at 18500 tap 0.166 0.64 150
+at 22000 mark trading-panel-open-observed
+at 24000 tap 0.442 0.233 150
+at 27000 mark planet-panel-return-observed

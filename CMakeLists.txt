@@ -8,6 +8,7 @@ else()
 endif()
 cmake_dependent_option(ES_GLES "Build the game with OpenGL ES" OFF UNIX OFF)
 option(ES_USE_SDL3 "Use the newer SDL3 libraries instead of SDL2" OFF)
+option(STARWARD_REPLAY_TOOLS "Build opt-in iOS touch replay tooling" OFF)
 cmake_dependent_option(ES_STEAM "Build the game for the Steam Linux runtime" OFF UNIX OFF)
 cmake_dependent_option(ES_USE_SYSTEM_LIBRARIES "Use system libraries instead of the vcpkg ones." ON "APPLE OR ES_STEAM" OFF)
 cmake_dependent_option(ES_CREATE_BUNDLE "Create a Bundle instead of an executable. Not suitable for development purposes." OFF APPLE OFF)
@@ -74,6 +75,11 @@ project("Endless Sky" VERSION 0.11.4
 	LANGUAGES CXX)
 if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
 	enable_language(OBJCXX)
+endif()
+if(STARWARD_REPLAY_TOOLS)
+	if(NOT CMAKE_SYSTEM_NAME STREQUAL "iOS" OR NOT ES_GLES OR ES_USE_SDL3)
+		message(FATAL_ERROR "STARWARD_REPLAY_TOOLS requires the iOS SDL2/OpenGL ES build")
+	endif()
 endif()
 
 # Find the needed library dependencies.
@@ -165,6 +171,10 @@ endif()
 
 # Add the library target.
 add_subdirectory(source)
+
+if(STARWARD_REPLAY_TOOLS)
+	target_compile_definitions(EndlessSkyLib PUBLIC STARWARD_REPLAY_TOOLS)
+endif()
 
 # Create an interface library that contains common libraries for the game and unit tests.
 add_library(ExternalLibraries INTERFACE)

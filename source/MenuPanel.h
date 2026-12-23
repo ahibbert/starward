@@ -31,6 +31,10 @@ class UI;
 // credits and basic information on the currently loaded player.
 class MenuPanel : public Panel {
 public:
+
+#ifdef STARWARD_REPLAY_TOOLS
+	const char *DiagnosticKind() const noexcept override { return "MenuPanel"; }
+#endif
 	MenuPanel(PlayerInfo &player, UI &gamePanels);
 	virtual ~MenuPanel();
 

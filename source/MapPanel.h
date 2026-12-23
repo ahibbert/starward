@@ -43,6 +43,10 @@ class System;
 // drawing routes in between systems.
 class MapPanel : public Panel {
 public:
+
+#ifdef STARWARD_REPLAY_TOOLS
+	const char *DiagnosticKind() const noexcept override { return "MapPanel"; }
+#endif
 	// Enumeration for how the systems should be colored:
 	static constexpr int SHOW_SHIPYARD = -1;
 	static constexpr int SHOW_OUTFITTER = -2;

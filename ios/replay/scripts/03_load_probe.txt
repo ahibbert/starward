@@ -1,0 +1,6 @@
+at 0 mark title-start
+at 7000 tap 0.75 0.76 150
+at 9500 tap 0.17 0.315 150
+at 12500 mark probe-row-selected
+at 14000 tap 0.86 0.76 150
+at 21000 mark probe-load-observed

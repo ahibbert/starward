@@ -33,6 +33,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Interface.h"
 #include "Logger.h"
 #include "MainPanel.h"
+#ifdef STARWARD_REPLAY_TOOLS
+#include "ReplayDriver.h"
+#endif
 
 #if defined(__APPLE__) && defined(ES_GLES)
 namespace {
@@ -322,6 +325,10 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 	// game loading and game saving.
 	UI menuPanels;
 
+#ifdef STARWARD_REPLAY_TOOLS
+	ReplayDriver replayDriver;
+#endif
+
 	// Record statistics about the player's play session.
 	Statistics stats(player);
 
@@ -329,6 +336,9 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 	// tests to run.
 	bool dataFinishedLoading = false;
 	menuPanels.Push(new GameLoadingPanel(player, queue, conversation, gamePanels, dataFinishedLoading));
+#ifdef STARWARD_REPLAY_TOOLS
+	replayDriver.Observe(SDL_Event{}, menuPanels, gamePanels);
+#endif
 
 	bool showCursor = true;
 	int cursorTime = 0;
@@ -349,8 +359,15 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 	const bool isHeadless = (testContext.CurrentTest() && !debugMode);
 
 	auto ProcessEvents = [&menuPanels, &gamePanels, &player, &cursorTime, &toggleTimeout, &debugMode, &isDebugPaused,
-			&isFastForward, &appInBackground]
+			&isFastForward, &appInBackground
+#ifdef STARWARD_REPLAY_TOOLS
+			, &replayDriver
+#endif
+			]
 	{
+	#ifdef STARWARD_REPLAY_TOOLS
+		replayDriver.Advance();
+	#endif
 		const Preferences::FastForwardCapsLockSync fastforwardCapsLockSync = Preferences::GetFastForwardCapsLockSync();
 		const bool fastForwardSyncToCapsLock = fastforwardCapsLockSync == Preferences::FastForwardCapsLockSync::ALWAYS
 			|| (fastforwardCapsLockSync == Preferences::FastForwardCapsLockSync::DEFAULT
@@ -556,7 +573,13 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 			{
 				isFastForward = !isFastForward;
 			}
+#ifdef STARWARD_REPLAY_TOOLS
+			replayDriver.Observe(event, menuPanels, gamePanels);
+#endif
 		}
+#ifdef STARWARD_REPLAY_TOOLS
+		replayDriver.Observe(SDL_Event{}, menuPanels, gamePanels);
+#endif
 
 		// Special case: If fastforward is on capslock, update on mod state and not
 		// on keypress.

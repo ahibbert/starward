@@ -49,6 +49,10 @@ class TextArea;
 // [Button 3] [Button 2] [Button 1]
 class DialogPanel : public Panel {
 public:
+
+#ifdef STARWARD_REPLAY_TOOLS
+	const char *DiagnosticKind() const noexcept override { return "DialogPanel"; }
+#endif
 	class FunctionButton {
 	public:
 		FunctionButton() = default;

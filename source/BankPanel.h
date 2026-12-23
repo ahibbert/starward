@@ -28,6 +28,10 @@ class PlayerInfo;
 // allows them to apply for new mortgages or pay extra on existing debts.
 class BankPanel : public Panel {
 public:
+
+#ifdef STARWARD_REPLAY_TOOLS
+	const char *DiagnosticKind() const noexcept override { return "BankPanel"; }
+#endif
 	explicit BankPanel(PlayerInfo &player);
 	virtual ~BankPanel() override;
 

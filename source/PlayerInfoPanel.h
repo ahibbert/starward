@@ -36,6 +36,10 @@ class TableArea;
 // their fleet (including changing which one is the flagship).
 class PlayerInfoPanel : public Panel {
 public:
+
+#ifdef STARWARD_REPLAY_TOOLS
+	const char *DiagnosticKind() const noexcept override { return "PlayerInfoPanel"; }
+#endif
 	explicit PlayerInfoPanel(PlayerInfo &player);
 	explicit PlayerInfoPanel(PlayerInfo &player, InfoPanelState panelState);
 	virtual ~PlayerInfoPanel() override;

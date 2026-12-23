@@ -15,6 +15,8 @@ endif()
 # If you add a new file, add it to this list.
 target_sources(EndlessSkyLib PRIVATE
 	$<$<PLATFORM_ID:iOS>:ios/SafeArea.mm>
+	$<$<AND:$<PLATFORM_ID:iOS>,$<BOOL:${STARWARD_REPLAY_TOOLS}>>:ReplayDriver.cpp>
+	$<$<AND:$<PLATFORM_ID:iOS>,$<BOOL:${STARWARD_REPLAY_TOOLS}>>:ReplayDriver.h>
 	Application.cpp
 	Application.h
 	AI.cpp

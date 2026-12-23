@@ -2,7 +2,8 @@
 set -eu
 export HOME=/Users/aydinsareff-hibbert
 W=/Volumes/Mac-Development/MacMini/starward
-APP=$W/build/ios-engine-configure/endless-sky.app
+APP=${APP:-$W/build/ios-engine-configure/endless-sky.app}
+echo "APP_SOURCE=$APP"
 PROFILE=/tmp/starward-dev.mobileprovision
 IDENTITY=1D3FBBD2762DE7B0157CDEF3344AC6DA12B50755
 DEVICE=${DEVICE:-00008140-000C31683A01801C}

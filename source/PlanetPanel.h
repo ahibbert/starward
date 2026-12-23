@@ -41,6 +41,10 @@ class TextArea;
 // (trading, jobs, bank, port, and crew) are displayed within this dialog.
 class PlanetPanel : public Panel {
 public:
+
+#ifdef STARWARD_REPLAY_TOOLS
+	const char *DiagnosticKind() const noexcept override { return "PlanetPanel"; }
+#endif
 	PlanetPanel(PlayerInfo &player, std::function<void()> callback);
 	virtual ~PlanetPanel() override;
 

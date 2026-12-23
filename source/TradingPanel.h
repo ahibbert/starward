@@ -29,6 +29,10 @@ class System;
 // will need to select them individually in the outfitter panel.
 class TradingPanel : public Panel {
 public:
+
+#ifdef STARWARD_REPLAY_TOOLS
+	const char *DiagnosticKind() const noexcept override { return "TradingPanel"; }
+#endif
 	explicit TradingPanel(PlayerInfo &player);
 	~TradingPanel();
 

@@ -1,0 +1,48 @@
+/*
+Copyright (c) 2026 by Aydin Sareff-Hibbert
+
+Endless Sky is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later version.
+*/
+#pragma once
+
+#ifdef STARWARD_REPLAY_TOOLS
+
+#include "SDL.h"
+
+#include <chrono>
+#include <filesystem>
+#include <fstream>
+#include <string>
+#include <vector>
+
+class UI;
+
+// Optional device-side scripted input. Every input goes through SDL's queue.
+class ReplayDriver final {
+public:
+	ReplayDriver();
+	void Advance();
+	void Observe(const SDL_Event &event, const UI &menuPanels, const UI &gamePanels);
+
+private:
+	struct Scheduled {
+		std::chrono::milliseconds at{};
+		SDL_Event event{};
+		std::string description;
+		bool isMark = false;
+	};
+
+	void Log(const std::string &message);
+	void Schedule(SDL_Event event, std::chrono::milliseconds at, std::string description);
+
+	std::chrono::steady_clock::time_point started;
+	std::filesystem::path configPath;
+	std::ofstream log;
+	std::vector<Scheduled> commands;
+	size_t nextCommand = 0;
+	std::string previousStack;
+};
+
+#endif

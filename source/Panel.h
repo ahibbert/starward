@@ -58,6 +58,11 @@ public:
 	// Make the destructor virtual just in case any derived class needs it.
 	virtual ~Panel() = default;
 
+#ifdef STARWARD_REPLAY_TOOLS
+	// Stable panel label used only by opt-in device replay diagnostics.
+	virtual const char *DiagnosticKind() const noexcept { return "other"; }
+#endif
+
 	// Move the state of this panel forward one game step.
 	virtual void Step();
 

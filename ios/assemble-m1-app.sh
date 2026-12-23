@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-APP="$ROOT/../build/ios-engine-configure/endless-sky.app"
+APP=${APP:-"$ROOT/../build/ios-engine-configure/endless-sky.app"}
 for dir in data images shaders sounds; do
   rm -rf "$APP/$dir"
   cp -R "$ROOT/$dir" "$APP/$dir"

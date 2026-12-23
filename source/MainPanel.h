@@ -33,6 +33,10 @@ class ShipEvent;
 // needed to move the ships around and to figure out where they should be drawn.
 class MainPanel : public Panel {
 public:
+
+#ifdef STARWARD_REPLAY_TOOLS
+	const char *DiagnosticKind() const noexcept override { return "MainPanel"; }
+#endif
 	explicit MainPanel(PlayerInfo &player);
 
 	virtual void Step() override;
