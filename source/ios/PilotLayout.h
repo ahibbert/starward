@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <string_view>
 
 namespace Mobile {
 	struct PilotLayout {
@@ -107,6 +108,10 @@ namespace Mobile {
 		}
 
 		bool Active(std::int64_t id) const { return active && id == contact; }
+		bool Matches(int column, std::string_view press, std::string_view release) const
+		{
+			return active && !dragged && column == initialColumn && !press.empty() && press == release;
+		}
 		bool Dragged() const { return dragged; }
 		int First() const { return first; }
 		int Column() const { return initialColumn; }

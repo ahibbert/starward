@@ -323,7 +323,7 @@ void LoadPanel::DrawMobile(const Information &info)
 		label(box, action.title, action.enabled ? bright : Color(.36f, .43f, .48f));
 		if(action.enabled)
 		{
-			mobileTargets.push_back({box, -1, action.title});
+			mobileTargets.push_back({box, -1, action.title, action.key});
 			AddZone(box, action.key);
 		}
 	}
@@ -383,11 +383,20 @@ bool LoadPanel::MobileTouch(int64_t id, TouchPhase phase, const Point &point)
 	}
 	if(phase == TouchPhase::UP)
 	{
-		const bool choose = !mobileSwipe.Dragged() && hit != mobileTargets.end()
-			&& hit->column == column && hit->identity == mobilePress;
+		// Touch rows share inclusive edges. ZoneClick searches in reverse
+		// draw order, so a second hit test could select the adjacent save.
+		const bool choose = hit != mobileTargets.end()
+			&& mobileSwipe.Matches(hit->column, mobilePress, hit->identity);
+		const SDL_Keycode key = choose ? hit->key : 0;
+		const string identity = mobilePress;
 		CancelMobileControls();
 		if(choose)
-			ZoneClick(point);
+		{
+			if(column < 0)
+				KeyDown(key, 0, Command(), true);
+			else
+				SelectMobileRow(column, identity);
+		}
 	}
 	return true;
 }

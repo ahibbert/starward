@@ -78,6 +78,7 @@ private:
 		Rectangle box;
 		int column;
 		std::string identity;
+		SDL_Keycode key = 0;
 	};
 	std::vector<MobileTarget> mobileTargets;
 	Mobile::PilotSwipe mobileSwipe;
