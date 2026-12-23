@@ -437,9 +437,6 @@ void GameWindow::AdjustViewport(bool noResizeEvent)
 #ifdef ES_GLES
 	float top = 0.f, left = 0.f, bottom = 0.f, right = 0.f;
 	ES_GetSafeAreaInsets(mainWindow, &top, &left, &bottom, &right);
-	Logger::Log("iOS safe area points top=" + std::to_string(top) + " left=" + std::to_string(left)
-		+ " bottom=" + std::to_string(bottom) + " right=" + std::to_string(right)
-		+ " window=" + std::to_string(windowWidth) + "x" + std::to_string(windowHeight), Logger::Level::INFO);
 	insetLeft = static_cast<int>(left + 0.5f); insetTop = static_cast<int>(top + 0.5f);
 	insetRight = static_cast<int>(right + 0.5f); insetBottom = static_cast<int>(bottom + 0.5f);
 #endif
