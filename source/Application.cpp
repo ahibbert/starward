@@ -377,45 +377,76 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 			// shares the mouse path, including its fitted safe-area transform.
 			static bool touchActive = false;
 			static SDL_FingerID activeFinger = 0;
+			static int touchX = 0;
+			static int touchY = 0;
+			// A touch never survives an app background or foreground
+			// transition (UIKit cancels it), so never let one linger.
+			if(event.type == SDL_APP_WILLENTERBACKGROUND || event.type == SDL_APP_DIDENTERFOREGROUND)
+				touchActive = false;
 			if(event.type == SDL_FINGERDOWN)
 			{
-				if(touchActive)
-					continue;
 				const SDL_TouchFingerEvent finger = event.tfinger;
 				int w = 0, h = 0;
 				SDL_Window *window = SDL_GetWindowFromID(finger.windowID);
 				if(!window)
 					continue;
+				if(touchActive)
+				{
+					// The previous touch never delivered its FINGERUP; it can
+					// be lost across scene or background transitions, and a
+					// stale active touch would silently drop every later tap.
+					// Release the stale touch through the UI first, then treat
+					// this press as a fresh one.
+					SDL_Event release{};
+					release.type = SDL_MOUSEBUTTONUP;
+					release.button.windowID = finger.windowID;
+					release.button.which = SDL_TOUCH_MOUSEID;
+					release.button.button = SDL_BUTTON_LEFT;
+					release.button.state = SDL_RELEASED;
+					release.button.clicks = 1;
+					release.button.x = touchX;
+					release.button.y = touchY;
+					(menuPanels.IsEmpty() ? gamePanels : menuPanels).Handle(release);
+					touchActive = false;
+				}
 				touchActive = true;
 				activeFinger = finger.fingerId;
 				SDL_GetWindowSize(window, &w, &h);
+				touchX = static_cast<int>(finger.x * w);
+				touchY = static_cast<int>(finger.y * h);
 				event.type = SDL_MOUSEBUTTONDOWN;
 				event.button.windowID = finger.windowID;
 				event.button.which = SDL_TOUCH_MOUSEID;
 				event.button.button = SDL_BUTTON_LEFT;
 				event.button.state = SDL_PRESSED;
 				event.button.clicks = 1;
-				event.button.x = static_cast<int>(finger.x * w);
-				event.button.y = static_cast<int>(finger.y * h);
+				event.button.x = touchX;
+				event.button.y = touchY;
 			}
 			else if(event.type == SDL_FINGERMOTION || event.type == SDL_FINGERUP)
 			{
 				const SDL_TouchFingerEvent finger = event.tfinger;
 				if(!touchActive || finger.fingerId != activeFinger)
 					continue;
+				// Clear the state before anything that can fail, so a failed
+				// window lookup can never leave a stale active touch behind.
+				if(event.type == SDL_FINGERUP)
+					touchActive = false;
 				int w = 0, h = 0;
 				SDL_Window *window = SDL_GetWindowFromID(finger.windowID);
 				if(!window)
 					continue;
 				SDL_GetWindowSize(window, &w, &h);
+				touchX = static_cast<int>(finger.x * w);
+				touchY = static_cast<int>(finger.y * h);
 				if(event.type == SDL_FINGERMOTION)
 				{
 					event.type = SDL_MOUSEMOTION;
 					event.motion.windowID = finger.windowID;
 					event.motion.which = SDL_TOUCH_MOUSEID;
 					event.motion.state = SDL_BUTTON_LMASK;
-					event.motion.x = static_cast<int>(finger.x * w);
-					event.motion.y = static_cast<int>(finger.y * h);
+					event.motion.x = touchX;
+					event.motion.y = touchY;
 					event.motion.xrel = static_cast<int>(finger.dx * w);
 					event.motion.yrel = static_cast<int>(finger.dy * h);
 				}
@@ -427,9 +458,8 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 					event.button.button = SDL_BUTTON_LEFT;
 					event.button.state = SDL_RELEASED;
 					event.button.clicks = 1;
-					event.button.x = static_cast<int>(finger.x * w);
-					event.button.y = static_cast<int>(finger.y * h);
-					touchActive = false;
+					event.button.x = touchX;
+					event.button.y = touchY;
 				}
 			}
 #endif

@@ -175,7 +175,14 @@ void MainPanel::Draw()
 {
 	glClear(GL_COLOR_BUFFER_BIT);
 
+#if defined(__APPLE__) && defined(ES_GLES)
+	// While landed, the planet panel owns the screen; drawing the flight
+	// scene and HUD underneath only bleeds radar and status art around it.
+	if(!player.GetPlanet())
+		engine.Draw();
+#else
 	engine.Draw();
+#endif
 
 	if(isDragging)
 	{
@@ -193,7 +200,8 @@ void MainPanel::Draw()
 	}
 
 #if defined(__APPLE__) && defined(ES_GLES)
-	DrawMobileControls();
+	if(GetUI().IsTop(this))
+		DrawMobileControls();
 #endif
 }
 
@@ -291,7 +299,7 @@ bool MainPanel::Click(int x, int y, MouseButton button, int clicks)
 		return true;
 
 #if defined(__APPLE__) && defined(ES_GLES)
-	if(HandleMobileControlClick(Point(x, y)))
+	if(GetUI().IsTop(this) && HandleMobileControlClick(Point(x, y)))
 		return true;
 #endif
 	// Only allow drags that start when clicking was possible.
