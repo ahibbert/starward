@@ -168,8 +168,9 @@ int main(int argc, char **argv)
 		MakeFixture(player, *node, "M2v2 Intro", "Pilot", "Sparrow");
 		MakeFixture(player, *node, "M2v2 Sparrow", "Combat", "Sparrow", true);
 		MakeFixture(player, *node, "M2v2 Carrier", "Combat", "Carrier", true, true);
-		Require(Files::List(Files::Saves()).size() == 3 && Files::List(Files::Pilots()).size() == 3,
-			"expected exactly three save/profile pairs");
+		MakeFixture(player, *node, "M2v2 Intro", "Repeat", "Sparrow");
+		Require(Files::List(Files::Saves()).size() == 4 && Files::List(Files::Pilots()).size() == 4,
+			"expected exactly four save/profile pairs");
 		std::cout << "M2V2_FIXTURES_OK\n";
 		return 0;
 	}

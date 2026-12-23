@@ -15,9 +15,14 @@ pass an owner config directory. A failed run leaves diagnostic output in its new
 directory; use another fresh directory for the next run. No old fixtures are read,
 overwritten or removed.
 
-On success the new `saves/` and `pilots/` directories each contain exactly three
-files: M2v2 Intro Pilot, M2v2 Sparrow Combat and M2v2 Carrier Combat (engine-normalized
-identifiers). Other engine config support files are expected. The redundant
+On success each of `saves/` and `pilots/` contains four files. Use
+`M2v2 Intro Pilot` for the first passenger trip and `M2v2 Intro Repeat` for
+the second. Both use the stock Sparrow and keep separate progress. Confirm
+that each pilot is still at New Boston with the fare available before starting.
+Existing saves survive a relaunch. Use `M2v2 Sparrow Combat` and
+`M2v2 Carrier Combat` for the armed trials.
+
+The engine also creates support files in the disposable config. The redundant
 spaceport snapshot created by the engine's initial Save is removed from this
 new disposable directory and its profile registration, leaving one save per pilot.
 
@@ -42,7 +47,7 @@ secondary loadout and owns a compatible Dagger Fighter. Both combat flagships mu
 have a mounted secondary with ammunition after reload.
 
 `ENGINE_RELOAD_OK` is printed for each pair and `M2V2_FIXTURES_OK` only after
-all checks pass. Reload clears PlayerInfo and reads saved data; it is not a fresh
+all four checks pass. Reload clears PlayerInfo and reads saved data; it is not a fresh
 process. These are offered missions, not accepted passenger saves. Acceptance,
 arrival, single 10000-credit payment, actual missile firing/ammo decrement,
 takeoff bay loading, deploy/recall and physical-device touch acceptance remain

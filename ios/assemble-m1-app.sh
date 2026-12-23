@@ -12,7 +12,7 @@ python3 "$ROOT/ios/verify_device_binary.py" "$APP/endless-sky" "$ROOT/ios/Endles
 fixtures=${STARWARD_M2_FIXTURE_DIR:-}
 if [ -n "$fixtures" ]; then
   for group in saves pilots; do
-    for pilot in "M2v2 Intro Pilot" "M2v2 Sparrow Combat" "M2v2 Carrier Combat"; do
+    for pilot in "M2v2 Intro Pilot" "M2v2 Sparrow Combat" "M2v2 Carrier Combat" "M2v2 Intro Repeat"; do
       path="$fixtures/$group/$pilot.txt"
       if [ ! -f "$path" ] || [ ! -s "$path" ] || [ -L "$path" ]; then
         echo "Missing, empty or linked validation profile: $path" >&2
@@ -31,7 +31,7 @@ rm -f "$APP/m2-fixtures-manifest.tsv"
 if [ -n "$fixtures" ]; then
   for group in saves pilots; do
     mkdir -p "$APP/m2-fixtures/$group"
-    for pilot in "M2v2 Intro Pilot" "M2v2 Sparrow Combat" "M2v2 Carrier Combat"; do
+    for pilot in "M2v2 Intro Pilot" "M2v2 Sparrow Combat" "M2v2 Carrier Combat" "M2v2 Intro Repeat"; do
       cp "$fixtures/$group/$pilot.txt" "$APP/m2-fixtures/$group/"
     done
   done
