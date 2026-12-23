@@ -15,6 +15,10 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "LoadPanel.h"
 
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+#include "ios/FlightCanvas.h"
+#endif
+
 #include "text/Alignment.h"
 #include "Color.h"
 #include "Command.h"
@@ -130,6 +134,10 @@ void LoadPanel::Draw()
 		}
 	}
 
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	DrawMobile(info);
+	return;
+#endif
 	const Interface *loadPanel = GameData::Interfaces().Get("load menu");
 
 	GameData::Interfaces().Get("menu background")->Draw(info, this);
@@ -237,6 +245,165 @@ void LoadPanel::Draw()
 
 
 
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+void LoadPanel::DrawMobile(const Information &info)
+{
+	const Mobile::PilotLayout layout(Screen::RawWidth(), Screen::RawHeight());
+	const Color bright(.9f, .96f, 1.f), muted(.57f, .66f, .7f), accent(.39f, .87f, 1.f);
+	const Color normal(.04f, .09f, .13f, .92f), selected(.055f, .29f, .36f);
+	const Font &font = FontSet::Get(18);
+	auto label = [&](const Rectangle &box, const string &text, const Color &color, bool centered = true) {
+		const int width = static_cast<int>(box.Width() - 16.);
+		const auto &face = centered && font.Width(text) > width ? FontSet::Get(14) : font;
+		face.Draw({text, {width, centered ? Alignment::CENTER : Alignment::LEFT, Truncate::MIDDLE}},
+			Point(box.Left() + 8., box.Center().Y() - .5 * face.Height()), color);
+	};
+
+	mobileTargets.clear();
+	for(int column = 0; column < 2; ++column)
+	{
+		const int count = column ? (selectedPilot ? selectedPilot->Files().size() : 0) : pilots.size();
+		int &first = mobileFirst[column];
+		first = layout.ClampFirst(first, count);
+		if(revealSelection)
+			for(int i = 0; i < count; ++i)
+				if(column ? selectedPilot->Files()[i].first == selectedFile : pilots[i] == selectedPilot)
+				{
+					first = layout.Reveal(first, i, count);
+					break;
+				}
+		const int end = min(first + layout.rows, count);
+		string title = column ? "Saved games" : "Pilots";
+		if(count > layout.rows)
+			title += "   " + to_string(first + 1) + "-" + to_string(end) + " of " + to_string(count);
+		label(Mobile::Rect(layout.Heading(column)), title, accent, false);
+		if(!count)
+			label(Mobile::Rect(layout.Row(column, 0)), column ? "No saved games" : "No pilots yet", muted, false);
+		for(int i = first; i < end; ++i)
+		{
+			const Rectangle box = Mobile::Rect(layout.Row(column, i - first));
+			const string id = column ? selectedPilot->Files()[i].first : pilots[i]->Identifier();
+			const bool current = column ? id == selectedFile : pilots[i] == selectedPilot;
+			string name = id;
+			if(column)
+			{
+				const auto mark = id.find('~');
+				name = mark == string::npos ? "Current save" : id.substr(mark + 1);
+				if(name.ends_with(".txt"))
+					name.resize(name.size() - 4);
+			}
+			else if(pilots[i]->IsLocked())
+				name += " (locked)";
+			FillShader::Fill(box, current ? selected : normal);
+			label(box, name, current ? bright : muted, false);
+			mobileTargets.push_back({box, column, id});
+			AddZone(box, [this, column, id] { SelectMobileRow(column, id); });
+		}
+	}
+	revealSelection = false;
+	string summary = info.GetString("pilot");
+	for(const char *field : {"ship", "planet", "system", "date", "credits"})
+		if(!info.GetString(field).empty())
+			summary += "   /   " + info.GetString(field);
+	label(Mobile::Rect(layout.Summary()), summary, bright);
+
+	struct Action { SDL_Keycode key; const char *title; bool enabled; };
+	const Action actions[] = {
+		{'n', "New Pilot", true}, {'d', "Delete Pilot", info.HasCondition("pilot selected")},
+		{'a', "Add Snapshot", info.HasCondition("can add snapshot") && SnapshotPathBase().has_value()},
+		{'R', "Remove Save", info.HasCondition("can remove snapshot")},
+		{'o', "Open Saves", true}, {'g', "Gamerules", info.HasCondition("gamerules unlocked")},
+		{'b', "Back", true}, {'l', "Load Game", info.HasCondition("can load")}
+	};
+	for(int i = 0; i < 8; ++i)
+	{
+		const auto &action = actions[i];
+		const auto box = Mobile::Rect(layout.Button(i));
+		FillShader::Fill(box, action.enabled && action.key == 'l' ? selected : normal);
+		label(box, action.title, action.enabled ? bright : Color(.36f, .43f, .48f));
+		if(action.enabled)
+		{
+			mobileTargets.push_back({box, -1, action.title});
+			AddZone(box, action.key);
+		}
+	}
+}
+
+
+
+void LoadPanel::SelectMobileRow(int column, const string &identity)
+{
+	sideHasFocus = !column;
+	if(!column)
+	{
+		auto it = ranges::find_if(pilots, [&](const auto &pilot) { return pilot->Identifier() == identity; });
+		if(it == pilots.end())
+			return;
+		if(selectedPilot != *it)
+		{
+			selectedPilot = *it;
+			selectedFile = selectedPilot->Files().empty() ? "" : selectedPilot->Files().front().first;
+			mobileFirst[1] = 0;
+			centerScroll = 0.;
+		}
+	}
+	else if(selectedPilot && selectedPilot->HasFile(identity))
+		selectedFile = identity;
+	else
+		return;
+	if(selectedFile.empty())
+		loadedInfo.Clear();
+	else
+		loadedInfo.Load(Files::Saves() / selectedFile);
+	UI::PlaySound(UI::UISound::NORMAL);
+}
+
+
+
+bool LoadPanel::MobileTouch(int64_t id, TouchPhase phase, const Point &point)
+{
+	const auto x = point.X() / Mobile::Units(), y = point.Y() / Mobile::Units();
+	const auto hit = ranges::find_if(mobileTargets, [&](const auto &t) { return t.box.Contains(point); });
+	if(phase == TouchPhase::DOWN)
+	{
+		const int column = hit == mobileTargets.end() ? -1 : hit->column;
+		if(mobileSwipe.Down(id, column, x, y, column < 0 ? 0 : mobileFirst[column]))
+			mobilePress = hit == mobileTargets.end() ? "" : hit->identity;
+		return true;
+	}
+	if(!mobileSwipe.Active(id))
+		return true;
+	mobileSwipe.Move(id, x, y);
+	const int column = mobileSwipe.Column();
+	if(mobileSwipe.Dragged() && column >= 0)
+	{
+		const int count = column ? (selectedPilot ? selectedPilot->Files().size() : 0) : pilots.size();
+		const Mobile::PilotLayout layout(Screen::RawWidth(), Screen::RawHeight());
+		mobileFirst[column] = layout.ClampFirst(mobileSwipe.First(), count);
+	}
+	if(phase == TouchPhase::UP)
+	{
+		const bool choose = !mobileSwipe.Dragged() && hit != mobileTargets.end()
+			&& hit->column == column && hit->identity == mobilePress;
+		CancelMobileControls();
+		if(choose)
+			ZoneClick(point);
+	}
+	return true;
+}
+
+
+
+void LoadPanel::CancelMobileControls()
+{
+	mobileSwipe.Cancel();
+	mobilePress.clear();
+	mobileTargets.clear();
+}
+#endif
+
+
+
 void LoadPanel::UpdateTooltipActivation()
 {
 	tooltip.UpdateActivationCount();
@@ -326,6 +493,10 @@ bool LoadPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, boo
 		GetUI().Pop(this);
 	else if((key == SDLK_DOWN || key == SDLK_UP) && !pilots.empty())
 	{
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+		CancelMobileControls();
+		revealSelection = true;
+#endif
 		if(sideHasFocus)
 		{
 			auto it = pilots.begin();
@@ -420,6 +591,10 @@ bool LoadPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, boo
 
 bool LoadPanel::Click(int x, int y, MouseButton button, int clicks)
 {
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	// iOS uses only the zones installed by DrawMobile, never the desktop lists.
+	return true;
+#endif
 	// When the user clicks, clear the hovered state.
 	hasHover = false;
 	if(button != MouseButton::LEFT)
@@ -509,6 +684,10 @@ bool LoadPanel::Scroll(double dx, double dy)
 
 void LoadPanel::UpdateLists()
 {
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	CancelMobileControls();
+	revealSelection = true;
+#endif
 	PilotProfile::LoadProfiles();
 	pilots = PilotProfile::GetProfiles();
 	// Sort the pilots so that locked pilots go below unlocked ones, then sort alphabetically.

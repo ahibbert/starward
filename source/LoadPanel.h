@@ -16,6 +16,10 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #pragma once
 
 #include "Panel.h"
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+#include "ios/PilotLayout.h"
+#include <vector>
+#endif
 
 #include "Point.h"
 #include "Rectangle.h"
@@ -28,6 +32,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <optional>
 #include <string>
 
+class Information;
 class PilotProfile;
 class PlayerInfo;
 class UI;
@@ -62,6 +67,24 @@ protected:
 
 private:
 	void UpdateLists();
+
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	bool MobileTouch(std::int64_t id, TouchPhase phase, const Point &point) override;
+	void CancelMobileControls() override;
+	void DrawMobile(const Information &info);
+	void SelectMobileRow(int column, const std::string &identity);
+
+	struct MobileTarget {
+		Rectangle box;
+		int column;
+		std::string identity;
+	};
+	std::vector<MobileTarget> mobileTargets;
+	Mobile::PilotSwipe mobileSwipe;
+	std::string mobilePress;
+	int mobileFirst[2] = {};
+	bool revealSelection = true;
+#endif
 
 	std::optional<std::filesystem::path> SnapshotPathBase() const;
 	// Snapshot name callbacks.
