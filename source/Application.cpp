@@ -35,7 +35,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "MainPanel.h"
 
 #if defined(__APPLE__) && defined(ES_GLES)
-extern "C" void ES_LogUIKitState(SDL_Window *, const char *);
 namespace {
 	Uint32 mobileFastForwardEvent = 0;
 }
@@ -546,42 +545,11 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 		string gpuLoadString;
 		string memoryString;
 		bool isPerformanceDisplayReady = false;
-		// DIAGNOSTIC KBDIAG — REMOVE BEFORE SHIPPING.
-#if defined(__APPLE__) && defined(ES_GLES)
-		const Uint32 kbdiagStart = SDL_GetTicks();
-		bool kbdiagStarted = false, kbdiagDuring = false, kbdiagStopped = false, kbdiagAfter = false;
-#endif
 		int step = 0;
 		int drawStep = 0;
 
 		while(!menuPanels.IsDone())
 		{
-#if defined(__APPLE__) && defined(ES_GLES)
-			Uint32 kbdiagElapsed = SDL_GetTicks() - kbdiagStart;
-			if(!kbdiagStarted && kbdiagElapsed >= 6000)
-			{
-				kbdiagStarted = true;
-				Logger::Log("KBDIAG cycle start", Logger::Level::INFO);
-				ES_LogUIKitState(SDL_GetKeyboardFocus(), "kbdiag-before");
-				SDL_StartTextInput();
-			}
-			if(kbdiagStarted && !kbdiagDuring && kbdiagElapsed >= 9000)
-			{
-				kbdiagDuring = true;
-				ES_LogUIKitState(SDL_GetKeyboardFocus(), "kbdiag-during");
-			}
-			if(kbdiagStarted && !kbdiagStopped && kbdiagElapsed >= 12000)
-			{
-				kbdiagStopped = true;
-				SDL_StopTextInput();
-				Logger::Log("KBDIAG cycle stop", Logger::Level::INFO);
-			}
-			if(kbdiagStopped && !kbdiagAfter && kbdiagElapsed >= 14000)
-			{
-				kbdiagAfter = true;
-				ES_LogUIKitState(SDL_GetKeyboardFocus(), "kbdiag-after");
-			}
-#endif
 			if(++step == 60)
 				step = 0;
 			if(toggleTimeout)

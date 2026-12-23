@@ -27,7 +27,6 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #ifdef __APPLE__
 #ifdef ES_GLES
 extern "C" void ES_GetSafeAreaInsets(SDL_Window *, float *, float *, float *, float *);
-extern "C" void ES_LogUIKitState(SDL_Window *, const char *);
 extern "C" bool ES_RestoreLandscapeGeometry(SDL_Window *);
 #endif
 #endif
@@ -58,7 +57,6 @@ namespace {
 	int configuredInsetTop = -1;
 	int configuredInsetRight = -1;
 	int configuredInsetBottom = -1;
-	int previousWindowOrientation = 0;
 	bool supportsAdaptiveVSync = false;
 
 	// Logs SDL errors and returns true if found
@@ -424,13 +422,6 @@ void GameWindow::AdjustViewport(bool noResizeEvent)
 	// from drawable pixels: UIKit can report stale pre-rotation point bounds.
 	int windowWidth, windowHeight;
 	SDL_GetWindowSize(mainWindow, &windowWidth, &windowHeight);
-#if defined(__APPLE__) && defined(ES_GLES)
-	int windowOrientation = windowWidth > windowHeight ? 1 : (windowHeight > windowWidth ? -1 : 0);
-	if(previousWindowOrientation && windowOrientation && previousWindowOrientation != windowOrientation)
-		ES_LogUIKitState(mainWindow, "orientflip");
-	if(windowOrientation)
-		previousWindowOrientation = windowOrientation;
-#endif
 
 	// Only save the window size when not in fullscreen mode.
 	if(!GameWindow::IsFullscreen())
@@ -522,7 +513,6 @@ void GameWindow::AdjustViewport(bool noResizeEvent)
 		+ " viewportPx=" + std::to_string(pixelLeft) + "," + std::to_string(pixelBottom) + ","
 		+ std::to_string(viewportWidth) + "x" + std::to_string(viewportHeight)
 		+ " fbo=" + std::to_string(fbo), Logger::Level::INFO);
-	ES_LogUIKitState(mainWindow, "sizechain");
 #endif
 #endif
 }
