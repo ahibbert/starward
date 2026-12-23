@@ -42,6 +42,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "System.h"
 #include "UI.h"
 #include "Screen.h"
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+#include "ios/FlightCanvas.h"
+#endif
 #include "shader/FillShader.h"
 #include "text/Font.h"
 #include "text/FontSet.h"
@@ -59,17 +62,12 @@ namespace {
 	const double MINIMUM_DRAG_BOX_SIZE = 25.;
 
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
-	// All geometry is positioned from Screen's already fitted safe-area canvas.
-	Rectangle MobileControlBox(double x, double y, double w, double h)
-	{
-		return Rectangle::FromCorner(Point(x, y), Point(w, h));
-	}
-
 	void DrawMobileButton(const Rectangle &box, const char *label, bool active = false)
 	{
 		FillShader::Fill(box, active ? Color(.12f, .52f, .68f, .88f) : Color(.08f, .12f, .18f, .78f));
-		const Font &font = FontSet::Get(14);
-		font.Draw(label, box.Center() - Point(font.Width(label) / 2., font.Height() / 2.), Color(.9f));
+		const Font &large = FontSet::Get(18);
+		const Font &font = large.Width(label) + 6. <= box.Width() ? large : FontSet::Get(14);
+		font.Draw(label, box.Center() - Point(font.Width(label) / 2., font.Height() / 2.), Color(.95f));
 	}
 #endif
 }
@@ -371,38 +369,31 @@ namespace {
 		const char *label;
 	};
 
-	// Convert device points once. Both drawing and input use these rectangles.
 	array<MobileButton, 17> MobileButtons()
 	{
-		const double scale = 100. / Screen::Zoom();
-		const double w = 76. * scale, h = 44. * scale, gap = 5. * scale;
-		const double l = Screen::Left() + 10. * scale, r = Screen::Right() - 10. * scale - w;
-		const double t = Screen::Top() + 10. * scale, b = Screen::Bottom() - 10. * scale - h;
-		const double dx = w + gap, dy = h + gap;
-		return {{
-			{Mobile::Menu, MobileControlBox(l, t, w, h), "Menu"},
-			{Mobile::Map, MobileControlBox(l + dx, t, w, h), "Map"},
-			{Mobile::Jump, MobileControlBox(l + 2 * dx, t, w, h), "Jump"},
-			{Mobile::Land, MobileControlBox(r, t, w, h), "Land"},
-			{Mobile::Pause, MobileControlBox(r - dx, t, w, h), "Pause"},
-			{Mobile::Nearest, MobileControlBox(r - 2 * dx, t, w, h), "Nearest"},
-			{Mobile::Scheme, MobileControlBox(l, t + dy, w, h), "Scheme"},
-			{Mobile::Assist, MobileControlBox(l + dx, t + dy, w, h), "Assist"},
-			{Mobile::Fast, MobileControlBox(l + 2 * dx, t + dy, w, h), "Speed"},
-			{Mobile::NextWeapon, MobileControlBox(r, t + dy, w, h), "Cycle"},
-			{Mobile::DeployRecall, MobileControlBox(r - dx, t + dy, w, h), "Fighters"},
-			{Mobile::Thrust, MobileControlBox(r, b, w, h), "Thrust"},
-			{Mobile::Reverse, MobileControlBox(r - dx, b, w, h), "Reverse"},
-			{Mobile::Boost, MobileControlBox(r, b - dy, w, h), "Boost"},
-			{Mobile::Stop, MobileControlBox(r - dx, b - dy, w, h), "Stop"},
-			{Mobile::Primary, MobileControlBox(r - dx, b - 2 * dy, w, h), "Fire"},
-			{Mobile::Secondary, MobileControlBox(r, b - 2 * dy, w, h), "Secondary"}
-		}};
+		array<MobileButton, 17> result;
+		const auto layout = Mobile::Canvas();
+		for(size_t i = 0; i < result.size(); ++i)
+		{
+			const auto &action = layout.buttons[i];
+			result[i] = {action.role, Mobile::Rect(action.box), action.label};
+		}
+		return result;
 	}
 
 	Point MobileStick()
 	{
-		return Point(Screen::Left() + 82. * 100. / Screen::Zoom(), Screen::Bottom() - 82. * 100. / Screen::Zoom());
+		return Mobile::Rect(Mobile::Canvas().stick).Center();
+	}
+
+	double StickRadius()
+	{
+		return .5 * Mobile::Canvas().stick.w * Mobile::Units();
+	}
+
+	bool AvailableWhilePaused(Mobile::Role role)
+	{
+		return role == Mobile::Menu || role == Mobile::Pause || role == Mobile::Map;
 	}
 }
 
@@ -412,11 +403,13 @@ void MainPanel::DrawMobileControls() const
 {
 	for(const auto &button : MobileButtons())
 	{
+		if(engine.IsPaused() && !AvailableWhilePaused(button.role))
+			continue;
 		const char *label = button.label;
 		if(button.role == Mobile::Scheme)
 			label = mobilePointSteering ? "Point" : "Stick";
 		if(button.role == Mobile::Assist)
-			label = mobileHostileAssist ? "Assist on" : "Assist off";
+			label = mobileHostileAssist ? "Auto" : "Assist";
 		if(button.role == Mobile::Fast)
 			label = IsFastForwardFromTouch() ? "Fast" : "Normal";
 		if(button.role == Mobile::Pause && engine.IsPaused())
@@ -425,8 +418,11 @@ void MainPanel::DrawMobileControls() const
 			|| (button.role == Mobile::Assist && mobileHostileAssist)
 			|| (button.role == Mobile::Pause && engine.IsPaused()));
 	}
-	if(!mobilePointSteering)
-		RingShader::Draw(MobileStick(), 62. * 100. / Screen::Zoom(), 2., 1., Color(.85f, .9f, .95f, .55f));
+	if(!mobilePointSteering && !engine.IsPaused())
+	{
+		RingShader::Draw(MobileStick(), StickRadius(), 2., 1., Color(.64f, .85f, .95f, .72f));
+		RingShader::Draw(MobileStick(), 34. * Mobile::Units(), 1.2f, 1., Color(.52f, .74f, .83f, .54f));
+	}
 }
 
 
@@ -438,7 +434,7 @@ bool MainPanel::MobileTouch(int64_t id, TouchPhase phase, const Point &point)
 		if(!canClick || player.IsDead() || player.GetPlanet())
 			return false;
 		for(const auto &button : MobileButtons())
-			if(button.box.Contains(point))
+			if(button.box.Contains(point) && (!engine.IsPaused() || AvailableWhilePaused(button.role)))
 			{
 				if(button.role == Mobile::Menu || button.role == Mobile::Map)
 				{
@@ -459,6 +455,8 @@ bool MainPanel::MobileTouch(int64_t id, TouchPhase phase, const Point &point)
 				return true;
 			}
 
+		if(engine.IsPaused())
+			return true;
 		if(mobilePointSteering)
 		{
 			if(!pointContact && !mobileControls.Held(Mobile::Steering))
@@ -469,7 +467,7 @@ bool MainPanel::MobileTouch(int64_t id, TouchPhase phase, const Point &point)
 			}
 			return true;
 		}
-		if(point.Distance(MobileStick()) <= 62. * 100. / Screen::Zoom())
+		if(point.Distance(MobileStick()) <= StickRadius())
 		{
 			mobileControls.Down(id, Mobile::Steering, point.X(), point.Y());
 			return true;
@@ -594,7 +592,8 @@ void MainPanel::UpdateMobileControl()
 	{
 		const Ship &ship = *player.Flagship();
 		auto target = ship.GetTargetShip();
-		if(target && Mobile::AssistCanFire(target->GetGovernment()->IsEnemy(ship.GetGovernment()),
+		if(target && target->GetGovernment() && ship.GetGovernment()
+			&& Mobile::AssistCanFire(target->GetGovernment()->IsEnemy(ship.GetGovernment()),
 			target->GetSystem() == ship.GetSystem(), target->IsTargetable(), target->IsDisabled(), target->IsYours()))
 			engine.GiveCommand(Command::PRIMARY | Command::AUTOSTEER);
 		else
@@ -836,7 +835,7 @@ bool MainPanel::ShowHelp(bool force)
 			return true;
 	}
 	shared_ptr<Ship> target = flagship->GetTargetShip();
-	if(target && target->IsDisabled() && !target->GetGovernment()->IsEnemy())
+	if(target && target->IsDisabled() && target->GetGovernment() && !target->GetGovernment()->IsEnemy())
 	{
 		if(force)
 			forced.push_back("friendly disabled");

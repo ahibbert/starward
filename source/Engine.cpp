@@ -56,6 +56,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "shader/RingShader.h"
 #include "ScanType.h"
 #include "Screen.h"
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+#include "ios/FlightCanvas.h"
+#endif
 #include "Ship.h"
 #include "ship/ShipAICache.h"
 #include "ShipEvent.h"
@@ -1266,6 +1269,11 @@ void Engine::Draw() const
 	// may be wrapped onto multiple lines.
 	const Font &font = FontSet::Get(Preferences::GetFontSize());
 	Rectangle messageBox = hud->GetBox("messages");
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	const auto layout = Mobile::Canvas();
+	if(!IsPaused())
+		messageBox = Mobile::Rect(layout.messages);
+#endif
 	bool messagesReversed = hud->GetValue("messages reversed");
 	double animationDuration = hud->GetValue("message animation duration");
 	const vector<Messages::Entry> &messages = Messages::Get(uiStep, animationDuration);
@@ -1327,6 +1335,25 @@ void Engine::Draw() const
 		PointerShader::Unbind();
 	}
 
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	// Pause reveals the full instrument panel, including scanner details.
+	if(!IsPaused())
+	{
+		minimap.Draw(uiStep);
+		Mobile::Instruments(layout, info, targetVector);
+		const double radius = Mobile::RadarRadius(layout.radar);
+		radar[currentDrawBuffer].Draw(Mobile::Rect(layout.radar).Center(),
+			Mobile::RadarScale(layout.radar, hud->GetValue("radar scale"), hud->GetValue("radar radius")),
+			radius, radius + 3. * Mobile::Units());
+		const auto ammoBox = Mobile::Rect(layout.ammo);
+		const double iconWidth = hud->GetValue("ammo icon width");
+		const double inset = std::max(0., .5 * (ammoBox.Width() - iconWidth - 10.));
+		ammoDisplay.Draw(Rectangle::FromCorner(Point(ammoBox.Left() + inset, ammoBox.Top()),
+			Point(ammoBox.Width() - 2. * inset, ammoBox.Height())), Point(iconWidth, hud->GetValue("ammo icon height")));
+		escorts.Draw(Mobile::Rect(layout.escorts));
+		return;
+	}
+#endif
 	// Draw the heads-up display.
 	hud->Draw(info);
 	if(hud->HasPoint("radar"))
@@ -1399,6 +1426,11 @@ void Engine::ReleaseDrag(const Point &from, const Point &to)
 		const Interface *hud = GameData::Interfaces().Get("hud");
 		Point radarCenter = hud->GetPoint("radar");
 		double radarScale = hud->GetValue("radar scale");
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+		const auto box = Mobile::Canvas().radar;
+		radarCenter = Mobile::Rect(box).Center();
+		radarScale = Mobile::RadarScale(box, radarScale, hud->GetValue("radar radius"));
+#endif
 		clickBox = Rectangle::WithCorners(
 			(from - radarCenter) / radarScale + camera.Center(),
 			(to - radarCenter) / radarScale + camera.Center());
@@ -1467,6 +1499,11 @@ void Engine::LocateClick(const Point &point)
 		const Interface *hud = GameData::Interfaces().Get("hud");
 		Point radarCenter = hud->GetPoint("radar");
 		double radarRadius = hud->GetValue("radar radius");
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+		const auto box = Mobile::Canvas().radar;
+		radarCenter = Mobile::Rect(box).Center();
+		radarRadius = Mobile::RadarRadius(box);
+#endif
 		if((point - radarCenter).Length() <= radarRadius)
 		{
 			isRadarClick = true;
@@ -2306,7 +2343,13 @@ void Engine::HandleMouseClicks()
 	if(!doClick)
 		return;
 	// Scale the click point to the world coordinates.
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	const auto *radarHud = GameData::Interfaces().Get("hud");
+	clickPoint /= isRadarClick ? Mobile::RadarScale(Mobile::Canvas().radar,
+		radarHud->GetValue("radar scale"), radarHud->GetValue("radar radius")) : zoom;
+#else
 	clickPoint /= isRadarClick ? GameData::Interfaces().Get("hud")->GetValue("radar scale") : zoom;
+#endif
 	clickPoint += camera.Center();
 
 	// Check for clicks on stellar objects. Only left clicks apply, and the

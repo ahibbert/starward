@@ -17,6 +17,8 @@ target_sources(EndlessSkyLib PRIVATE
 	$<$<PLATFORM_ID:iOS>:ios/SafeArea.mm>
 	$<$<PLATFORM_ID:iOS>:ios/MobileControls.h>
 	$<$<PLATFORM_ID:iOS>:ios/LandingLayout.h>
+	$<$<PLATFORM_ID:iOS>:ios/FlightLayout.h>
+	$<$<PLATFORM_ID:iOS>:ios/FlightCanvas.h>
 	$<$<AND:$<PLATFORM_ID:iOS>,$<BOOL:${STARWARD_REPLAY_TOOLS}>>:ReplayDriver.cpp>
 	$<$<AND:$<PLATFORM_ID:iOS>,$<BOOL:${STARWARD_REPLAY_TOOLS}>>:ReplayDriver.h>
 	Application.cpp
