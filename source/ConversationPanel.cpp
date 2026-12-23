@@ -595,6 +595,14 @@ void ConversationPanel::Goto(int index, int selectedChoice)
 // Exit this panel and do whatever needs to happen next.
 void ConversationPanel::Exit()
 {
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	// A direct mobile event bypasses UI::Handle's deferred pop processing.
+	// Commit the mission callback at most once, including mixed input.
+	if(mobileExiting)
+		return;
+	mobileExiting = true;
+	CancelMobileControls();
+#endif
 	// Finish the PlayerInfo transaction so any changes get saved again.
 	if(useTransactions)
 		player.FinishTransaction();

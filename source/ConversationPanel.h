@@ -172,6 +172,7 @@ private:
 	Point hoverPoint;
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
 	DialogueTouch::Gesture mobileDialogueTouch;
+	bool mobileExiting = false;
 	Point mobileTouchLast;
 #endif
 };

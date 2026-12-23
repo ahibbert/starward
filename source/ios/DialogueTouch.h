@@ -82,7 +82,12 @@ namespace DialogueTouch {
 			if(!cancelled && downTarget && downTarget->box.Contains(x, y)
 				&& std::find(currentTargets.begin(), currentTargets.end(), *downTarget) != currentTargets.end())
 				action = downTarget->action;
-			Cancel();
+			// A successful action can change the node or queue a pop. Wait
+			// for fresh targets before accepting another tap in this batch.
+			if(action)
+				Invalidate();
+			else
+				Cancel();
 			return action;
 		}
 

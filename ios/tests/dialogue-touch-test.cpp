@@ -60,5 +60,9 @@ int main()
 	gesture.Sync(-1, 0, {{-1, {0., 0., 100., 44.}}});
 	assert(gesture.Down(23, 98., 40.));
 	assert(gesture.Up(23, 100., 44.) == -1);
+	// A second complete tap can follow before UI applies the queued pop.
+	assert(gesture.Down(24, 98., 40.));
+	if(gesture.Up(24, 100., 44.))
+		return 24;
 	return 0;
 }
