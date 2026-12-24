@@ -8,6 +8,11 @@
 #include <vector>
 
 namespace DialogueTouch {
+	inline double MinimumHitTolerance(double existingLogicalTolerance, int zoom)
+	{
+		return std::max(existingLogicalTolerance, 22. * 100. / std::max(1, zoom));
+	}
+
 	struct Rect {
 		double left;
 		double top;

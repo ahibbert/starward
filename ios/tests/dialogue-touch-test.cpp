@@ -9,6 +9,15 @@ using DialogueTouch::Target;
 
 int main()
 {
+	const double oldTutorialTolerance = 15.;
+	const double tutorialHitTolerance = DialogueTouch::MinimumHitTolerance(oldTutorialTolerance, 80);
+	assert(20. > oldTutorialTolerance * .8); // a 20-point offset missed the original tutorial target
+	assert(20. < tutorialHitTolerance * .8); // the same offset is inside the expanded target
+	assert(22.1 > DialogueTouch::MinimumHitTolerance(oldTutorialTolerance, 80) * .8);
+	assert(22.1 > DialogueTouch::MinimumHitTolerance(oldTutorialTolerance, 100));
+	assert(DialogueTouch::MinimumHitTolerance(40., 80) == 40.);
+	assert(DialogueTouch::MinimumHitTolerance(40., 100) == 40.);
+	assert(DialogueTouch::MinimumHitTolerance(15., 100) == 22.);
 	for(int zoom : {50, 80, 100, 125, 200})
 	{
 		const double hitHeight = std::ceil(44. * 100. / zoom);

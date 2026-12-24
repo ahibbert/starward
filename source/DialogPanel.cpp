@@ -26,6 +26,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "text/FontSet.h"
 #include "GameData.h"
 #include "GameWindow.h"
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+#include "ios/DialogueTouch.h"
+#endif
 #include "MapDetailPanel.h"
 #include "PlayerInfo.h"
 #include "Point.h"
@@ -550,6 +553,13 @@ bool DialogPanel::Click(int x, int y, MouseButton button, int clicks)
 	const Sprite *sprite = SpriteSet::Get("ui/dialog cancel");
 	double toleranceX = (sprite->Width() - BUTTON_HORIZONTAL_MARGIN) / 2.;
 	double toleranceY = (sprite->Height() - BUTTON_VERTICAL_MARGIN) / 2.;
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	if(numButtons == 1 && !isMission && !AcceptsInput())
+	{
+		toleranceX = DialogueTouch::MinimumHitTolerance(toleranceX, Screen::Zoom());
+		toleranceY = DialogueTouch::MinimumHitTolerance(toleranceY, Screen::Zoom());
+	}
+#endif
 
 	Point ok = clickPos - okPos;
 	if(fabs(ok.X()) < toleranceX && fabs(ok.Y()) < toleranceY)
