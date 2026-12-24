@@ -2,6 +2,8 @@
 from pathlib import Path
 import hashlib
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -62,9 +64,42 @@ class ReplaySessionCheck(unittest.TestCase):
         self.manifest_path.write_text(json.dumps({"run_id": RUN, "script": self.script_path.name,
             "sha256": hashlib.sha256(content).hexdigest()}), encoding="utf-8")
 
-    def run_trace(self, trace: str | None = None):
+    def run_trace(self, trace: str | None = None, **options):
         self.log_path.write_text(trace if trace is not None else protocol_trace(self.script_path.read_bytes()), encoding="utf-8")
-        return check(self.log_path, self.manifest_path, EXPECTED, True)
+        return check(self.log_path, self.manifest_path, EXPECTED, True, **options)
+
+    @staticmethod
+    def fixture_record(phase, *, run=RUN, fixture="intro", system=None, planet=None,
+                       active=None, done=None, pooled=None, flagship=None, payment="auto"):
+        defaults = {
+            "accept": ("Rutilicus", "New Boston", 1, 0, 1, 0),
+            "resume": ("Rutilicus", "New Boston", 1, 0, 1, 0),
+            "takeoff": ("Rutilicus", "New Boston", 1, 0, 0, 1),
+            "land": ("Arcturus", "New Greenland", 1, 0, 1, 0),
+            "complete": ("Arcturus", "New Greenland", 0, 1, 0, 0),
+        }
+        values = defaults[phase]
+        system = values[0] if system is None else system
+        planet = values[1] if planet is None else planet
+        active = values[2] if active is None else active
+        done = values[3] if done is None else done
+        pooled = values[4] if pooled is None else pooled
+        flagship = values[5] if flagship is None else flagship
+        suffix = (" action_success=1 before=474994 after=484994 delta=10000" if phase == "complete" else "") \
+            if payment == "auto" else (payment or "")
+        credits = {"accept": 480000, "resume": 480000, "takeoff": 480000,
+                   "land": 474994, "complete": 484994}[phase]
+        return (f"elapsed_ms=2200 fixture-state run={run} fixture={fixture} phase={phase} system={system} "
+                f"planet={planet} active={active} done={done} pooled_passengers={pooled} "
+                f"flagship_passengers={flagship} credits={credits}{suffix}\n")
+
+    def intro_trace(self, *, fixture="intro", resumed=False, partial=False, records=None):
+        phases = (["resume"] if resumed else ["accept"]) + ["takeoff"]
+        if not partial:
+            phases += ["land", "complete"]
+        if records is None:
+            records = "".join(self.fixture_record(phase, fixture=fixture) for phase in phases)
+        return protocol_trace(self.script_path.read_bytes()) + records
 
     def test_protocol_faithful_synthetic_trace_passes(self):
         self.log_path.write_text(TRACE.read_text(encoding="utf-8"), encoding="utf-8")
@@ -177,6 +212,69 @@ class ReplaySessionCheck(unittest.TestCase):
         self.assertTrue(self.run_trace(trace.replace("legacy-UI phase=handled", "MobileTouch phase=up", 1)))
         self.assertTrue(self.run_trace(trace.replace("push seq=1", "TEMP", 1).replace(
             "dequeue seq=1", "push seq=1", 1).replace("TEMP", "dequeue seq=1", 1)))
+
+    def test_intro_fresh_resumed_partial_and_repeat(self):
+        self.assertEqual(self.run_trace(self.intro_trace(), intro="intro"), [])
+        self.assertEqual(self.run_trace(self.intro_trace(fixture="repeat"), intro="repeat"), [])
+        self.assertEqual(self.run_trace(self.intro_trace(resumed=True), intro="intro", resumed=True), [])
+        self.assertEqual(self.run_trace(self.intro_trace(partial=True), intro="intro", through_takeoff=True), [])
+        self.assertTrue(self.run_trace(self.intro_trace(resumed=True), intro="intro"))
+        self.assertTrue(self.run_trace(self.intro_trace(), intro="intro", resumed=True))
+
+    def test_intro_strict_identity_order_location_state_counts_and_record_shape(self):
+        good = self.intro_trace()
+        changed = good.replace("fixture-state run=" + RUN, "fixture-state run=" + "f" * 32, 1)
+        self.assertIn("run token", " ".join(self.run_trace(changed, intro="intro")))
+        self.assertIn("pilot", " ".join(self.run_trace(self.intro_trace(fixture="repeat"), intro="intro")))
+        wrong_location = good.replace("system=Rutilicus planet=New Boston", "system=Wrong planet=Wrong", 1)
+        self.assertIn("location mismatch", " ".join(self.run_trace(wrong_location, intro="intro")))
+        wrong_counts = good.replace("pooled_passengers=0 flagship_passengers=1", "pooled_passengers=1 flagship_passengers=0", 1)
+        self.assertIn("passenger counts", " ".join(self.run_trace(wrong_counts, intro="intro")))
+        self.assertIn("malformed", " ".join(self.run_trace(good.replace("phase=land", "phase=land unexpected=1"), intro="intro")))
+        self.assertIn("record count", " ".join(self.run_trace(good + self.fixture_record("land"), intro="intro")))
+        stale = self.fixture_record("complete", run="f" * 32) + good
+        self.assertEqual(self.run_trace(stale, intro="intro"), [])
+
+    def test_intro_requires_landing_and_successful_consistent_single_payment(self):
+        phases = ["accept", "takeoff", "land", "complete"]
+        no_landing = "".join(self.fixture_record(phase) for phase in ("accept", "takeoff", "complete"))
+        self.assertIn("record count", " ".join(self.run_trace(self.intro_trace(records=no_landing), intro="intro")))
+        for payment in (
+                None,
+                " action_success=0 before=474994 after=484994 delta=10000",
+                " action_success=1 before=474994 after=494994 delta=20000",
+                " action_success=1 before=474994 after=484994 delta=0",
+                " action_success=1 before=474994 after=484994 delta=20000"):
+            records = "".join(self.fixture_record(phase, payment=payment if phase == "complete" else None)
+                              for phase in phases)
+            self.assertIn("payment", " ".join(self.run_trace(self.intro_trace(records=records), intro="intro")))
+        self.assertIn("script/session error", " ".join(self.run_trace(
+            self.intro_trace() + "elapsed_ms=2200 session-error aborted\n", intro="intro")))
+
+    def test_intro_rejects_quoted_receipts_and_unrelated_balances(self):
+        good = self.intro_trace()
+        self.assertTrue(self.run_trace(good.replace(" fixture-state ", " debug fixture-state "), intro="intro"))
+        shifted = good.replace("before=474994 after=484994", "before=574994 after=584994").replace(
+            "credits=484994 action_success=", "credits=584994 action_success=")
+        self.assertIn("payment", " ".join(self.run_trace(shifted, intro="intro")))
+        self.assertTrue(self.run_trace(good, resumed=True))
+        self.assertTrue(self.run_trace(good, through_takeoff=True))
+        self.assertTrue(self.run_trace(good.replace("phase=land", "phase=takeoff"), intro="intro"))
+        self.assertTrue(self.run_trace(good + self.fixture_record("complete"), intro="intro"))
+
+    def test_intro_keeps_existing_input_errors(self):
+        trace = self.intro_trace().replace("elapsed_ms=2001 panel-stack",
+            "elapsed_ms=2000 external-input type=1024\nelapsed_ms=2001 panel-stack")
+        errors = self.run_trace(trace, intro="intro")
+        self.assertIn("unsolicited", " ".join(errors))
+
+    def test_intro_modifiers_require_intro_option(self):
+        self.log_path.write_text(protocol_trace(self.script_path.read_bytes()), encoding="utf-8")
+        result = subprocess.run([sys.executable, str(ROOT / "ios/replay/check_session.py"),
+            str(self.log_path), str(self.manifest_path), "--touch-only", "--expect", "game:MainPanel",
+            "--through-takeoff"], capture_output=True, text=True, check=False)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("require --intro", result.stderr)
 
     def test_correlated_release_requires_exact_down_and_owner_change(self):
         script = b"at 10 tap .2 .4 80 7\n"

@@ -75,7 +75,8 @@ def expected_schedule(script: bytes) -> list[tuple[int, str]]:
     return [(at, payload) for at, _, payload in sorted(schedule)]
 
 
-def check(log_path: Path, manifest_path: Path, expected: list[str], touch_only: bool) -> list[str]:
+def check(log_path: Path, manifest_path: Path, expected: list[str], touch_only: bool,
+          intro: str | None = None, resumed: bool = False, through_takeoff: bool = False) -> list[str]:
     errors: list[str] = []
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     script_path = manifest_path.parent / manifest["script"]
@@ -288,6 +289,64 @@ def check(log_path: Path, manifest_path: Path, expected: list[str], touch_only: 
             errors.append(f"expected ordered panel transition not found: {milestone}")
             break
         cursor = found + 1
+    if intro is None and (resumed or through_takeoff):
+        errors.append("Intro modifiers require a named fixture")
+    if intro is not None:
+        errors.extend(check_intro_session(session, run_id, intro, resumed, through_takeoff))
+    return errors
+
+
+def check_intro_session(session: list[str], run_id: str, fixture: str,
+                        resumed: bool, through_takeoff: bool) -> list[str]:
+    errors: list[str] = []
+    records = [line for line in session if "fixture-state" in line]
+    start_phase = "resume" if resumed else "accept"
+    phases = [start_phase, "takeoff"] if through_takeoff else [start_phase, "takeoff", "land", "complete"]
+    if len(records) != len(phases):
+        errors.append(f"Intro {'partial' if through_takeoff else 'full'} evidence has unexpected record count")
+    parsed = []
+    pattern = re.compile(
+        r"elapsed_ms=\d+ fixture-state run=(\S+) fixture=(intro|repeat) phase=(\S+) system=(.*?) planet=(.*?) "
+        r"active=(-?\d+) done=(-?\d+) pooled_passengers=(-?\d+) flagship_passengers=(-?\d+) credits=(-?\d+)"
+        r"(?: action_success=(-?\d+) before=(-?\d+) after=(-?\d+) delta=(-?\d+))?\s*$")
+    for line in records:
+        match = pattern.fullmatch(line)
+        if not match:
+            errors.append("malformed Intro fixture-state record")
+            continue
+        record = match.groups()
+        if record[0] != run_id:
+            errors.append("Intro fixture-state run token does not match manifest")
+        if record[1] != fixture:
+            errors.append("Intro fixture-state pilot does not match --intro")
+        parsed.append(record)
+    if len(parsed) != len(phases):
+        return errors
+    actual_phases = [record[2] for record in parsed]
+    if actual_phases != phases:
+        errors.append("Intro fixture-state phases are missing, duplicated, or out of order")
+    locations = [("Rutilicus", "New Boston"), ("Rutilicus", "New Boston"),
+                 ("Arcturus", "New Greenland"), ("Arcturus", "New Greenland")]
+    passenger_counts = [("1", "0"), ("0", "1"), ("1", "0"), ("0", "0")]
+    states = [("1", "0"), ("1", "0"), ("1", "0"), ("0", "1")]
+    for phase_index, record in enumerate(parsed):
+        if (record[3], record[4]) != locations[phase_index]:
+            errors.append(f"Intro {record[2]} location mismatch")
+        if (record[7], record[8]) != passenger_counts[phase_index]:
+            errors.append(f"Intro {record[2]} passenger counts mismatch")
+        if (record[5], record[6]) != states[phase_index]:
+            errors.append(f"Intro {record[2]} active/done state mismatch")
+        payment = record[10:14]
+        if record[2] == "complete":
+            if any(value is None for value in payment):
+                errors.append("Intro completion payment fields are missing")
+            else:
+                action, before, after, delta = map(int, payment)
+                if (action != 1 or delta != 10000 or after - before != 10000
+                        or int(record[9]) != after or int(parsed[2][9]) != before):
+                    errors.append("Intro completion payment is unsuccessful or inconsistent")
+        elif any(value is not None for value in payment):
+            errors.append(f"Intro {record[2]} has unexpected payment fields")
     return errors
 
 
@@ -297,15 +356,27 @@ def main() -> int:
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--expect", action="append", default=[], metavar="CHANNEL:TOP[@DOWN_SEQ]")
     parser.add_argument("--touch-only", action="store_true")
+    parser.add_argument("--intro", choices=("intro", "repeat"))
+    parser.add_argument("--resumed", action="store_true")
+    parser.add_argument("--through-takeoff", action="store_true")
     args = parser.parse_args()
     if not args.touch_only or not args.expect:
         parser.error("--touch-only and at least one --expect are required")
-    errors = check(args.log, args.manifest, args.expect, args.touch_only)
+    if (args.resumed or args.through_takeoff) and not args.intro:
+        parser.error("--resumed and --through-takeoff require --intro")
+    errors = check(args.log, args.manifest, args.expect, args.touch_only,
+        args.intro, args.resumed, args.through_takeoff)
     if errors:
         for error in errors:
             print(f"FAIL: {error}", file=sys.stderr)
         return 1
-    print("PASS: newest replay session reconciles with manifest")
+    if args.intro and args.through_takeoff:
+        print(f"PASS: partial Intro {args.intro} evidence through takeoff reconciles with input")
+    elif args.intro:
+        label = "resumed" if args.resumed else "fresh"
+        print(f"PASS: full {label} Intro {args.intro} trip reconciles with input")
+    else:
+        print("PASS: input-only newest replay session reconciles with manifest")
     return 0
 
 

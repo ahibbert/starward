@@ -103,3 +103,9 @@ It must produce no matches. The option-off build does not compile the driver or 
 ### Host producer test
 
 Build ios/tests/replay-producer.cpp and source/ReplayDriver.cpp with STARWARD_REPLAY_TOOLS, SDL2 and the host engine library. Run python3 -B ios/tests/check_replay_driver.py /absolute/path/to/the/test-binary from the repository. The dummy video driver provides a real hidden SDL window and event queue. The dispatch sink is synthetic, so the test checks script and event fidelity only. For an intentional cancellation the manifest must declare the exact sequence and reason in an allowed_ignored object, e.g. {"5":"missing-capture"}. Normal runs allow none.
+
+### Optional Intro fixture verification
+
+The normal checker remains input-only. To bind replay input evidence to the fixture receipts in the newest session, add `--intro intro` or `--intro repeat`. Full runs require ordered `accept`, `takeoff`, `land`, and paid `complete` records. Use `--resumed` only when the run begins from a previously accepted Intro and therefore starts with `resume`. `--through-takeoff` is an explicitly partial check that requires only the first two records. Both modifiers require `--intro`.
+
+For example, append `--intro intro` to the normal `check_session.py` command for a fresh Intro trip, or `--intro intro --resumed` for a resumed trip. For the isolated fare, the balance at landing must match the recorded prepayment balance. Completion requires a successful action, a 10,000-credit increase and a matching final balance. Verify save and reload independently. A background event cancels the script for that launch, including pending contacts. Start a new run after returning to the foreground.
