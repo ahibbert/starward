@@ -51,6 +51,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Trade.h"
 #include "text/Truncate.h"
 #include "UI.h"
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+#include "ios/FlightLayout.h"
+#endif
 
 #include <algorithm>
 #include <cmath>
@@ -62,6 +65,14 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 using namespace std;
 
 namespace {
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	bool NeedsConstrainedDescription(double legacyLeft)
+	{
+		return Mobile::NeedsDetailDescriptionFit(legacyLeft - Screen::Left(),
+			Screen::RawHeight(), Screen::Zoom() / 100.);
+	}
+#endif
+
 	// Commodity comparison arrow min/max sizes
 	const double MIN_ARROW = 4;
 	const double MAX_ARROW = 14;
@@ -541,8 +552,21 @@ void MapDetailPanel::ResizeTextArea()
 	const Interface *mapInterface = GameData::Interfaces().Get("map detail panel");
 	descriptionXOffset = mapInterface->GetValue("description x offset");
 	int descriptionWidth = mapInterface->GetValue("description width");
+	const double legacyLeft = Screen::Right() - descriptionXOffset - descriptionWidth;
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	if(!isSimplified && NeedsConstrainedDescription(legacyLeft))
+	{
+		const double zoom = Screen::Zoom() / 100.;
+		const Mobile::Box bounds = Mobile::ConstrainedDetailDescription(Screen::RawWidth(), Screen::RawHeight(), zoom);
+		const double padding = 4. / zoom;
+		description->SetRect(Rectangle::FromCorner(
+			Point(Screen::Left() + bounds.x / zoom + padding, Screen::Top() + bounds.y / zoom + padding),
+			Point(bounds.w / zoom - 2. * padding, bounds.h / zoom - 2. * padding)));
+		return;
+	}
+#endif
 	description->SetRect(Rectangle::FromCorner(
-		Point(Screen::Right() - descriptionXOffset - descriptionWidth, Screen::Top() + 50.),
+		Point(legacyLeft, Screen::Top() + 50.),
 		Point(descriptionWidth - 20, mapInterface->GetValue("description height"))
 	));
 }
@@ -801,10 +825,25 @@ void MapDetailPanel::DrawInfo()
 	if(selectedPlanet && !selectedPlanet->Description().IsEmptyFor()
 			&& player.HasVisited(*selectedPlanet) && !selectedPlanet->IsWormhole())
 	{
-		const Sprite *panelSprite = SpriteSet::Get("ui/description panel");
-		Point pos(Screen::Right() - descriptionXOffset - .5f * panelSprite->Width(),
-			Screen::Top() + 30. + .5f * panelSprite->Height());
-		SpriteShader::Draw(panelSprite, pos);
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+		const double legacyLeft = Screen::Right() - descriptionXOffset
+			- mapInterface->GetValue("description width");
+		if(!isSimplified && NeedsConstrainedDescription(legacyLeft))
+		{
+			const double zoom = Screen::Zoom() / 100.;
+			const Mobile::Box bounds = Mobile::ConstrainedDetailDescription(Screen::RawWidth(), Screen::RawHeight(), zoom);
+			FillShader::Fill(Rectangle::FromCorner(
+				Point(Screen::Left() + bounds.x / zoom, Screen::Top() + bounds.y / zoom),
+				Point(bounds.w / zoom, bounds.h / zoom)), back);
+		}
+		else
+#endif
+		{
+			const Sprite *panelSprite = SpriteSet::Get("ui/description panel");
+			Point pos(Screen::Right() - descriptionXOffset - .5f * panelSprite->Width(),
+				Screen::Top() + 30. + .5f * panelSprite->Height());
+			SpriteShader::Draw(panelSprite, pos);
+		}
 
 		description->SetText(selectedPlanet->Description().ToString());
 		if(!descriptionVisible)

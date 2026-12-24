@@ -99,6 +99,32 @@ static void CheckDetailMap(double w, double h, double zoom)
 		assert(Intersects(oldLegend, oldGrid)); // regression: previous 832x420 collision
 }
 
+static void CheckDescription(double w, double h, double zoom)
+{
+	const double legacyLeft = w / zoom - 740.;
+	const bool fit = Mobile::NeedsDetailDescriptionFit(legacyLeft, h, zoom);
+	const Box original{legacyLeft * zoom, 50. * zoom, 480. * zoom, 240. * zoom};
+	const Box bounds = fit ? Mobile::ConstrainedDetailDescription(w, h, zoom) : original;
+	assert(bounds.w > 8. && bounds.h > 8.);
+	const double right = w - 260. * zoom;
+	assert(bounds.x >= 245. * zoom - .001);
+	assert(bounds.x + bounds.w <= right + .001);
+	assert(bounds.y >= 50. * zoom - .001);
+	assert(bounds.y + bounds.h <= std::min(290. * zoom, h - 100.) + .001);
+	assert(bounds.x >= 0. && bounds.y >= 0. && bounds.x + bounds.w <= w && bounds.y + bounds.h <= h);
+	for(int i = 0; i < 9; ++i)
+		assert(!Intersects(bounds, Mobile::CompactDetailMapButtons(h, zoom)
+			? Mobile::CompactDetailMapButton(w, h, zoom, i) : Mobile::MapButton(w, h, false, i)));
+	if(w == 568. && h == 320. && zoom == .8)
+	{
+		const Box old = original;
+		const Box firstButton = Mobile::CompactDetailMapButton(w, h, zoom, 0);
+		assert(old.x < 0.);
+		assert(old.y + old.h > firstButton.y);
+		assert(Intersects(old, firstButton));
+	}
+}
+
 int main()
 {
 	for(auto size : {std::pair{568, 320}, {667, 375}, {724, 354}, {832, 420}, {1024, 744}, {1180, 796}})
@@ -113,7 +139,18 @@ int main()
 			for(int zoom = 8; zoom <= maxZoom; ++zoom)
 				CheckDetailMap(width, height, zoom / 10.);
 		}
+	for(int width = 568; width <= 1400; width += 8)
+		for(int height = 320; height <= 1050 && height <= width; height += 10)
+		{
+			const int maxZoom = std::max(8, std::min(width / 100, height / 50));
+			for(int zoom = 8; zoom <= maxZoom; ++zoom)
+				CheckDescription(width, height, zoom / 10.);
+		}
 	CheckDetailMap(568., 320., .8);
 	CheckDetailMap(832., 420., .8);
+	CheckDescription(568., 320., .8);
+	CheckDescription(832., 320., .8);
+	assert(Mobile::NeedsDetailDescriptionFit(300., 320., .8));
+	assert(!Mobile::NeedsDetailDescriptionFit(300., 420., .8));
 	std::cout << "Flight layout passed for six target sizes and a landscape size sweep.\n";
 }

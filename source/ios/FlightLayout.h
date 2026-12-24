@@ -51,6 +51,22 @@ namespace Mobile {
 			height - (row == 0 ? 96. : 48.), buttonWidth, 44.};
 	}
 
+	// On a short, wide screen the left edge fits but the last lines can
+	// still sit under the two rows of detail controls.
+	inline bool NeedsDetailDescriptionFit(double logicalLeft, double height, double zoom)
+	{
+		return logicalLeft < 245. || 290. * zoom > height - 100.;
+	}
+
+	inline Box ConstrainedDetailDescription(double width, double height, double zoom)
+	{
+		const double left = std::max(245. * zoom, width - 740. * zoom);
+		const double right = width - 260. * zoom;
+		const double top = 50. * zoom;
+		const double bottom = std::min(290. * zoom, height - 100.);
+		return {left, top, right - left, bottom - top};
+	}
+
 	inline Box MenuButton(double width, double height, int count, int index)
 	{
 		const double gap = 8.;
