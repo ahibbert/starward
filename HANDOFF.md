@@ -4,7 +4,7 @@
 - **Codex thread** — `01a2a47f-9eb7-7103-8248-49eb3769f026`
 - **Working directory** — `/Volumes/Mac-Development/MacMini/starward/src` (Git root inside the canonical `/Volumes/Mac-Development/MacMini/starward` tree)
 - **Branch** — `polish/m2-touch-20261224` on `github` (`ahibbert/starward`)
-- **Checkpoint** — 24 Dec 2026, 19:19 AEDT. The packaging fix preserves all three valid app variants byte for byte. The four-pair owner apps remain installed. Both devices required a passcode at the availability check. No owner verdict recorded.
+- **Checkpoint** — 24 Dec 2026, 19:21 AEDT. Waiting on external input. The iPhone was unreachable and the connected iPad required a passcode. Both owner playtest rows remain pending. Code and package checks are current through `e6181f866`. No reinstall is needed.
 
 ## Notes from Claude
 
@@ -71,6 +71,8 @@ The assembly script could still replace resources before discovering a missing s
 Evidence on the mini is in `../build/m2v2-rootfiles19/{before,after}.log` and `../artifacts/m2v2-startup19.AoKdWR/` (control, suite and bundle comparisons). The simulator queries did not respond. Only this session’s read-only queries were stopped. No shared service reset was attempted. The installed Starward SDL and audio archives are device builds, not simulator builds.
 
 ## Next work, in order
+
+**Resume when either input arrives.** An uninterrupted, unlocked device window allows the foreground tests below. If the full design arrives first, read it and the latest owner direction before starting the separately scoped onboarding work. The file was still absent from the shared checkout, the canonical project folder and the mini’s stated home path at this check. Keep the M2 decision separate.
 
 1. **Muse** — Supply the onboarding design as requested above. **Aydin** — Identify which device is available and unlocked for foreground testing, or record your own results. Do not interrupt active sessions.
 2. **Codex** — The iPhone restoration is done. Do not reinstall on the basis of the earlier warning. Verify the installed variant and isolated progress again before use. Confirm the intended pilot and save pairs before and after a relaunch. The four-pair owner build and later five-pair diagnostic package have different manifests. Never select pilots by row number.
