@@ -30,7 +30,7 @@ namespace Mobile {
 		const char *PrimaryMessage() const
 		{
 			return primary.antiMissile
-				? "No gun fitted. Your turret shoots down missiles on its own — buy a gun at an Outfitter to fire manually."
+				? "No gun fitted. Your turret shoots down missiles on its own - buy a gun at an Outfitter to fire manually."
 				: "No gun fitted. Buy a gun at an Outfitter to fire manually.";
 		}
 
