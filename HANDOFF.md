@@ -4,7 +4,7 @@
 - **Codex thread** — `01a2a47f-9eb7-7103-8248-49eb3769f026`
 - **Working directory** — `/Volumes/Mac-Development/MacMini/starward/src` (Git root inside the canonical `/Volumes/Mac-Development/MacMini/starward` tree)
 - **Branch** — `polish/m2-touch-20261224` on `github` (`ahibbert/starward`)
-- **Checkpoint** — 24 Dec 2026, 18:11 AEDT. The shared register and trial sheet now supersede earlier playtest guidance. Both devices have the four-pair unscripted M2 build. The iPhone was restored after Muse’s fire tests. No owner verdict is recorded.
+- **Checkpoint** — 24 Dec 2026, 18:16 AEDT. Both owner installations were rechecked against their receipts. The updated diagnostic runner rejected each one. Both devices have the four-pair unscripted M2 build. The iPhone was restored after Muse’s fire tests. No owner verdict is recorded.
 
 ## Notes from Claude
 
@@ -48,6 +48,13 @@ The old diagnostic driver issued the same tap on both launches with one saved sc
 - The real SDL producer passed seven prior scenarios, four missing or invalid argument cases and two retained-file relaunches. See `../build/m2v2-consent16/test.log`. All 28 Python tests passed, including the launcher stub for successful forwarding and failure of either file transfer.
 - Both arm64 iOS 15 variants built. The clean binary is byte-identical to the previous clean build and excluded all replay symbols and validation fixtures. The diagnostic executable SHA-256 is `89f0a53b1c9651f43b04ed9c10d306df55141d1a9da889963ed69a936076c7a7`. Both had 7,397 matching runtime files. All ten generated diagnostic fixture files matched by size and hash. See `../artifacts/m2v2-relaunch15.mK3AxK/`.
 - Assemble the five-pair validation package from engine-generated fixtures such as `../build/host-fixture-engine/fireproof-fixtures-config-2/` after checking the generation receipt. The checked-in examples alone lack four v2 pairs. Assembly correctly refused that incomplete input.
+
+### Preventing wrong-app launches · 18:16 AEDT
+
+The [replay runner](ios/replay/README.md) previously used the shared bundle ID and a default phone. It could launch an unscripted app, including one that opens the live store. New diagnostic assemblies reserve `CFBundleVersion 0.11.4d17` only for binaries with all four replay markers and the launch guard. Use an explicit device. The runner now checks the installed diagnostic version before copying, pins the resolved device, and rechecks version, device and installation URL before launch. Keep the device exclusive. A variant marker does not prove exact source or prevent a concurrent reinstall.
+
+- All 29 Python tests passed, including failed transfers and rejected device or app changes. Actual arm64 packaging refused the older replay driver. The current replay packaged successfully. Shipping and owner plists and executables were unchanged and all three runtime manifests matched. See `../build/m2v2-preflight18/integration.log` and `../artifacts/m2v2-variant17.rOztLN/checks.txt`.
+- Read-only installed-app queries on both devices matched the owner receipts. Both were correctly rejected by the new replay check. Both devices required a passcode. Nothing was installed, copied to either device or launched. The positive path on a newly signed diagnostic install still needs hardware confirmation. Use the new diagnostic package only, with its own receipt. Do not reuse an older replay signing script with pinned hashes.
 
 ## Next work, in order
 

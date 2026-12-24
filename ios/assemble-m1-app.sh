@@ -7,6 +7,29 @@ case "$APP" in
   *) echo "APP must point to an existing absolute .app directory" >&2; exit 2 ;;
 esac
 python3 "$ROOT/ios/verify_device_binary.py" "$APP/endless-sky" "$ROOT/ios/EndlessSky-Info.plist"
+# Reject ambiguous binaries before replacing any bundled resources.
+variant=$(python3 - "$APP" <<'PY'
+from pathlib import Path
+import subprocess, sys
+app = Path(sys.argv[1])
+binary = app / "endless-sky"
+markers = (b"starward-replay-v2", b"replay-script.txt", b"replay-run-id.txt",
+           b"session-start protocol=2")
+data = binary.read_bytes()
+present = [marker in data for marker in markers]
+if any(present) and not all(present):
+    raise SystemExit("partial replay markers; refusing app assembly")
+diagnostic = all(present)
+if diagnostic:
+    try:
+        symbols = subprocess.run(["nm", str(binary)], check=True, capture_output=True, text=True).stdout
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise SystemExit(f"cannot verify replay launch support: {error}")
+    if "12ReplayDriver15ConfigureLaunch" not in symbols:
+        raise SystemExit("replay markers lack ConfigureLaunch launch-support symbol")
+print("replay" if diagnostic else "standard")
+PY
+)
 # Only explicitly requested validation builds receive disposable profiles.
 # Check every input before touching an existing assembled bundle.
 fixtures=${STARWARD_M2_FIXTURE_DIR:-}
@@ -37,6 +60,17 @@ if [ -n "$fixtures" ]; then
   done
 fi
 cp "$ROOT/ios/EndlessSky-Info.plist" "$APP/Info.plist"
+if [ "$variant" = replay ]; then
+  python3 - "$APP/Info.plist" <<'PY'
+import plistlib, sys
+from pathlib import Path
+path = Path(sys.argv[1])
+info = plistlib.loads(path.read_bytes())
+info["CFBundleVersion"] = "0.11.4d17"
+path.write_bytes(plistlib.dumps(info, sort_keys=False))
+PY
+fi
+echo "APP_VARIANT=$variant"
 python3 - "$ROOT" "$APP" <<'PY'
 from pathlib import Path
 import hashlib,sys

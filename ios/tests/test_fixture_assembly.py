@@ -1,6 +1,7 @@
 """Exercise the shipping shell script on a temporary miniature app; no live profiles."""
 from pathlib import Path
 import os
+import plistlib
 import shutil
 import struct
 import subprocess
@@ -39,7 +40,7 @@ class FixturePackaging(unittest.TestCase):
         (self.gate / "recent.txt").write_text("private")
 
     def assemble(self, gate=False):
-        env = dict(os.environ, APP=str(self.app))
+        env = dict(os.environ, APP=str(self.app), PATH=str(self.root / "bin") + os.pathsep + os.environ["PATH"])
         env.pop("STARWARD_M2_FIXTURE_DIR", None)
         if gate:
             env["STARWARD_M2_FIXTURE_DIR"] = str(self.gate)
@@ -98,6 +99,37 @@ class FixturePackaging(unittest.TestCase):
         self.assertNotEqual(self.assemble(True).returncode, 0)
         self.assertEqual(list(self.app.iterdir()), [self.executable])
         self.assertEqual(self.executable.read_bytes(), self.header + struct.pack("<6I", 0x32, 24, 2, 15 << 16, 0, 0))
+
+    def test_only_complete_replay_build_is_stamped(self):
+        binary = self.root / "bin/nm"
+        binary.parent.mkdir()
+        binary.write_text("#!/bin/sh\necho __ZN12ReplayDriver15ConfigureLaunchEiPKPc\n")
+        binary.chmod(0o700)
+        info = self.root / "ios/EndlessSky-Info.plist"
+        baseline = plistlib.loads(info.read_bytes())
+        for gate in (False, True):
+            self.assertEqual(self.assemble(gate).returncode, 0)
+            self.assertEqual((self.app / "Info.plist").read_bytes(), info.read_bytes())
+        sentinel = self.app / "data/keep"
+        sentinel.write_text("unchanged")
+        markers = (b"starward-replay-v2", b"replay-script.txt", b"replay-run-id.txt",
+                   b"session-start protocol=2")
+        self.executable.write_bytes(self.executable.read_bytes() + b" ".join(markers))
+        correct_symbol = binary.read_text()
+        binary.write_text("#!/bin/sh\necho _UnrelatedConfigureLaunch\n")
+        self.assertNotEqual(self.assemble().returncode, 0)
+        self.assertEqual(sentinel.read_text(), "unchanged")
+        self.assertEqual((self.app / "Info.plist").read_bytes(), info.read_bytes())
+        binary.write_text(correct_symbol)
+        result = self.assemble()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(plistlib.loads((self.app / "Info.plist").read_bytes())["CFBundleVersion"], "0.11.4d17")
+        self.executable.write_bytes(self.header + struct.pack("<6I", 0x32, 24, 2, 15 << 16, 0, 0)
+            + b" replay-script.txt")
+        result = self.assemble()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("partial replay markers", result.stderr)
+        self.assertEqual(baseline["CFBundleVersion"], "0.11.4-m1")
 
 
 if __name__ == "__main__":

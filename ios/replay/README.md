@@ -6,6 +6,8 @@ The driver starts after game data and the SDL window are initialized and just be
 
 Replay is armed only when the process launch includes exactly one valid `--starward-replay-run=<run-id>` argument matching the stored run ID. The runner supplies this explicit consent after copying the script snapshot and run token. Ordinary app launches, missing or malformed consent, duplicate flags, and mismatched IDs leave replay storage and normal input untouched. Keep this opt-in argument out of ordinary launches.
 
+The replay assembly script stamps an app as `CFBundleVersion=0.11.4d17` only when all four replay storage/session markers and the unstripped `ConfigureLaunch` symbol are present. Partial markers or missing launch support fail assembly. Clean and owner app plists retain the standard version. The runner requires an explicit `DEVICE`, checks the installed bundle version and installation URL before writing either replay file, and repeats the check before launch. It pins subsequent operations to the resolved device identifier and aborts on a failed, ambiguous, or changed app/device result. This guards against targeting another installed variant; it does not install or sign an app.
+
 When explicitly armed, the driver logs protocol version, run token, and exact script bytes in hexadecimal, then records the sorted expanded schedule, including generated tap/key releases. Each successful push is matched to the original event at SDL dequeue by exact payload and a run-specific negative touch ID. The iOS event path records delivery to `MobileTouch` or the legacy UI, or a reason for ignoring a dequeued event, before early exits. A terminal completion receipt is emitted only after all scheduled items have run and every pushed input is accounted for. Logs append to `replay-log.txt`; only the host evidence folder is fresh per run.
 
 Script times must be nondecreasing in source order. Down/move/up use normalized coordinates; IDs default to 1. Moves require an active down, duplicate downs remain schedulable for lost-release cases, reused IDs after release are supported, and a final held finger is intentional when the script omits its release. Keys synthesize SDL key down and up. Touch-only checking rejects them.
@@ -52,24 +54,14 @@ cmake --build build/ios-replay --target endless-sky -j4
 APP="$PWD/build/ios-replay/endless-sky.app" sh src/ios/assemble-m1-app.sh
 ```
 
-To use the existing GUI signing/install route, pass the bundle path to the existing LaunchAgent for that run. Its default remains `build/ios-engine-configure/endless-sky.app`. In a GUI login shell where `launchctl setenv` reaches the `gui/501` domain, use:
-
-```sh
-launchctl setenv APP "$PWD/build/ios-replay/endless-sky.app"
-launchctl kickstart -k gui/501/io.starward.sign
-# Wait for the sign/install log to report successful install and launch.
-launchctl unsetenv APP
-```
-
-If `launchctl setenv` is issued from a non-GUI bootstrap domain, temporarily add `APP` under the LaunchAgent's `EnvironmentVariables`, boot out and bootstrap that same `io.starward.sign` job, kickstart it, then restore the original plist and bootstrap it again. Do not leave the override in place after install.
-
-The iPhone is the default device. Set `DEVICE` to the iPad UDID to target the iPad instead.
+Use the established GUI signing route with the exact assembled replay package, explicit physical device and a new private install receipt. Never use the legacy default install target. For flight evidence, assemble with `STARWARD_M2_FIXTURE_DIR` pointing at the [generated five-pair store](../fixtures/README.md). Preserve the unscripted app for restoration. Confirm the device is free and unlocked, and serialize all signing, installation, testing and recovery on that device.
 
 ## Run and collect evidence
 
+Set `DEVICE` to the selected identifier. The runner checks the installed diagnostic version, pins the resolved device, then checks the same installation URL and version again before launch. A version identifies the variant only. Record the exact signed hash and installation receipt for the test separately. Avoid device activity during a run. Restore the unscripted fixture build before owner testing.
+
 ```sh
-src/ios/replay/run-replay.sh /path/to/script.txt panel-exit 50 4
-DEVICE=00008122-001848C43A9A801C src/ios/replay/run-replay.sh /path/to/script.txt ipad-panel-exit 50 4
+DEVICE="$SELECTED_DEVICE" src/ios/replay/run-replay.sh /path/to/script.txt panel-exit 50 4
 ```
 
 The runner copies the script to `Library/Application Support/starward-replay-v2/replay-script.txt` beside the `saves/` directory in the app data container, launches with console attached, captures screenshots at the requested interval, and pulls `Library/Application Support/starward-replay-v2/replay-log.txt`. Output goes to `artifacts/replay-<label>/` with `console.log`, numbered PNGs, and the pulled replay log. Keep these local artifacts out of commits.
