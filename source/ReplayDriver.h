@@ -27,6 +27,8 @@ class UI;
 class ReplayDriver final {
 public:
 	ReplayDriver();
+	~ReplayDriver();
+	static void RecordFixture(const std::string &state);
 	bool HasScript() const;
 	bool IsInterrupted() const;
 	static bool IsRawMouseEvent(const SDL_Event &event);

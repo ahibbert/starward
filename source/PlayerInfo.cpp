@@ -43,6 +43,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Preferences.h"
 #include "RaidFleet.h"
 #include "Random.h"
+#ifdef STARWARD_REPLAY_TOOLS
+#include "ReplayDriver.h"
+#endif
 #include "SavedGame.h"
 #include "ScanType.h"
 #include "Ship.h"
@@ -82,7 +85,7 @@ namespace {
 		const System *system = player.GetSystem();
 		const Planet *planet = player.GetPlanet();
 		const Ship *flagship = player.Flagship();
-		Logger::Log("replay-fixture fixture=" + fixture + " phase=" + phase
+		const string state = "fixture=" + fixture + " phase=" + phase
 			+ " system=" + (system ? system->TrueName() : string("none"))
 			+ " planet=" + (planet ? planet->TrueName() : string("none"))
 			+ " active=" + to_string(player.Conditions().Get("Intro [0]: active"))
@@ -90,7 +93,9 @@ namespace {
 			+ " pooled_passengers=" + to_string(player.Cargo().GetPassengers(&mission))
 			+ " flagship_passengers=" + to_string(flagship ? flagship->Cargo().GetPassengers(&mission) : 0)
 			+ " credits=" + to_string(player.Accounts().Credits())
-			+ (result.empty() ? "" : " " + result), Logger::Level::INFO);
+			+ (result.empty() ? "" : " " + result);
+		Logger::Log("replay-fixture " + state, Logger::Level::INFO);
+		ReplayDriver::RecordFixture(state);
 	}
 #endif
 
@@ -1837,6 +1842,12 @@ void PlayerInfo::Land(UI &ui)
 		Fine(ui);
 	// Ships that are landed with you on the planet should pool all their cargo together.
 	PoolCargo();
+#ifdef STARWARD_REPLAY_TOOLS
+	for(const Mission &mission : missions)
+		if(mission.TrueName() == "Intro [0]" && conditions.Get("Intro [0]: active") == 1
+			&& conditions.Get("Intro [0]: done") == 0 && cargo.GetPassengers(&mission) == 1)
+			LogIntroReplayReceipt(*this, mission, freshlyLoaded ? "resume" : "land");
+#endif
 	// Adjust cargo cost basis for any cargo lost due to a ship being destroyed.
 	for(const auto &it : lostCargo)
 		AdjustBasis(it.first, -(costBasis[it.first] * it.second) / (cargo.Get(it.first) + it.second));

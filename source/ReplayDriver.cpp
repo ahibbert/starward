@@ -26,6 +26,8 @@ Foundation, either version 3 of the License, or (at your option) any later versi
 using namespace std;
 
 namespace {
+thread_local ReplayDriver *activeFixtureDriver = nullptr;
+
 string ReplayPayload(const SDL_Event &event)
 {
 	if(event.type == SDL_FINGERDOWN || event.type == SDL_FINGERMOTION || event.type == SDL_FINGERUP)
@@ -95,6 +97,7 @@ ReplayDriver::ReplayDriver()
 	istringstream inputLines(script);
 	string line;
 	size_t lineNumber = 0;
+	bool validScript = true;
 	chrono::milliseconds lastInputAt{-1};
 	map<SDL_FingerID, chrono::milliseconds> tapRelease;
 	while(getline(inputLines, line))
@@ -237,6 +240,7 @@ ReplayDriver::ReplayDriver()
 		}
 		catch(const exception &error)
 		{
+			validScript = false;
 			Log("script-error line=" + to_string(lineNumber) + " detail=" + error.what());
 		}
 	}
@@ -255,9 +259,25 @@ ReplayDriver::ReplayDriver()
 	}
 	Log("script-loaded commands=" + to_string(commands.size()) + " clock=milliseconds-since-app-start");
 	scriptLoaded = true;
+	if(validScript)
+		activeFixtureDriver = this;
 #ifndef ES_USE_SDL3
 	DrainStartupMouseMotion();
 #endif
+}
+
+
+ReplayDriver::~ReplayDriver()
+{
+	if(activeFixtureDriver == this)
+		activeFixtureDriver = nullptr;
+}
+
+
+void ReplayDriver::RecordFixture(const string &state)
+{
+	if(activeFixtureDriver && activeFixtureDriver->scriptLoaded && !activeFixtureDriver->interrupted)
+		activeFixtureDriver->Log("fixture-state run=" + activeFixtureDriver->runId + " " + state);
 }
 
 
