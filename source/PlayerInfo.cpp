@@ -69,6 +69,31 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 using namespace std;
 
 namespace {
+#ifdef STARWARD_REPLAY_TOOLS
+	void LogIntroReplayReceipt(const PlayerInfo &player, const Mission &mission, const string &phase,
+		const string &result = {})
+	{
+		if(mission.TrueName() != "Intro [0]")
+			return;
+		const string identifier = player.Identifier();
+		if(identifier != "M2v2 Intro Pilot" && identifier != "M2v2 Intro Repeat")
+			return;
+		const string fixture = identifier == "M2v2 Intro Pilot" ? "intro" : "repeat";
+		const System *system = player.GetSystem();
+		const Planet *planet = player.GetPlanet();
+		const Ship *flagship = player.Flagship();
+		Logger::Log("replay-fixture fixture=" + fixture + " phase=" + phase
+			+ " system=" + (system ? system->TrueName() : string("none"))
+			+ " planet=" + (planet ? planet->TrueName() : string("none"))
+			+ " active=" + to_string(player.Conditions().Get("Intro [0]: active"))
+			+ " done=" + to_string(player.Conditions().Get("Intro [0]: done"))
+			+ " pooled_passengers=" + to_string(player.Cargo().GetPassengers(&mission))
+			+ " flagship_passengers=" + to_string(flagship ? flagship->Cargo().GetPassengers(&mission) : 0)
+			+ " credits=" + to_string(player.Accounts().Credits())
+			+ (result.empty() ? "" : " " + result), Logger::Level::INFO);
+	}
+#endif
+
 	// Move the flagship to the start of your list of ships. It does not make sense
 	// that the flagship would change if you are reunited with a different ship that
 	// was higher up the list.
@@ -2104,6 +2129,10 @@ bool PlayerInfo::TakeOff(UI &ui, const bool distributeCargo)
 	CalculateScanners();
 
 	this->previousPlanet = planet;
+#ifdef STARWARD_REPLAY_TOOLS
+	for(const Mission &mission : missions)
+		LogIntroReplayReceipt(*this, mission, "takeoff");
+#endif
 	return true;
 }
 
@@ -2819,6 +2848,9 @@ void PlayerInfo::MissionCallback(int response)
 		auto spliceIt = mission.IsUnique() ? missions.begin() : missions.end();
 		missions.splice(spliceIt, missionList, missionList.begin());
 		mission.Do(Mission::ACCEPT, *this);
+#ifdef STARWARD_REPLAY_TOOLS
+		LogIntroReplayReceipt(*this, mission, "accept");
+#endif
 		if(shouldAutosave)
 			Autosave();
 		// If this is a mission offered in-flight, expose a pointer to it
@@ -2865,10 +2897,22 @@ void PlayerInfo::RemoveMission(Mission::Trigger trigger, const Mission &mission,
 			// mission's "on fail" fails the mission itself.
 			doneMissions.splice(doneMissions.end(), missions, it);
 
+#ifdef STARWARD_REPLAY_TOOLS
+			const auto creditsBefore = accounts.Credits();
+			const bool actionSucceeded = it->Do(trigger, *this, &ui);
+			const auto creditsAfter = accounts.Credits();
+#else
 			it->Do(trigger, *this, &ui);
+#endif
 			cargo.RemoveMissionCargo(&mission);
 			for(shared_ptr<Ship> &ship : ships)
 				ship->Cargo().RemoveMissionCargo(&mission);
+#ifdef STARWARD_REPLAY_TOOLS
+			if(trigger == Mission::COMPLETE && mission.TrueName() == "Intro [0]")
+				LogIntroReplayReceipt(*this, mission, "complete",
+					"action_success=" + to_string(actionSucceeded) + " before=" + to_string(creditsBefore)
+					+ " after=" + to_string(creditsAfter) + " delta=" + to_string(creditsAfter - creditsBefore));
+#endif
 			return;
 		}
 }
