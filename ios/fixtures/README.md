@@ -15,7 +15,7 @@ pass an owner config directory. A failed run leaves diagnostic output in its new
 directory; use another fresh directory for the next run. No old fixtures are read,
 overwritten or removed.
 
-On success each of `saves/` and `pilots/` contains four files. Use
+On success each of `saves/` and `pilots/` contains five files. Use
 `M2v2 Intro Pilot` for the first passenger trip and `M2v2 Intro Repeat` for
 the second. Both use the stock Sparrow and keep separate progress. Confirm
 that each pilot is still at New Boston with the fare available before starting.
@@ -46,8 +46,10 @@ left after removing the beam laser. The Carrier keeps its stock armed
 secondary loadout and owns a compatible Dagger Fighter. Both combat flagships must
 have a mounted secondary with ammunition after reload.
 
-`ENGINE_RELOAD_OK` is printed for each pair and `M2V2_FIXTURES_OK` only after
-all four checks pass. Reload clears PlayerInfo and reads saved data; it is not a fresh
+`M2v2 Barge Negative` is generated with the stock Star Barge starter, preserving
+its stock Anti-Missile Turret as its only weapon. The generator validates that exact
+flagship and outfit after save and reload. `ENGINE_RELOAD_OK` is printed for each
+pair and `M2V2_FIXTURES_OK` only after all five checks pass. Reload clears PlayerInfo and reads saved data; it is not a fresh
 process. These are offered missions, not accepted passenger saves. Acceptance,
 arrival, single 10000-credit payment, actual missile firing/ammo decrement,
 takeoff bay loading, deploy/recall and physical-device touch acceptance remain

@@ -27,7 +27,7 @@ void Require(bool ok, const std::string &message)
 		throw std::runtime_error(message);
 }
 
-void Validate(PlayerInfo &player, const std::string &model, bool combat, bool carrier)
+void Validate(PlayerInfo &player, const std::string &model, bool combat, bool carrier, bool barge)
 {
 	Require(player.GetSystem() && player.GetSystem()->TrueName() == "Rutilicus"
 		&& player.GetPlanet() && player.GetPlanet()->TrueName() == "New Boston", "wrong start location");
@@ -66,6 +66,20 @@ void Validate(PlayerInfo &player, const std::string &model, bool combat, bool ca
 		}
 		Require(armed, "no mounted secondary with ammunition");
 	}
+	if(barge)
+	{
+		Require(flagship->TrueModelName() == "Star Barge", "negative fixture is not a Star Barge");
+		int installedWeapons = 0;
+		bool hasOnlyAntiMissileTurret = true;
+		for(const auto &mount : flagship->Weapons())
+			if(mount.GetOutfit())
+			{
+				++installedWeapons;
+				hasOnlyAntiMissileTurret &= mount.GetOutfit()->TrueName() == "Anti-Missile Turret";
+			}
+		Require(installedWeapons == 1 && hasOnlyAntiMissileTurret,
+			"Star Barge must retain only its stock Anti-Missile Turret weapon");
+	}
 	if(carrier)
 	{
 		const auto &fighter = player.Ships().back();
@@ -89,7 +103,8 @@ void Validate(PlayerInfo &player, const std::string &model, bool combat, bool ca
 }
 
 void MakeFixture(PlayerInfo &player, const DataNode &startNode, const std::string &first,
-	const std::string &last, const std::string &model, bool combat = false, bool carrier = false)
+	const std::string &last, const std::string &model, bool combat = false, bool carrier = false,
+	bool barge = false)
 {
 	StartConditions start(startNode, &GameData::GlobalConditions(), &player.Conditions());
 	start.FinishLoading();
@@ -119,7 +134,7 @@ void MakeFixture(PlayerInfo &player, const DataNode &startNode, const std::strin
 	// Gifted ships update their own cargo, but not the player's aggregate capacities.
 	// Refresh those before mission-offer checks, which depend on aggregate free bunks.
 	player.UpdateCargoCapacities();
-	Validate(player, model, combat, carrier);
+	Validate(player, model, combat, carrier, barge);
 	player.Save();
 	// Save() also creates a first-save spaceport snapshot. This directory was
 	// exclusively created above; discard only this redundant generated snapshot.
@@ -136,7 +151,7 @@ void MakeFixture(PlayerInfo &player, const DataNode &startNode, const std::strin
 	Require(std::filesystem::is_regular_file(save) && std::filesystem::is_regular_file(profile), "save/profile not written");
 	// Reload into the SAME object: GameData's condition expressions retain this store's address.
 	player.Load(save, pilot);
-	Validate(player, model, combat, carrier);
+	Validate(player, model, combat, carrier, barge);
 	std::cout << "ENGINE_RELOAD_OK pilot=" << player.Identifier() << " flagship=" << model
 		<< " intro=Intro[0] passengers=1 destination=NewGreenland secondary=" << combat
 		<< " owned_fighter=" << carrier << '\n';
@@ -169,8 +184,9 @@ int main(int argc, char **argv)
 		MakeFixture(player, *node, "M2v2 Sparrow", "Combat", "Sparrow", true);
 		MakeFixture(player, *node, "M2v2 Carrier", "Combat", "Carrier", true, true);
 		MakeFixture(player, *node, "M2v2 Intro", "Repeat", "Sparrow");
-		Require(Files::List(Files::Saves()).size() == 4 && Files::List(Files::Pilots()).size() == 4,
-			"expected exactly four save/profile pairs");
+		MakeFixture(player, *node, "M2v2 Barge", "Negative", "Star Barge", false, false, true);
+		Require(Files::List(Files::Saves()).size() == 5 && Files::List(Files::Pilots()).size() == 5,
+			"expected exactly five save/profile pairs");
 		std::cout << "M2V2_FIXTURES_OK\n";
 		return 0;
 	}

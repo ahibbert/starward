@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 IOS = Path(__file__).resolve().parents[1]
-PILOTS = ("M2v2 Intro Pilot", "M2v2 Sparrow Combat", "M2v2 Carrier Combat", "M2v2 Intro Repeat")
+PILOTS = ("M2v2 Intro Pilot", "M2v2 Sparrow Combat", "M2v2 Carrier Combat", "M2v2 Intro Repeat", "M2v2 Barge Negative")
 
 
 class FixturePackaging(unittest.TestCase):
@@ -63,7 +63,7 @@ class FixturePackaging(unittest.TestCase):
     def test_clean_reassembly_removes_gate_content(self):
         result = self.assemble(True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(len((self.app / "m2-fixtures-manifest.tsv").read_text().splitlines()), 9)
+        self.assertEqual(len((self.app / "m2-fixtures-manifest.tsv").read_text().splitlines()), 11)
         self.assertEqual({str(p.relative_to(self.app / "m2-fixtures")) for p in
             (self.app / "m2-fixtures").rglob("*") if p.is_file()},
             {f"{group}/{pilot}.txt" for group in ("pilots", "saves") for pilot in PILOTS})

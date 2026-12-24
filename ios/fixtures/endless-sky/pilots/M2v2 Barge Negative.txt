@@ -1,0 +1,4 @@
+conditions
+gamerules Default
+playtime 0
+"idle time" 0
