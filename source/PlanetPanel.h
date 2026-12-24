@@ -63,6 +63,7 @@ protected:
 
 private:
 	void TakeOffIfReady();
+	void OnFirstHourBriefingClosed(bool accepted);
 	void CheckWarningsAndTakeOff();
 	void WarningsDialogCallback(bool isOk);
 	void TakeOff(bool distributeCargo);
@@ -72,6 +73,8 @@ private:
 	PlayerInfo &player;
 	std::function<void()> callback = nullptr;
 	bool requestedLaunch = false;
+	bool firstHourOffer = false;
+	bool firstHourOfferRecorded = false;
 
 	const Planet &planet;
 	const System &system;

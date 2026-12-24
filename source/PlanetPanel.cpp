@@ -30,6 +30,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Application.h"
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
 #include "ios/LandingLayout.h"
+#include "ios/FirstHourBriefing.h"
 #include "image/Sprite.h"
 #include "shader/SpriteShader.h"
 #endif
@@ -43,6 +44,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "MissionPanel.h"
 #include "OutfitterPanel.h"
 #include "Planet.h"
+#include "PilotProfile.h"
 #include "PlayerInfo.h"
 #include "PlayerInfoPanel.h"
 #include "Port.h"
@@ -75,6 +77,8 @@ PlanetPanel::PlanetPanel(PlayerInfo &player, function<void()> callback)
 	bank = make_shared<BankPanel>(player);
 	spaceport = make_shared<SpaceportPanel>(player);
 	hiring = make_shared<HiringPanel>(player);
+	firstHourOffer = Mobile::ShouldOfferFirstHourBriefing(player.Conditions().Get("Intro [0]: offered"),
+		player.Pilot()->Conditions().Get(Mobile::FirstHourSeenCondition));
 
 	description = make_shared<TextArea>();
 	description->SetFont(FontSet::Get(Preferences::GetFontSize()));
@@ -97,6 +101,14 @@ PlanetPanel::PlanetPanel(PlayerInfo &player, function<void()> callback)
 PlanetPanel::~PlanetPanel()
 {
 	Audio::Resume();
+}
+
+
+
+void PlanetPanel::OnFirstHourBriefingClosed(bool)
+{
+	firstHourOffer = false;
+	Resize();
 }
 
 
@@ -294,6 +306,24 @@ void PlanetPanel::Draw()
 		string name = planet.DisplayName();
 		if(font.Width(name) <= layout.contentWidth * scale)
 			font.Draw(name, Point(-.5 * font.Width(name), Screen::Top() + (layout.TextTop() - 25.) * scale), Color(.95f));
+		if(firstHourOffer)
+		{
+			if(!firstHourOfferRecorded)
+			{
+				Mobile::RecordFirstHourBriefingOffered(player.Pilot()->Conditions(), [this] { player.Pilot()->Save(); });
+				firstHourOfferRecorded = true;
+			}
+			const string offer = "New captain? Tap for a 1-minute briefing";
+			const double offerWidth = min(layout.contentWidth * scale, font.Width(offer) + 24. * scale);
+			Rectangle offerBox = Rectangle::FromCorner(Point(-.5 * offerWidth,
+				Screen::Top() + (layout.TextTop() - 2.) * scale), Point(offerWidth, layout.row * scale));
+			FillShader::Fill(offerBox, Color(.06f, .2f, .26f, .94f));
+			font.Draw(offer, offerBox.Center() - .5 * Point(font.Width(offer), font.Height()), Color(.95f));
+			AddZone(offerBox, [this] {
+				GetUI().Push(DialogPanel::CallFunctionOnExit(this, &PlanetPanel::OnFirstHourBriefingClosed,
+					Mobile::FirstHourBriefingText()));
+			});
+		}
 		description->SetText(planet.Description().ToString());
 		return;
 	}
@@ -427,9 +457,11 @@ void PlanetPanel::Resize()
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
 	const Mobile::LandingLayout layout(Screen::RawWidth(), Screen::RawHeight());
 	const double scale = 100. / Screen::Zoom();
+	const double offerSpace = firstHourOffer ? layout.row + layout.gap : 0.;
 	description->SetRect(Rectangle::FromCorner(Point(-.5 * layout.contentWidth * scale,
-		Screen::Top() + layout.TextTop() * scale), Point(max(1., layout.contentWidth * scale),
-		max(1., (layout.height - layout.TextTop() - layout.margin) * scale))));
+		Screen::Top() + (layout.TextTop() + offerSpace) * scale),
+		Point(max(1., layout.contentWidth * scale),
+		max(1., (layout.height - layout.TextTop() - layout.margin - offerSpace) * scale))));
 #else
 	const Interface &planetInterface = *GameData::Interfaces().Get(
 		Screen::Width() < 1280 ? "planet (small screen)" : "planet");

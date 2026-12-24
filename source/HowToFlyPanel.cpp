@@ -3,8 +3,10 @@
 
 #include "Command.h"
 #include "Color.h"
+#include "DialogPanel.h"
 #include "Screen.h"
 #include "ios/FlightCanvas.h"
+#include "ios/FirstHourBriefing.h"
 #include "ios/HowToFlyContent.h"
 #include "text/Font.h"
 #include "text/FontSet.h"
@@ -51,7 +53,11 @@ void HowToFlyPanel::Draw()
 	const Color white(.92f, .96f, .98f);
 	const Color muted(.72f, .82f, .87f);
 
-	heading.Draw("How to Fly", Screen::TopLeft() + Point(20. * units, 12. * units), white);
+	heading.Draw("How to Fly", Screen::TopLeft() + Point(14. * units, 48. * units), white);
+	const Rectangle guide = Mobile::Rect({12., 8., 148., 34.});
+	FillShader::Fill(guide, Color(.06f, .2f, .26f, .95f));
+	font.Draw("First-hour guide", guide.Center() - Point(font.Width("First-hour guide") * .5, font.Height() * .5), white);
+	AddZone(guide, [this] { GetUI().Push(DialogPanel::Info(Mobile::FirstHourBriefingText())); });
 	const Mobile::FlightLayout layout(width, height);
 	for(const auto &button : layout.buttons)
 	{
