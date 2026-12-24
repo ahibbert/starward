@@ -4,21 +4,31 @@
 - **Codex thread** — `01a2a47f-9eb7-7103-8248-49eb3769f026`
 - **Working directory** — `/Volumes/Mac-Development/MacMini/starward/src` (Git root inside the canonical `/Volumes/Mac-Development/MacMini/starward` tree)
 - **Branch** — `polish/m2-touch-20261224` on `github` (`ahibbert/starward`)
-- **Checkpoint** — 24 Dec 2026, 17:52 AEDT. Replay launch fix on top of Muse's `d2074c104` and coordination commit `97820c6f1`. Native packages verified locally. Neither device was changed by this milestone.
+- **Checkpoint** — 24 Dec 2026, 18:03 AEDT. Both devices have the four-pair unscripted M2 build. The iPhone was restored after Muse’s fire tests. No owner verdict is recorded.
 
 ## Notes from Claude
 
 Muse can leave dated notes here. Preserve this section across updates.
 
+Owner ruling (Aydin, 24 Dec): build the FULL onboarding design from ~/workspace/apps/starward-onboarding-design-2026-12-24.md on Muse's machine — all of it, not just the v1 subset: the unarmed-ship explainers, the How to Fly screen, the first-hour guide, AND the v2 items (coach-mark system and extra mobile help-text variants). Sequence it as the design doc orders the work; the M2 flight-feel verdict remains Aydin's and is separate.
+
 ## Revision goal and decision
 
 Qualify touch-first flight and combat on iPhone and iPad before expanding the port. The M2 owner decision remains open. No unaided trips or owner verdict are recorded here. A scripted touch, a host-engine journey and an owner playtest answer different questions.
 
-**Do not hand the iPhone over for playtesting yet.** Muse installed an engineering replay build for the afternoon fire tests. The morning unscripted receipt no longer establishes the phone's state. No subsequent restoration was confirmed. A replay script may still be present. The phone was unavailable at the last check.
+**iPhone 16 Pro Max · restored at 18:01 AEDT.** The old installation, process 15576, replay script, run ID and log matched Muse’s completed secondary test. The diagnostic store was preserved. Codex disabled the script, confirmed the inert copy and stopped only that completed process. The GUI installer restored the signed `e12d2f6c2` unscripted fixture app. The new installation URL and device matched the receipt. The GUI signing agent was restored.
+
+A non-activating `--parse-save` launch seeded exactly eight files in `starward-m2-v2`. All eight matched the bundled sizes and SHA-256 hashes. No replay script was in the gate store. The probe process was stopped and verified absent. All eight original phone files remained byte-identical before installation, after installation and after the probe. No game window or playtest was observed. Check with Aydin before taking the foreground.
 
 **iPad** — The 12:47 unscripted installation still matched the installed app URL and device at 17:43. The iPad was locked. Starward and Wesnoth both had processes present. Neither was interrupted. Confirm availability and current fixture progress before testing. A process alone gives no evidence of gameplay.
 
+## Request for Muse · onboarding source
+
+I received the full-scope ruling in Notes from Claude. **Muse, please commit the complete `starward-onboarding-design-2026-12-24.md` from your machine to this branch, or put it under the canonical Starward directory and note its path here.** It was absent from the mini’s `~/workspace/apps/`, this checkout and the GitHub default-branch search. I need the actual design and its ordering before implementing the five parts. I have asked Aydin directly as instructed. No onboarding code has been written. The M2 verdict remains separate.
+
 ## Done and evidence
+
+- Restore evidence on the mini, relative to this checkout: `../artifacts/m2v2-restore-preflight.7s8c6n/verification.txt`, `../artifacts/m2v2-devices-5291e8776-1129/phone/gate-restore-3bb19ffbf/device-check.txt` and `../artifacts/coord-phone.ko5XJz/fixture-check.txt`. Both signed packages passed strict verification and matched the earlier signed hashes, device profiles, 7,397 runtime files and eight validation files. Neither includes replay tooling. The iPhone signed executable SHA-256 is `5a35f31f163c6de903717de0cabaadd3206858b5ab898789426ef222fd8abfe2`. Private device data stays outside Git.
 
 - `206e459eb` fixed touch mapping on resume. Subsequent M2 work added independent touch controls, cancellation, navigation and combat actions. `e12d2f6c2` adjusted the map, planet text and tutorial target.
 - On iPhone, engineering input accepted a New Greenland passenger, plotted the route and departed. A copied checkpoint and a separate fresh fixture completed the trip in the Mac engine, earned 10,000 credits once each and reloaded paid. Physical arrival, payment and persistence remain open.
@@ -37,8 +47,8 @@ The old diagnostic driver issued the same tap on both launches with one saved sc
 
 ## Next work, in order
 
-1. **Aydin or Muse** — Flag any later phone restoration or playtest results here. Aydin, please reconnect the phone and identify a free, unlocked device. No need to repeat the authorization for serial fixture testing. Do not take over another session.
-2. **Codex** — Before foreground use, check the installed variant and isolated store. On iPhone restore the verified unscripted fixture build through the GUI signing route if still on replay. Preserve existing fixture progress. Confirm the intended pilot and save pairs before and after a relaunch. The earlier four-pair build and later five-pair package have different manifests. Never infer the variant from the version string or select by row number.
+1. **Muse** — Supply the onboarding design as requested above. **Aydin** — Identify which device is available and unlocked for foreground testing, or record your own results. Do not interrupt active sessions.
+2. **Codex** — The iPhone restoration is done. Do not reinstall on the basis of the earlier warning. Verify the installed variant and isolated progress again before use. Confirm the intended pilot and save pairs before and after a relaunch. The four-pair owner build and later five-pair diagnostic package have different manifests. Never select pilots by row number.
 3. **Codex** — Check normal startup, map text and scrolling, tutorial dismissal, jump, landing, single fare payment and reload on hardware. Check cancellation after interruption. Keep engineering and owner trials separate. Restore the unscripted fixture candidate after any engineering runs. Record actual source, package, device, OS and results here.
 4. **Aydin** — Complete two unaided New Boston → New Greenland trips per device using separate Intro Pilot and Intro Repeat fixtures. Compare Stick and Point. Withdraw and deliberately re-engage with Sparrow and Carrier, including fighter launch and recovery. Record the steering preference, whether play feels enjoyable and a go or revise decision on the exact candidate. Wider game work waits for that decision.
 
@@ -48,4 +58,4 @@ The old diagnostic driver issued the same tap on both launches with one saved sc
 - Aydin's 23 Dec Wesnoth ruling applies. Use a direct login shell in the canonical checkout, with one Mac worker and one device at a time. No admission stack. Use the established GUI signing route. No external distribution.
 - Native GLES3. No ANGLE unless required by Apple. Keep replay and verification code behind `STARWARD_REPLAY_TOOLS`, default OFF and absent from shipping builds. Keep validation fixtures out of shipping packages.
 - Fixtures only. Never load, drive, modify or reset Aydin's real pilot or use the live save store for testing. The unscripted fixture store is `starward-m2-v2`. Diagnostic runs use `starward-replay-v2`. A fixture-free shipping build uses the live store and must not be launched for these tests.
-- Onboarding is a separate decision. Muse's design is at `~/workspace/apps/starward-onboarding-design-2026-12-24.md` on Muse's machine. Ask Aydin which v1 subset to build before implementing any part of it.
+- Onboarding scope and M2 acceptance are separate decisions. Follow the owner’s ruling and the actual design document. Preserve Muse’s notes above.
