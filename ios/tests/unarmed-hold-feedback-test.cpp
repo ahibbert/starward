@@ -22,11 +22,12 @@ int main()
 
 	UnarmedHoldFeedback feedback;
 	feedback.Begin(Action::PRIMARY, 10, false);
-	assert(std::string_view(feedback.PrimaryMessage()).find("turret") == std::string_view::npos);
+	assert(std::string_view(feedback.PrimaryMessage()) == "No gun fitted. Your turret shoots down missiles on its own — buy a gun at an Outfitter to fire manually.");
+	assert(std::string_view(feedback.SecondaryMessage()) == "No secondary weapon fitted. Missile launchers and other secondaries are fitted at an Outfitter.");
 	feedback.End(Action::PRIMARY);
 	assert(!feedback.Update(Action::PRIMARY, 510, false));
-	feedback.Begin(Action::PRIMARY, 100, false, true);
-	assert(std::string_view(feedback.PrimaryMessage()).find("missiles") != std::string_view::npos);
+	feedback.Begin(Action::PRIMARY, 100, false);
+	assert(std::string_view(feedback.PrimaryMessage()) == "No gun fitted. Your turret shoots down missiles on its own — buy a gun at an Outfitter to fire manually.");
 	assert(!feedback.Update(Action::PRIMARY, 599, true));
 	assert(feedback.Update(Action::PRIMARY, 600, true));
 	assert(!feedback.Update(Action::PRIMARY, 1200, true)); // once per flight

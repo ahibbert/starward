@@ -18,20 +18,22 @@ namespace Mobile {
 	public:
 		enum class Action { PRIMARY, SECONDARY };
 
-		void Begin(Action action, std::uint32_t ticks, bool hasCommandWeapon, bool antiMissile = false)
+		void Begin(Action action, std::uint32_t ticks, bool hasCommandWeapon)
 		{
 			State &state = Get(action);
 			state.active = true;
 			state.started = ticks;
 			state.hasCommandWeapon = hasCommandWeapon;
-			state.antiMissile = antiMissile;
 		}
 
 		const char *PrimaryMessage() const
 		{
-			return primary.antiMissile
-				? "No gun fitted. Your turret shoots down missiles on its own. Buy a gun at an Outfitter."
-				: "No gun fitted. Buy a gun at an Outfitter to fire manually.";
+			return "No gun fitted. Your turret shoots down missiles on its own — buy a gun at an Outfitter to fire manually.";
+		}
+
+		const char *SecondaryMessage() const
+		{
+			return "No secondary weapon fitted. Missile launchers and other secondaries are fitted at an Outfitter.";
 		}
 
 		void End(Action action) { Get(action).active = false; }
@@ -65,7 +67,6 @@ namespace Mobile {
 			bool active = false;
 			bool hasCommandWeapon = false;
 			bool shown = false;
-			bool antiMissile = false;
 		};
 
 		State &Get(Action action) { return action == Action::PRIMARY ? primary : secondary; }

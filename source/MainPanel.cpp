@@ -462,7 +462,6 @@ bool MainPanel::MobileTouch(int64_t id, TouchPhase phase, const Point &point)
 				{
 					const Ship *ship = player.Flagship();
 					bool hasCommandWeapon = false;
-					bool antiMissile = false;
 					if(ship)
 						for(const Hardpoint &hardpoint : ship->Weapons())
 						{
@@ -471,7 +470,6 @@ bool MainPanel::MobileTouch(int64_t id, TouchPhase phase, const Point &point)
 								continue;
 							// AI uses icon-less weapons for PRIMARY and icon-bearing
 							// weapons for SECONDARY command firing.
-							antiMissile |= weapon->AntiMissile() > 0;
 							const bool secondaryWeapon = weapon->Icon() != nullptr;
 							if(Mobile::CanCommandFire(true, secondaryWeapon, hardpoint.IsSpecial(),
 								button.role == Mobile::Secondary))
@@ -482,7 +480,7 @@ bool MainPanel::MobileTouch(int64_t id, TouchPhase phase, const Point &point)
 						}
 					mobileUnarmedFeedback.Begin(button.role == Mobile::Primary
 						? Mobile::UnarmedHoldFeedback::Action::PRIMARY
-						: Mobile::UnarmedHoldFeedback::Action::SECONDARY, SDL_GetTicks(), hasCommandWeapon, antiMissile);
+						: Mobile::UnarmedHoldFeedback::Action::SECONDARY, SDL_GetTicks(), hasCommandWeapon);
 				}
 				return true;
 			}
@@ -568,7 +566,7 @@ void MainPanel::UpdateMobileControl()
 			GameData::MessageCategories().Get("medium")});
 	if(mobileUnarmedFeedback.Update(Mobile::UnarmedHoldFeedback::Action::SECONDARY, now,
 		mobileControls.Held(Mobile::Secondary)))
-		Messages::Add({"No secondary weapon fitted. Missile launchers and other secondaries are fitted at an Outfitter.",
+		Messages::Add({mobileUnarmedFeedback.SecondaryMessage(),
 			GameData::MessageCategories().Get("medium")});
 	if(pointContact && Mobile::PointSteer(SDL_GetTicks() - pointStart, 0.))
 	{
