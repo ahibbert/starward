@@ -317,8 +317,8 @@ void ConversationPanel::Draw()
 			AddZone(zone, [this, index](){ this->ClickChoice(index); });
 
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
-			font.Draw(label, Point(rowPoint.X(), DialogueTouch::CenteredTextTop(rowPoint.Y(), mobileHeight, font.Height())), dim);
 			Point textPoint(point.X(), DialogueTouch::CenteredTextTop(rowPoint.Y(), mobileHeight, paragraph.Height()));
+			font.Draw(label, Point(rowPoint.X(), textPoint.Y()), dim);
 			paragraph.Draw(textPoint, conversation.ChoiceIsActive(node, MapChoice(index)) ? bright : dim);
 			point = Point(point.X(), mobileRow.bottom);
 #else

@@ -45,6 +45,9 @@ class System;
 // the panel closes, to report the outcome of the conversation.
 class ConversationPanel : public Panel {
 public:
+#ifdef STARWARD_REPLAY_TOOLS
+	const char *DiagnosticKind() const noexcept override { return "ConversationPanel"; }
+#endif
 	ConversationPanel(PlayerInfo &player, const Conversation &conversation,
 		const Mission *caller = nullptr, const System *system = nullptr,
 		const std::shared_ptr<Ship> &ship = nullptr, bool useTransactions = false);
