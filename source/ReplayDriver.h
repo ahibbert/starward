@@ -27,6 +27,8 @@ class UI;
 class ReplayDriver final {
 public:
 	ReplayDriver();
+	bool HasScript() const;
+	static bool IsRawMouseEvent(const SDL_Event &event);
 	void Advance();
 	std::optional<size_t> Dequeued(const SDL_Event &event);
 	void Delivered(size_t sequence, const std::string &target, const std::string &phase);
@@ -51,6 +53,7 @@ private:
 	void Log(const std::string &message);
 	void Schedule(SDL_Event event, std::chrono::milliseconds at, std::string description);
 	void MaybeComplete();
+	void DrainStartupMouseMotion();
 
 	std::chrono::steady_clock::time_point started;
 	std::filesystem::path configPath;
@@ -63,6 +66,7 @@ private:
 	SDL_TouchID replayTouch = 0;
 	std::string runId;
 	bool completionLogged = false;
+	bool scriptLoaded = false;
 	std::string previousStack;
 };
 

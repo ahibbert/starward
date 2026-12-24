@@ -451,6 +451,10 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 		{
 #ifdef STARWARD_REPLAY_TOOLS
 			auto replaySequence = replayDriver.Dequeued(event);
+			// Raw desktop input is evidence of an external interaction during a
+			// scripted run. Keep it out of UI routing after recording that evidence.
+			if(replayDriver.HasScript() && !replaySequence && ReplayDriver::IsRawMouseEvent(event))
+				continue;
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
 			optional<TouchKey> legacyDownKey;
 			optional<size_t> legacyReleaseDown;

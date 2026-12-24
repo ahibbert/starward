@@ -254,6 +254,53 @@ ReplayDriver::ReplayDriver()
 				+ ReplayPayload(command.event));
 	}
 	Log("script-loaded commands=" + to_string(commands.size()) + " clock=milliseconds-since-app-start");
+	scriptLoaded = true;
+#ifndef ES_USE_SDL3
+	DrainStartupMouseMotion();
+#endif
+}
+
+
+bool ReplayDriver::HasScript() const
+{
+	return scriptLoaded;
+}
+
+
+bool ReplayDriver::IsRawMouseEvent(const SDL_Event &event)
+{
+#ifdef ES_USE_SDL3
+	return event.type == SDL_EVENT_MOUSE_BUTTON_DOWN || event.type == SDL_EVENT_MOUSE_BUTTON_UP
+		|| event.type == SDL_EVENT_MOUSE_MOTION || event.type == SDL_EVENT_MOUSE_WHEEL;
+#else
+	return event.type == SDL_MOUSEBUTTONDOWN || event.type == SDL_MOUSEBUTTONUP
+		|| event.type == SDL_MOUSEMOTION || event.type == SDL_MOUSEWHEEL;
+#endif
+}
+
+
+void ReplayDriver::DrainStartupMouseMotion()
+{
+#ifndef ES_USE_SDL3
+	SDL_PumpEvents();
+	int count = 0;
+	SDL_Event events[64];
+	int drained;
+	do
+	{
+		drained = SDL_PeepEvents(events, 64, SDL_GETEVENT, SDL_MOUSEMOTION, SDL_MOUSEMOTION);
+		for(int i = 0; i < drained; ++i)
+		{
+			const SDL_MouseMotionEvent &motion = events[i].motion;
+			Log("startup-motion window=" + to_string(motion.windowID) + " device=" + to_string(motion.which)
+				+ " buttons=" + to_string(motion.state) + " x=" + to_string(motion.x) + " y=" + to_string(motion.y)
+				+ " rel=" + to_string(motion.xrel) + "," + to_string(motion.yrel)
+				+ " timestamp=" + to_string(motion.timestamp));
+			++count;
+		}
+	} while(drained > 0);
+	Log("startup-motion-drained count=" + to_string(count));
+#endif
 }
 
 void ReplayDriver::Schedule(SDL_Event event, chrono::milliseconds at, string description)
