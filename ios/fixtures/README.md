@@ -15,6 +15,8 @@ pass an owner config directory. A failed run leaves diagnostic output in its new
 directory; use another fresh directory for the next run. No old fixtures are read,
 overwritten or removed.
 
+The [owner playtest](../M2-PLAYTEST.md) uses the earlier four-pair package. The current generator adds a fifth pair for the diagnostic Barge control. The examples under `ios/fixtures/endless-sky` do not form a complete v2 package. Always use fresh generator output for new validation packages.
+
 On success each of `saves/` and `pilots/` contains five files. Use
 `M2v2 Intro Pilot` for the first passenger trip and `M2v2 Intro Repeat` for
 the second. Both use the stock Sparrow and keep separate progress. Confirm
@@ -34,7 +36,7 @@ the player's aggregate capacity; mission offer checks use that aggregate free
 bunk count. Each pair passes checks before saving and after loading:
 the five default conditions/license, New Boston/Rutilicus, legitimate owned
 flagship, crew/location, capacity, individual and fleet FlightCheck, and derived
-ship conditions. All four retain the exact offered Intro [0] landing mission:
+ship conditions. All five retain the exact offered Intro [0] landing mission:
 one passenger destined for New Greenland. If the first landing offer is the
 exact invisible `Archon Personality Compatibility Patch`, the generator calls
 its `Mission::OFFER` action with a UI object and verifies that it opened no UI,

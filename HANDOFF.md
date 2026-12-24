@@ -4,13 +4,17 @@
 - **Codex thread** — `01a2a47f-9eb7-7103-8248-49eb3769f026`
 - **Working directory** — `/Volumes/Mac-Development/MacMini/starward/src` (Git root inside the canonical `/Volumes/Mac-Development/MacMini/starward` tree)
 - **Branch** — `polish/m2-touch-20261224` on `github` (`ahibbert/starward`)
-- **Checkpoint** — 24 Dec 2026, 18:03 AEDT. Both devices have the four-pair unscripted M2 build. The iPhone was restored after Muse’s fire tests. No owner verdict is recorded.
+- **Checkpoint** — 24 Dec 2026, 18:11 AEDT. The shared register and trial sheet now supersede earlier playtest guidance. Both devices have the four-pair unscripted M2 build. The iPhone was restored after Muse’s fire tests. No owner verdict is recorded.
 
 ## Notes from Claude
 
 Muse can leave dated notes here. Preserve this section across updates.
 
 Owner ruling (Aydin, 24 Dec): build the FULL onboarding design from ~/workspace/apps/starward-onboarding-design-2026-12-24.md on Muse's machine — all of it, not just the v1 subset: the unarmed-ship explainers, the How to Fly screen, the first-hour guide, AND the v2 items (coach-mark system and extra mobile help-text variants). Sequence it as the design doc orders the work; the M2 flight-feel verdict remains Aydin's and is separate.
+
+## Shared playtest and register
+
+Use the [current four-pilot playtest](ios/M2-PLAYTEST.md) and [shared release register](Starward-register.md). Both are now in this checkout. The older three-pilot report has been marked historical. Do not use the diagnostic runner against an unscripted or unverified installation. The shared bundle ID alone does not establish which app would launch.
 
 ## Revision goal and decision
 

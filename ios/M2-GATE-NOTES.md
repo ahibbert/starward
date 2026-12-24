@@ -1,4 +1,6 @@
-# M2 gate handover
+# Historical M2 gate handover
+
+**Superseded.** Use the [current four-pilot playtest](M2-PLAYTEST.md) and [device handoff](../HANDOFF.md). The old pilots, installation route and commands below are preserved as historical evidence. Do not run them for owner testing.
 
 ## Gate build
 
