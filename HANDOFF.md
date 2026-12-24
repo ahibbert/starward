@@ -4,7 +4,7 @@
 - **Codex thread** — `01a2a47f-9eb7-7103-8248-49eb3769f026`
 - **Working directory** — `/Volumes/Mac-Development/MacMini/starward/src` (Git root inside the canonical `/Volumes/Mac-Development/MacMini/starward` tree)
 - **Branch** — `polish/m2-touch-20261224` on `github` (`ahibbert/starward`)
-- **Checkpoint** — 24 Dec 2026, 19:09 AEDT. Both devices have the four-pair unscripted M2 app. The iPhone reached the landscape title and was restored after the diagnostic check. No owner verdict recorded.
+- **Checkpoint** — 24 Dec 2026, 19:19 AEDT. The packaging fix preserves all three valid app variants byte for byte. The four-pair owner apps remain installed. Both devices required a passcode at the availability check. No owner verdict recorded.
 
 ## Notes from Claude
 
@@ -61,6 +61,14 @@ The [replay runner](ios/replay/README.md) previously used the shared bundle ID a
 The signed `c32d57799` replay build (`0.11.4d17`, signed executable SHA-256 `8c55bd16a8aa87811557346d4003ecb0bda2f01b9f222f3cd124a8f89c69aa63`) passed both installed-app checks. A non-activating launch captured the exact run ID and script. It reached the initial panel stack at 41 ms and recorded zero pushes, dispatches or completions. The checker correctly rejected the incomplete menu test. A second non-activating launch without the argument retained both input files and left the log unchanged. Both probes reached SDL startup. Normal termination timed out, so only the two matched probe processes were force-stopped. All ten diagnostic pilot/save files were unchanged. The script was disarmed before restoration.
 
 Private evidence is under `../artifacts/m2v2-phone18.16mJIx/`. See `owner-launch.png`, `menu18/final-check.txt`, `unarmed18/after/`, `owner-after/result.txt` and `checksums.sha256`. No gameplay pass follows from a background launch. Wait for an uninterrupted foreground window. Do not infer a crash, player input or consent to interrupt another app from process state.
+
+### Startup investigation and bundle protection · 19:19 AEDT
+
+No Starward crash report for the 24 Dec iPhone session appeared in the accessible device reports. This does not establish why the app left the foreground. The historical 23 Dec 04:52 report shows an exception in `Files::Init`. The [M1 report](ios/M1-REPORT.md) and `97f618112` document the missing resource files and the original repair. The signed owner app has the correct `credits.txt` and `keys.txt`.
+
+The assembly script could still replace resources before discovering a missing startup file, and accepted empty files or symbolic links. It now checks the five root inputs and their destinations before mutation. In ephemeral tests the previous script failed all eight invalid-input and destination cases. The new script passed all 32 Python tests. Fresh assemblies of clean, gate and replay matched every file in their respective previous unsigned packages (7,405 / 7,416 / 7,416). This change addresses invalid root inputs. It does not guarantee recovery after an unrelated I/O failure during copying. No device reinstall is needed.
+
+Evidence on the mini is in `../build/m2v2-rootfiles19/{before,after}.log` and `../artifacts/m2v2-startup19.AoKdWR/` (control, suite and bundle comparisons). The simulator queries did not respond. Only this session’s read-only queries were stopped. No shared service reset was attempted. The installed Starward SDL and audio archives are device builds, not simulator builds.
 
 ## Next work, in order
 

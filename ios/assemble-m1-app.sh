@@ -7,6 +7,20 @@ case "$APP" in
   *) echo "APP must point to an existing absolute .app directory" >&2; exit 2 ;;
 esac
 python3 "$ROOT/ios/verify_device_binary.py" "$APP/endless-sky" "$ROOT/ios/EndlessSky-Info.plist"
+# Validate every root input and destination before touching the assembled app.
+root_files="copyright license.txt changelog credits.txt keys.txt"
+for file in $root_files; do
+  if [ ! -f "$ROOT/$file" ] || [ -L "$ROOT/$file" ] || [ ! -s "$ROOT/$file" ]; then
+    echo "Missing, empty, linked or non-regular root input: $ROOT/$file" >&2
+    exit 2
+  fi
+  if [ -e "$APP/$file" ] || [ -L "$APP/$file" ]; then
+    if [ ! -f "$APP/$file" ] || [ -L "$APP/$file" ]; then
+      echo "Root destination is linked or non-regular: $APP/$file" >&2
+      exit 2
+    fi
+  fi
+done
 # Reject ambiguous binaries before replacing any bundled resources.
 variant=$(python3 - "$APP" <<'PY'
 from pathlib import Path
@@ -48,7 +62,7 @@ for dir in data images shaders sounds; do
   rm -rf "$APP/$dir"
   cp -R "$ROOT/$dir" "$APP/$dir"
 done
-for file in copyright license.txt changelog credits.txt keys.txt; do cp "$ROOT/$file" "$APP/$file"; done
+for file in $root_files; do cp "$ROOT/$file" "$APP/$file"; done
 rm -rf "$APP/m2-fixtures"
 rm -f "$APP/m2-fixtures-manifest.tsv"
 if [ -n "$fixtures" ]; then

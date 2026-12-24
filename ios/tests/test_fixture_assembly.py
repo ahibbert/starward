@@ -47,6 +47,66 @@ class FixturePackaging(unittest.TestCase):
         return subprocess.run(["sh", str(self.root / "ios/assemble-m1-app.sh")],
             env=env, capture_output=True, text=True)
 
+    def snapshot_app(self):
+        return {p.relative_to(self.app).as_posix():
+            ("link", os.readlink(p)) if p.is_symlink() else
+            ("dir",) if p.is_dir() else ("file", p.read_bytes())
+            for p in sorted(self.app.rglob("*"))}
+
+    def test_invalid_root_inputs_leave_assembled_app_unchanged(self):
+        for name in ("credits.txt", "keys.txt"):
+            for kind in ("missing", "empty", "linked"):
+                with self.subTest(name=name, kind=kind):
+                    (self.root / name).write_text(name)
+                    self.assertEqual(self.assemble(True).returncode, 0)
+                    (self.app / "data/sentinel").write_text("preserve")
+                    before = self.snapshot_app()
+                    source = self.root / name
+                    if kind == "missing":
+                        source.unlink()
+                    elif kind == "empty":
+                        source.write_bytes(b"")
+                    else:
+                        source.unlink()
+                        source.symlink_to(self.root / "copyright")
+                    try:
+                        result = self.assemble(True)
+                        self.assertNotEqual(result.returncode, 0)
+                        self.assertEqual(self.snapshot_app(), before)
+                    finally:
+                        if source.is_symlink() or source.exists():
+                            source.unlink()
+                        source.write_text(name)
+
+    def test_invalid_root_destinations_leave_assembled_app_unchanged(self):
+        for kind in ("directory", "symlink"):
+            with self.subTest(kind=kind):
+                self.app = self.root / (kind + ".app")
+                self.app.mkdir()
+                shutil.copy(self.executable, self.app / "endless-sky")
+                destination = self.app / "credits.txt"
+                self.assertEqual(self.assemble(True).returncode, 0)
+                (self.app / "data/sentinel").write_text("preserve")
+                destination.unlink()
+                if kind == "directory":
+                    destination.mkdir()
+                else:
+                    destination.symlink_to(self.root / "copyright")
+                before = self.snapshot_app()
+                result = self.assemble(True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(self.snapshot_app(), before)
+                self.assertEqual((self.root / "copyright").read_text(), "copyright")
+
+    def test_stale_regular_root_destinations_are_refreshed(self):
+        self.assertEqual(self.assemble(True).returncode, 0)
+        for name in ("copyright", "license.txt", "changelog", "credits.txt", "keys.txt"):
+            (self.app / name).write_text("stale")
+        result = self.assemble(True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for name in ("copyright", "license.txt", "changelog", "credits.txt", "keys.txt"):
+            self.assertEqual((self.app / name).read_bytes(), (self.root / name).read_bytes())
+
     def test_invalid_target_leaves_resources_untouched(self):
         self.assertEqual(self.assemble(True).returncode, 0)
         marker = self.app / "data/marker"
