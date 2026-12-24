@@ -41,8 +41,8 @@ def main():
             # The headless test deliberately makes no claims about panel transitions.
             errors = check(directory / "replay-log.txt", manifest, [], True)
             if mode == "external":
-                if not any("unsolicited or unmatched input" in error for error in errors):
-                    raise SystemExit(f"{case}: checker did not reject blocked active desktop input: {errors}")
+                if errors != ["newest session contains unsolicited or unmatched input"]:
+                    raise SystemExit(f"{case}: expected only the unsolicited-input rejection: {errors}")
                 if log.count("external-input type=") != 2:
                     raise SystemExit(f"{case}: expected blocked motion and click evidence")
             elif errors:
