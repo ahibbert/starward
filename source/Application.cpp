@@ -136,6 +136,9 @@ void PrintTestsTable();
 // Entry point for the EndlessSky executable
 int RunApplication(int argc, char *argv[])
 {
+#ifdef STARWARD_REPLAY_TOOLS
+	ReplayDriver::ConfigureLaunch(argc, argv);
+#endif
 #ifdef _WIN32
 	WinVersion::Init();
 	// Handle command-line arguments

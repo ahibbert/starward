@@ -28,6 +28,7 @@ class ReplayDriver final {
 public:
 	ReplayDriver();
 	~ReplayDriver();
+	static void ConfigureLaunch(int argc, char *const argv[]);
 	static void RecordFixture(const std::string &state);
 	bool HasScript() const;
 	bool IsInterrupted() const;

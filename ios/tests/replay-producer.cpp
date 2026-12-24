@@ -9,7 +9,7 @@
 
 int main(int argc, char **argv)
 {
-	if(argc != 5 || !std::filesystem::is_regular_file(std::filesystem::path(argv[2]) / "replay-script.txt"))
+	if(argc < 5 || !std::filesystem::is_regular_file(std::filesystem::path(argv[2]) / "replay-script.txt"))
 		return 2;
 	const char *args[] = {argv[0], "--resources", argv[1], "--config", argv[2], nullptr};
 	Files::Init(args);
@@ -19,6 +19,7 @@ int main(int argc, char **argv)
 	SDL_Window *window = SDL_CreateWindow("Replay unit test", 0, 0, 832, 420, SDL_WINDOW_HIDDEN);
 	if(!window || SDL_GetWindowID(window) == 0)
 		return 6;
+	ReplayDriver::ConfigureLaunch(argc, argv);
 	SDL_Event startupMotion{};
 	startupMotion.type = SDL_MOUSEMOTION;
 	startupMotion.motion.windowID = SDL_GetWindowID(window);
@@ -109,5 +110,7 @@ int main(int argc, char **argv)
 		return count == 0 && interruptedDequeues == 2 ? 0 : 5;
 	if(std::string(argv[4]) == "interrupt-no-resume")
 		return count == 0 && interruptedDequeues == 0 ? 0 : 5;
+	if(std::string(argv[4]).starts_with("ordinary-"))
+		return count == 0 && blocked == 0 ? 0 : 5;
 	return count == std::stoi(argv[3]) && blocked == (injectActiveDesktopInput ? 2 : 0) ? 0 : 5;
 }

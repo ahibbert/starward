@@ -22,11 +22,19 @@ Foundation, either version 3 of the License, or (at your option) any later versi
 #include <limits>
 #include <map>
 #include <sstream>
+#include <string_view>
 
 using namespace std;
 
 namespace {
 thread_local ReplayDriver *activeFixtureDriver = nullptr;
+string explicitRunToken;
+bool validExplicitRunToken = false;
+
+bool IsRunToken(const string &token)
+{
+	return token.size() == 32 && all_of(token.begin(), token.end(), [](unsigned char c) { return isxdigit(c); });
+}
 
 string ReplayPayload(const SDL_Event &event)
 {
@@ -49,21 +57,20 @@ string ReplayPayload(const SDL_Event &event)
 ReplayDriver::ReplayDriver()
 	: started(chrono::steady_clock::now()), configPath(Files::Config() / "replay-script.txt")
 {
+	if(!validExplicitRunToken)
+		return;
 	if(!filesystem::exists(configPath))
+		return;
+	ifstream runInput(Files::Config() / "replay-run-id.txt");
+	if(!getline(runInput, runId) || !IsRunToken(runId) || runId != explicitRunToken)
+		return;
+	string extraRunId;
+	if(runInput >> extraRunId)
 		return;
 
 	log.open(Files::Config() / "replay-log.txt", ios::app);
 	if(!log)
 		return;
-	ifstream runInput(Files::Config() / "replay-run-id.txt");
-	if(!getline(runInput, runId) || runId.empty() || !all_of(runId.begin(), runId.end(), [](unsigned char c) {
-		return isxdigit(c) || c == '-';
-	}))
-	{
-		Log("session-start protocol=2 run=missing touch=0 script_hex=");
-		Log("session-error invalid-run-id");
-		return;
-	}
 
 	ifstream input(configPath, ios::binary);
 	if(!input.is_open())
@@ -264,6 +271,31 @@ ReplayDriver::ReplayDriver()
 #ifndef ES_USE_SDL3
 	DrainStartupMouseMotion();
 #endif
+}
+
+
+void ReplayDriver::ConfigureLaunch(int argc, char *const argv[])
+{
+	explicitRunToken.clear();
+	validExplicitRunToken = false;
+	constexpr string_view prefix = "--starward-replay-run";
+	int found = 0;
+	string token;
+	for(int i = 1; i < argc; ++i)
+	{
+		string_view arg(argv[i]);
+		if(!arg.starts_with(prefix))
+			continue;
+		++found;
+		if(arg.size() <= prefix.size() || arg[prefix.size()] != '=')
+			continue;
+		token = string(arg.substr(prefix.size() + 1));
+	}
+	if(found == 1 && IsRunToken(token))
+	{
+		explicitRunToken = std::move(token);
+		validExplicitRunToken = true;
+	}
 }
 
 

@@ -43,6 +43,7 @@ xcrun devicectl device copy to --device "$DEVICE" --domain-type appDataContainer
 	--domain-identifier "$BUNDLE_ID" --source "$OUT/replay-run-id.txt" \
 	--destination "Library/Application Support/starward-replay-v2/replay-run-id.txt"
 xcrun devicectl device process launch --device "$DEVICE" --terminate-existing --console "$BUNDLE_ID" \
+	-- "--starward-replay-run=$RUN_ID" \
 	> "$OUT/console.log" 2>&1 &
 CONSOLE_PID=$!
 trap 'kill "$CONSOLE_PID" 2>/dev/null || true; wait "$CONSOLE_PID" 2>/dev/null || true' EXIT

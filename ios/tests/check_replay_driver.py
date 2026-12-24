@@ -23,6 +23,10 @@ def main():
         ("external", b"at 0 tap 0.5 0.5 80\n", 2, "external"),
         ("interrupt-due", b"at 0 down 0.5 0.5 11\nat 0 up 11\nat 900 tap 0.6 0.6 30\n", 0, "interrupt-due"),
         ("interrupt-no-resume", b"at 900 tap 0.5 0.5 30\n", 0, "interrupt-no-resume"),
+        ("ordinary-missing", b"at 0 tap 0.5 0.5 30\n", 0, "ordinary-missing"),
+        ("ordinary-mismatch", b"at 0 tap 0.5 0.5 30\n", 0, "ordinary-mismatch"),
+        ("ordinary-malformed", b"at 0 tap 0.5 0.5 30\n", 0, "ordinary-malformed"),
+        ("ordinary-duplicate", b"at 0 tap 0.5 0.5 30\n", 0, "ordinary-duplicate"),
     ]
     with tempfile.TemporaryDirectory(prefix="replay-driver-") as temp:
         for case, script, count, mode in cases:
@@ -34,7 +38,24 @@ def main():
             manifest = directory / "run-manifest.json"
             manifest.write_text(json.dumps(dict(run_id=token, script="replay-script.txt",
                 sha256=hashlib.sha256(script).hexdigest())), encoding="utf-8")
-            subprocess.run([str(executable), str(ROOT), str(directory), str(count), mode], check=True, timeout=15)
+            command = [str(executable), str(ROOT), str(directory), str(count), mode]
+            if mode.startswith("ordinary-"):
+                if mode == "ordinary-mismatch":
+                    command.append("--starward-replay-run=" + "f" * 32)
+                elif mode == "ordinary-malformed":
+                    command.append("--starward-replay-run=bad")
+                elif mode == "ordinary-duplicate":
+                    command.extend(("--starward-replay-run=" + token, "--starward-replay-run=" + token))
+            else:
+                command.append("--starward-replay-run=" + token)
+            sentinel = b"sentinel log must not be touched\n"
+            (directory / "replay-log.txt").write_bytes(sentinel)
+            subprocess.run(command, check=True, timeout=15)
+            if mode.startswith("ordinary-"):
+                if (directory / "replay-log.txt").read_bytes() != sentinel:
+                    raise SystemExit(f"{case}: inactive launch mutated replay log")
+                print(f"{case} passed with zero replay contacts and unchanged log")
+                continue
             log = (directory / "replay-log.txt").read_text(encoding="utf-8")
             if "startup-motion-drained count=1" not in log or not all(field in log for field in (
                     "startup-motion window=", "device=17", "buttons=1", "x=123", "y=234",
@@ -68,6 +89,25 @@ def main():
             print(f"{case} passed with {count} SDL contacts; startup motion drained; "
                   + ("active desktop input blocked and checker rejected it" if mode == "external" else
                      "interrupted replay rejected" if mode.startswith("interrupt") else "clean replay"))
+
+        for phase, script, mode in (
+                ("complete", b"at 0 tap 0.5 0.5 30\n", "clean"),
+                ("interrupt", b"at 0 down 0.5 0.5 11\nat 0 up 11\nat 900 tap 0.6 0.6 30\n", "interrupt-due")):
+            directory = Path(temp) / ("relaunch-" + phase)
+            directory.mkdir()
+            token = uuid.uuid4().hex
+            (directory / "replay-script.txt").write_bytes(script)
+            (directory / "replay-run-id.txt").write_text(token + "\n", encoding="ascii")
+            (directory / "replay-log.txt").write_bytes(b"")
+            expected = 2 if mode == "clean" else 0
+            subprocess.run([str(executable), str(ROOT), str(directory), str(expected), mode,
+                "--starward-replay-run=" + token], check=True, timeout=15)
+            prior_log = (directory / "replay-log.txt").read_bytes()
+            subprocess.run([str(executable), str(ROOT), str(directory), "0", "ordinary-missing"],
+                check=True, timeout=15)
+            if (directory / "replay-log.txt").read_bytes() != prior_log:
+                raise SystemExit(f"ordinary relaunch after {phase} modified replay log")
+            print(f"ordinary relaunch after {phase} passed with files retained and zero contacts")
 
 
 if __name__ == "__main__":
