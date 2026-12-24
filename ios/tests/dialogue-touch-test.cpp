@@ -9,6 +9,37 @@ using DialogueTouch::Target;
 
 int main()
 {
+	for(int zoom : {50, 80, 100, 125, 200})
+	{
+		const double hitHeight = std::ceil(44. * 100. / zoom);
+		const auto single = DialogueTouch::ChoiceRow(20., 10., 540., 20., zoom);
+		const auto wrapped = DialogueTouch::ChoiceRow(20., 60., 540., 78., zoom);
+		assert(single.bottom - single.top >= hitHeight);
+		assert(wrapped.bottom - wrapped.top >= 78.);
+		assert(single.left == 5. && single.right == 560.);
+		assert(DialogueTouch::CenteredTextTop(single.top, single.bottom - single.top, 20.)
+			== single.top + (single.bottom - single.top - 20.) * .5);
+		assert(!single.Contains(single.right, 20.));
+		assert(wrapped.Contains(wrapped.left, wrapped.top));
+		assert(!single.Contains(20., single.bottom));
+	}
+	const auto firstRow = DialogueTouch::ChoiceRow(20., 0., 540., 20., 100);
+	const auto secondRow = DialogueTouch::ChoiceRow(20., firstRow.bottom, 540., 60., 100);
+	assert(!firstRow.Contains(20., firstRow.bottom));
+	assert(secondRow.Contains(20., secondRow.top));
+	assert(DialogueTouch::ScrollLimit(210., 100., 20.) == 0.);
+	assert(DialogueTouch::ScrollLimit(210., 270., 20.) == -80.);
+	Gesture labels;
+	labels.Sync(1, 0, {{0, firstRow}, {1, secondRow}});
+	assert(labels.Down(70, 7., 15.));
+	assert(labels.Up(70, 7., 15.) == 0);
+	labels.Sync(1, 0, {{0, firstRow}, {1, secondRow}});
+	assert(labels.Down(71, 7., firstRow.bottom));
+	assert(labels.Up(71, 7., firstRow.bottom) == 1);
+	assert(DialogueTouch::ClampScroll(10., -20.) == 0.);
+	assert(DialogueTouch::ClampScroll(-100., -20.) == -20.);
+	assert(DialogueTouch::ClampScroll(-10., -20.) == -10.);
+
 	const std::vector<Target> targets{{4, {0., 0., 100., 40.}}};
 	Gesture gesture;
 	gesture.Sync(2, 0, targets);
@@ -59,10 +90,10 @@ int main()
 	assert(!gesture.Up(22, 20., 20.));
 	gesture.Sync(-1, 0, {{-1, {0., 0., 100., 44.}}});
 	assert(gesture.Down(23, 98., 40.));
-	assert(gesture.Up(23, 100., 44.) == -1);
+	assert(gesture.Up(23, 99.9, 43.9) == -1);
 	// A second complete tap can follow before UI applies the queued pop.
 	assert(gesture.Down(24, 98., 40.));
-	if(gesture.Up(24, 100., 44.))
+	if(gesture.Up(24, 99.9, 43.9))
 		return 24;
 	return 0;
 }

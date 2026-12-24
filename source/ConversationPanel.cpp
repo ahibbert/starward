@@ -165,6 +165,22 @@ void ConversationPanel::Draw()
 	const Color &bright = *GameData::Colors().Get("bright");
 	const Color &dark = *GameData::Colors().Get("dark");
 
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	// Include the padded reply rows in the scroll range before placing any targets.
+	if(node < 0 || !choices.empty())
+	{
+		double bottom = Screen::Top() + MARGIN;
+		for(const auto &paragraph : text)
+			bottom += paragraph.Height();
+		if(node < 0)
+			bottom += DialogueTouch::ChoiceRowHeight(0., Screen::Zoom());
+		else
+			for(const auto &entry : choices)
+				bottom += DialogueTouch::ChoiceRowHeight(entry.first.Height(), Screen::Zoom());
+		maxScroll = DialogueTouch::ScrollLimit(Screen::Bottom(), bottom, MARGIN);
+		scroll = DialogueTouch::ClampScroll(scroll, maxScroll);
+	}
+#endif
 	// Figure out where we should start drawing.
 	Point point(
 		Screen::Left() + MARGIN,
@@ -180,7 +196,7 @@ void ConversationPanel::Draw()
 		static const string done = "[done]";
 		int width = font.Width(done);
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
-		int height = static_cast<int>(ceil(44. * 100. / Screen::Zoom()));
+		int height = static_cast<int>(DialogueTouch::ChoiceRowHeight(0., Screen::Zoom()));
 #else
 		int height = font.Height();
 #endif
@@ -273,32 +289,51 @@ void ConversationPanel::Draw()
 
 			const auto &paragraph = it.first;
 
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+			const auto mobileRow = DialogueTouch::ChoiceRow(point.X(), point.Y(), WIDTH, paragraph.Height(), Screen::Zoom());
+			const double mobileHeight = mobileRow.bottom - mobileRow.top;
+			const Point rowPoint(mobileRow.left, mobileRow.top);
+			const auto zone = Rectangle::FromCorner(rowPoint, Point(mobileRow.right - mobileRow.left, mobileHeight));
+#else
 			Point center = point + paragraph.Center();
 			Point size(WIDTH, paragraph.Height());
-
 			auto zone = Rectangle::FromCorner(point, size);
+#endif
 			// If the mouse is hovering over this choice then we need to highlight it.
 			if(isHovering && zone.Contains(hoverPoint))
 				choice = index;
 
 			if(index == choice)
-				FillShader::Fill(center + Point(-5, 0), size + Point(30, 0), selectionColor);
+			{
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
-			mobileTargets.push_back({index, {zone.Left(), zone.Top(), zone.Right(), zone.Bottom()}});
+				FillShader::Fill(zone.Center(), zone.Dimensions(), selectionColor);
+#else
+				FillShader::Fill(center + Point(-5, 0), size + Point(30, 0), selectionColor);
+#endif
+			}
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+			mobileTargets.push_back({index, mobileRow});
 #endif
 			AddZone(zone, [this, index](){ this->ClickChoice(index); });
 
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+			font.Draw(label, Point(rowPoint.X(), DialogueTouch::CenteredTextTop(rowPoint.Y(), mobileHeight, font.Height())), dim);
+			Point textPoint(point.X(), DialogueTouch::CenteredTextTop(rowPoint.Y(), mobileHeight, paragraph.Height()));
+			paragraph.Draw(textPoint, conversation.ChoiceIsActive(node, MapChoice(index)) ? bright : dim);
+			point = Point(point.X(), mobileRow.bottom);
+#else
 			font.Draw(label, point + Point(-15, 0), dim);
 			point = paragraph.Draw(point, conversation.ChoiceIsActive(node, MapChoice(index)) ? bright : dim);
+#endif
 
 			++index;
 		}
 	}
-	// Store the total height of the text.
-	maxScroll = min(0., Screen::Top() - (point.Y() - scroll) + font.Height() + 15.);
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
 	mobileDialogueTouch.Sync(node, choice, mobileTargets);
+	if(node >= 0 && choices.empty())
 #endif
+		maxScroll = min(0., Screen::Top() - (point.Y() - scroll) + font.Height() + 15.);
 
 	// Reset the hover flag. If the mouse is still moving than the flag will be set in the next frame.
 	isHovering = false;

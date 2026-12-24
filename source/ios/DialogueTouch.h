@@ -2,6 +2,7 @@
 #pragma once
 
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <optional>
 #include <vector>
@@ -14,10 +15,36 @@ namespace DialogueTouch {
 		double bottom;
 		bool Contains(double x, double y) const
 		{
-			return x >= left && x <= right && y >= top && y <= bottom;
+			return x >= left && x < right && y >= top && y < bottom;
 		}
 		bool operator==(const Rect &) const = default;
 	};
+
+	inline double ChoiceRowHeight(double paragraphHeight, int zoom)
+	{
+		const double hitHeight = std::ceil(44. * 100. / std::max(1, zoom));
+		return std::max(paragraphHeight, hitHeight);
+	}
+
+	inline Rect ChoiceRow(double x, double y, double width, double paragraphHeight, int zoom)
+	{
+		return {x - 15., y, x + width, y + ChoiceRowHeight(paragraphHeight, zoom)};
+	}
+
+	inline double CenteredTextTop(double rowTop, double rowHeight, double textHeight)
+	{
+		return rowTop + (rowHeight - textHeight) * .5;
+	}
+
+	inline double ScrollLimit(double screenBottom, double contentBottom, double margin)
+	{
+		return std::min(0., screenBottom - contentBottom - margin);
+	}
+
+	inline double ClampScroll(double scroll, double scrollLimit)
+	{
+		return std::min(0., std::max(scrollLimit, scroll));
+	}
 
 	struct Target {
 		int action;
