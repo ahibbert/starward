@@ -23,6 +23,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <list>
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
 #include "ios/MobileControls.h"
+#include "ios/UnarmedHoldFeedback.h"
 #endif
 
 class PlayerInfo;
@@ -106,6 +107,7 @@ private:
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
 	// iOS-only flight HUD state; desktop input and layout remain unchanged.
 	Mobile::Controls mobileControls;
+	Mobile::UnarmedHoldFeedback mobileUnarmedFeedback;
 	bool mobileWasActive = false;
 	const Ship *mobileJumpShip = nullptr;
 	const System *mobileJumpSystem = nullptr;

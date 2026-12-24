@@ -43,6 +43,8 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "UI.h"
 #include "Screen.h"
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+#include "Hardpoint.h"
+#include "Weapon.h"
 #include "ios/FlightCanvas.h"
 #endif
 #include "shader/FillShader.h"
@@ -218,6 +220,12 @@ void MainPanel::Draw()
 // The planet panel calls this when it closes.
 void MainPanel::OnCallback()
 {
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	// The planet panel also calls back when the pilot dies. Only a live pilot
+	// returning from that panel has completed a takeoff and starts a new flight.
+	if(!player.IsDead())
+		mobileUnarmedFeedback.Undocked();
+#endif
 	engine.Place();
 	// Run one step of the simulation to fill in the new planet locations.
 	engine.Go();
@@ -448,7 +456,34 @@ bool MainPanel::MobileTouch(int64_t id, TouchPhase phase, const Point &point)
 					mobileJumpSystem = player.GetSystem();
 					mobileJumpRoute = player.TravelPlan();
 				}
-				mobileControls.Down(id, button.role, point.X(), point.Y());
+				const bool alreadyHeld = mobileControls.Held(button.role);
+				const bool accepted = mobileControls.Down(id, button.role, point.X(), point.Y());
+				if(accepted && !alreadyHeld && (button.role == Mobile::Primary || button.role == Mobile::Secondary))
+				{
+					const Ship *ship = player.Flagship();
+					bool hasCommandWeapon = false;
+					bool antiMissile = false;
+					if(ship)
+						for(const Hardpoint &hardpoint : ship->Weapons())
+						{
+							const Weapon *weapon = hardpoint.GetWeapon();
+							if(!weapon)
+								continue;
+							// AI uses icon-less weapons for PRIMARY and icon-bearing
+							// weapons for SECONDARY command firing.
+							antiMissile |= weapon->AntiMissile() > 0;
+							const bool secondaryWeapon = weapon->Icon() != nullptr;
+							if(Mobile::CanCommandFire(true, secondaryWeapon, hardpoint.IsSpecial(),
+								button.role == Mobile::Secondary))
+							{
+								hasCommandWeapon = true;
+								break;
+							}
+						}
+					mobileUnarmedFeedback.Begin(button.role == Mobile::Primary
+						? Mobile::UnarmedHoldFeedback::Action::PRIMARY
+						: Mobile::UnarmedHoldFeedback::Action::SECONDARY, SDL_GetTicks(), hasCommandWeapon, antiMissile);
+				}
 				return true;
 			}
 
@@ -495,7 +530,14 @@ bool MainPanel::MobileTouch(int64_t id, TouchPhase phase, const Point &point)
 			inside = true;
 	mobileControls.Move(id, point.X(), point.Y(), inside);
 	if(phase == TouchPhase::UP)
+	{
+		const int role = mobileControls.Role(id);
 		mobileControls.Up(id);
+		if(role == Mobile::Primary && !mobileControls.Held(Mobile::Primary))
+			mobileUnarmedFeedback.End(Mobile::UnarmedHoldFeedback::Action::PRIMARY);
+		else if(role == Mobile::Secondary && !mobileControls.Held(Mobile::Secondary))
+			mobileUnarmedFeedback.End(Mobile::UnarmedHoldFeedback::Action::SECONDARY);
+	}
 	return true;
 }
 
@@ -504,6 +546,7 @@ bool MainPanel::MobileTouch(int64_t id, TouchPhase phase, const Point &point)
 void MainPanel::CancelMobileControls()
 {
 	mobileControls.Cancel();
+	mobileUnarmedFeedback.Cancel();
 	pointContact = 0;
 	mobileHostileAssist = false;
 	mobileWasActive = false;
@@ -518,6 +561,15 @@ void MainPanel::CancelMobileControls()
 
 void MainPanel::UpdateMobileControl()
 {
+	const Uint32 now = SDL_GetTicks();
+	if(mobileUnarmedFeedback.Update(Mobile::UnarmedHoldFeedback::Action::PRIMARY, now,
+		mobileControls.Held(Mobile::Primary)))
+		Messages::Add({mobileUnarmedFeedback.PrimaryMessage(),
+			GameData::MessageCategories().Get("medium")});
+	if(mobileUnarmedFeedback.Update(Mobile::UnarmedHoldFeedback::Action::SECONDARY, now,
+		mobileControls.Held(Mobile::Secondary)))
+		Messages::Add({"No secondary weapon fitted. Missile launchers and other secondaries are fitted at an Outfitter.",
+			GameData::MessageCategories().Get("medium")});
 	if(pointContact && Mobile::PointSteer(SDL_GetTicks() - pointStart, 0.))
 	{
 		mobileControls.Down(pointContact, Mobile::Steering, pointOrigin.X(), pointOrigin.Y());

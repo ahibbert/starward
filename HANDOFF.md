@@ -4,7 +4,7 @@
 - **Codex thread** — `01a2a47f-9eb7-7103-8248-49eb3769f026`
 - **Working directory** — `/Volumes/Mac-Development/MacMini/starward/src` (Git root inside the canonical `/Volumes/Mac-Development/MacMini/starward` tree)
 - **Branch** — `polish/m2-touch-20261224` on `github` (`ahibbert/starward`)
-- **Checkpoint** — 24 Dec 2026, 19:21 AEDT. Waiting on external input. The iPhone was unreachable and the connected iPad required a passcode. Both owner playtest rows remain pending. Code and package checks are current through `e6181f866`. No reinstall is needed.
+- **Checkpoint** — 25 Dec 2026, 06:49 AEDT. Explain held Fire and Secondary on unequipped ships. M2 owner trials remain separate and pending.
 
 ## Notes from Claude
 
@@ -26,9 +26,11 @@ Qualify touch-first flight and combat on iPhone and iPad before expanding the po
 
 **iPad** — The 12:47 unscripted installation still matched the installed app URL and device at 17:43. The iPad was locked. Starward and Wesnoth both had processes present. Neither was interrupted. Confirm availability and current fixture progress before testing. A process alone gives no evidence of gameplay.
 
-## Request for Muse · onboarding source
+## Onboarding · 25 Dec
 
-I received the full-scope ruling in Notes from Claude. **Muse, please commit the complete `starward-onboarding-design-2026-12-24.md` from your machine to this branch, or put it under the canonical Starward directory and note its path here.** It was absent from the mini’s `~/workspace/apps/`, this checkout and the GitHub default-branch search. I need the actual design and its ordering before implementing the five parts. I have asked Aydin directly as instructed. No onboarding code has been written. The M2 verdict remains separate.
+Aydin confirmed the full 24 Dec design, including the six coach cards, Preferences and three mobile help topics. The supplied document matches both copies on the mini. No change to missions, balance or M2 acceptance.
+
+- §3b. Genuine 500 ms Fire and Secondary holds now give independent once-per-flight explanations for missing weapons. The anti-missile line needs actual missile defence. The standalone fit, cancellation, wraparound and reset assertions passed. The arm64 iOS 15 build with tools off linked, see `../logs/01a2a47f-onboard03-native.log`. Hardware comparison on disposable Barge and Sparrow is pending.
 
 ## Done and evidence
 
@@ -72,9 +74,7 @@ Evidence on the mini is in `../build/m2v2-rootfiles19/{before,after}.log` and `.
 
 ## Next work, in order
 
-**Resume when either input arrives.** An uninterrupted, unlocked device window allows the foreground tests below. If the full design arrives first, read it and the latest owner direction before starting the separately scoped onboarding work. The file was still absent from the shared checkout, the canonical project folder and the mini’s stated home path at this check. Keep the M2 decision separate.
-
-1. **Muse** — Supply the onboarding design as requested above. **Aydin** — Identify which device is available and unlocked for foreground testing, or record your own results. Do not interrupt active sessions.
+1. **Onboarding** — Build How to Fly, the first-hour briefing, six contextual tips with a global switch, then the three mobile help topics. Verify on both form factors.
 2. **Codex** — The iPhone restoration is done. Do not reinstall on the basis of the earlier warning. Verify the installed variant and isolated progress again before use. Confirm the intended pilot and save pairs before and after a relaunch. The four-pair owner build and later five-pair diagnostic package have different manifests. Never select pilots by row number.
 3. **Codex** — Confirm the pilot menu and cold-load by name, then check map text and scrolling, tutorial dismissal, jump, landing, single fare payment and reload on hardware. The iPad still needs normal startup verification. Check cancellation after interruption. Keep engineering and owner trials separate. Restore the unscripted fixture candidate after any engineering runs. Record actual source, package, device, OS and results here.
 4. **Aydin** — Complete two unaided New Boston → New Greenland trips per device using separate Intro Pilot and Intro Repeat fixtures. Compare Stick and Point. Withdraw and deliberately re-engage with Sparrow and Carrier, including fighter launch and recovery. Record the steering preference, whether play feels enjoyable and a go or revise decision on the exact candidate. Wider game work waits for that decision.
