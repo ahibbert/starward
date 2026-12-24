@@ -21,6 +21,8 @@ def main():
         ("reuse", b"at 0 tap 0.5 0.5\nat 90 down 0.2 0.3\nat 150 up\n", 4, "clean"),
         ("held", b"at 0 down 0.3 0.4 88\n", 1, "clean"),
         ("external", b"at 0 tap 0.5 0.5 80\n", 2, "external"),
+        ("interrupt-due", b"at 0 down 0.5 0.5 11\nat 0 up 11\nat 900 tap 0.6 0.6 30\n", 0, "interrupt-due"),
+        ("interrupt-no-resume", b"at 900 tap 0.5 0.5 30\n", 0, "interrupt-no-resume"),
     ]
     with tempfile.TemporaryDirectory(prefix="replay-driver-") as temp:
         for case, script, count, mode in cases:
@@ -40,7 +42,23 @@ def main():
                 raise SystemExit(f"{case}: startup motion was not fully recorded and drained\n{log}")
             # The headless test deliberately makes no claims about panel transitions.
             errors = check(directory / "replay-log.txt", manifest, [], True)
-            if mode == "external":
+            if mode.startswith("interrupt"):
+                if not any("background interruption" in error for error in errors):
+                    raise SystemExit(f"{case}: checker did not reject background interruption: {errors}")
+                if "script-error " in log or " complete " in log or "session-error background-interrupted" not in log:
+                    raise SystemExit(f"{case}: interruption did not suppress completion")
+                if "dispatch seq=" in log:
+                    raise SystemExit(f"{case}: replay input reached the dispatch sink")
+                pushed = log.count(" push seq=")
+                expected_pushes = 2 if mode == "interrupt-due" else 0
+                if log.count("session-error background-interrupted") != 1 or " push seq=" in log.split(
+                        "session-error background-interrupted", 1)[1]:
+                    raise SystemExit(f"{case}: expected one interruption and no later pushes")
+                if log.count(" cancelled-input seq=") != expected_pushes:
+                    raise SystemExit(f"{case}: already queued contacts were not cancelled")
+                if pushed != expected_pushes:
+                    raise SystemExit(f"{case}: expected {expected_pushes} pushes before/after interruption, got {pushed}")
+            elif mode == "external":
                 if errors != ["newest session contains unsolicited or unmatched input"]:
                     raise SystemExit(f"{case}: expected only the unsolicited-input rejection: {errors}")
                 if log.count("external-input type=") != 2:
@@ -48,7 +66,8 @@ def main():
             elif errors:
                 raise SystemExit(f"{case} failed: {errors}")
             print(f"{case} passed with {count} SDL contacts; startup motion drained; "
-                  + ("active desktop input blocked and checker rejected it" if mode == "external" else "clean replay"))
+                  + ("active desktop input blocked and checker rejected it" if mode == "external" else
+                     "interrupted replay rejected" if mode.startswith("interrupt") else "clean replay"))
 
 
 if __name__ == "__main__":

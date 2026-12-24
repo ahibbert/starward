@@ -451,6 +451,8 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 		{
 #ifdef STARWARD_REPLAY_TOOLS
 			auto replaySequence = replayDriver.Dequeued(event);
+			if(replaySequence && replayDriver.IsInterrupted())
+				continue;
 			// Raw desktop input is evidence of an external interaction during a
 			// scripted run. Keep it out of UI routing after recording that evidence.
 			if(replayDriver.HasScript() && !replaySequence && ReplayDriver::IsRawMouseEvent(event))

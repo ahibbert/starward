@@ -2,6 +2,7 @@
 // The dispatch sink is synthetic. This test cannot certify a panel transition.
 #include "ReplayDriver.h"
 #include "Files.h"
+#include "UI.h"
 #include <array>
 #include <iostream>
 #include <filesystem>
@@ -55,13 +56,35 @@ int main(int argc, char **argv)
 	const auto deadline = SDL_GetTicks() + 1800;
 	int count = 0;
 	int blocked = 0;
+	int interruptedDequeues = 0;
+	bool injectedLifecycle = false;
+	UI menuPanels, gamePanels;
 	while(SDL_GetTicks() < deadline)
 	{
+		const std::string mode(argv[4]);
+		if(!injectedLifecycle && mode.starts_with("interrupt"))
+		{
+			SDL_Event background{};
+			background.type = SDL_APP_WILLENTERBACKGROUND;
+			SDL_Event foreground{};
+			foreground.type = SDL_APP_DIDENTERFOREGROUND;
+			if(SDL_PushEvent(&background) != 1
+				|| (mode == "interrupt-due" && SDL_PushEvent(&foreground) != 1))
+				return 12;
+			injectedLifecycle = true;
+		}
 		driver.Advance();
 		SDL_Event event{};
 		while(SDL_PollEvent(&event))
 		{
+			if(event.type == SDL_APP_WILLENTERBACKGROUND || event.type == SDL_APP_DIDENTERFOREGROUND)
+				driver.Observe(event, menuPanels, gamePanels);
 			auto seq = driver.Dequeued(event);
+			if(seq && driver.IsInterrupted())
+			{
+				++interruptedDequeues;
+				continue;
+			}
 			if(driver.HasScript() && !seq && ReplayDriver::IsRawMouseEvent(event))
 			{
 				++blocked;
@@ -79,7 +102,12 @@ int main(int argc, char **argv)
 	}
 	SDL_DestroyWindow(window);
 	SDL_Quit();
-	std::cout << "SDL2 contacts=" << count << " blocked=" << blocked << " down=" << SDL_FINGERDOWN
+	std::cout << "SDL2 contacts=" << count << " blocked=" << blocked << " interrupted_dequeues="
+		<< interruptedDequeues << " down=" << SDL_FINGERDOWN
 		<< " motion=" << SDL_FINGERMOTION << " up=" << SDL_FINGERUP << std::endl;
+	if(std::string(argv[4]) == "interrupt-due")
+		return count == 0 && interruptedDequeues == 2 ? 0 : 5;
+	if(std::string(argv[4]) == "interrupt-no-resume")
+		return count == 0 && interruptedDequeues == 0 ? 0 : 5;
 	return count == std::stoi(argv[3]) && blocked == (injectActiveDesktopInput ? 2 : 0) ? 0 : 5;
 }

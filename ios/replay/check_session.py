@@ -105,6 +105,8 @@ def check(log_path: Path, manifest_path: Path, expected: list[str], touch_only: 
         errors.append("newest session has no replay-specific touch namespace")
     if any("script-error " in line or "session-error " in line for line in session):
         errors.append("newest session contains a script/session error")
+    if any(re.search(r"\bwindow-event type=(?:259|260)\b", line) for line in session):
+        errors.append("newest session contains a background interruption")
     if any("external-input " in line or "replay-unmatched " in line for line in session):
         errors.append("newest session contains unsolicited or unmatched input")
     if touch_only and any(re.search(r"\bschedule\b.*\bkey=", line) for line in session):

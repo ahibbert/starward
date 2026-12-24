@@ -113,6 +113,15 @@ class ReplaySessionCheck(unittest.TestCase):
         self.assertIn("schedule", " ".join(self.run_trace(good.replace("type=1792", "type=1794", 1))))
         self.assertIn("ignored contact", " ".join(self.run_trace(good.replace("dispatch seq=1 target=legacy-UI phase=handled", "ignored seq=1 reason=background"))))
 
+    def test_background_window_events_fail_but_foreground_alone_is_valid(self):
+        good = protocol_trace(SCRIPT.read_bytes())
+        self.assertIn("background interruption", " ".join(self.run_trace(good.replace(
+            "elapsed_ms=2001 panel-stack", "elapsed_ms=2000 window-event type=259 window=1x1 logical=1x1\nelapsed_ms=2001 panel-stack"))))
+        self.assertIn("background interruption", " ".join(self.run_trace(good.replace(
+            "elapsed_ms=2001 panel-stack", "elapsed_ms=2000 window-event type=260 window=1x1 logical=1x1\nelapsed_ms=2001 panel-stack"))))
+        self.assertEqual(self.run_trace(good.replace(
+            "elapsed_ms=2001 panel-stack", "elapsed_ms=2000 window-event type=262 window=1x1 logical=1x1\nelapsed_ms=2001 panel-stack")), [])
+
     def test_false_completion_external_panel_input_and_touch_only_keys_fail(self):
         good = protocol_trace(SCRIPT.read_bytes())
         self.assertIn("scheduled count", " ".join(self.run_trace(good.replace("complete scheduled=8", "complete scheduled=7"))))

@@ -267,6 +267,12 @@ bool ReplayDriver::HasScript() const
 }
 
 
+bool ReplayDriver::IsInterrupted() const
+{
+	return interrupted;
+}
+
+
 bool ReplayDriver::IsRawMouseEvent(const SDL_Event &event)
 {
 #ifdef ES_USE_SDL3
@@ -310,7 +316,7 @@ void ReplayDriver::Schedule(SDL_Event event, chrono::milliseconds at, string des
 
 void ReplayDriver::Advance()
 {
-	if(!log)
+	if(!log || interrupted)
 		return;
 	auto elapsed = chrono::duration_cast<chrono::milliseconds>(chrono::steady_clock::now() - started);
 	while(nextCommand < commands.size() && commands[nextCommand].at <= elapsed)
@@ -353,6 +359,15 @@ optional<size_t> ReplayDriver::Dequeued(const SDL_Event &event)
 {
 	if(!log)
 		return nullopt;
+	if(event.type == SDL_APP_WILLENTERBACKGROUND || event.type == SDL_APP_DIDENTERBACKGROUND)
+	{
+		if(!interrupted)
+		{
+			interrupted = true;
+			Log("session-error background-interrupted");
+		}
+		return nullopt;
+	}
 	for(Pending &item : pending)
 	{
 		if(item.dequeued || item.event.type != event.type)
@@ -375,6 +390,8 @@ optional<size_t> ReplayDriver::Dequeued(const SDL_Event &event)
 		{
 			item.dequeued = true;
 			Log("dequeue seq=" + to_string(item.sequence) + " " + ReplayPayload(event));
+			if(interrupted)
+				Log("cancelled-input seq=" + to_string(item.sequence));
 			return item.sequence;
 		}
 	}
@@ -433,7 +450,7 @@ void ReplayDriver::Ignored(size_t sequence, const string &reason)
 
 void ReplayDriver::MaybeComplete()
 {
-	if(!completionLogged && nextCommand == commands.size()
+	if(!interrupted && !completionLogged && nextCommand == commands.size()
 		&& all_of(accounted.begin(), accounted.end(), [](bool value) { return value; }))
 	{
 		Log("complete scheduled=" + to_string(commands.size()));

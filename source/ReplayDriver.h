@@ -28,6 +28,7 @@ class ReplayDriver final {
 public:
 	ReplayDriver();
 	bool HasScript() const;
+	bool IsInterrupted() const;
 	static bool IsRawMouseEvent(const SDL_Event &event);
 	void Advance();
 	std::optional<size_t> Dequeued(const SDL_Event &event);
@@ -66,6 +67,7 @@ private:
 	SDL_TouchID replayTouch = 0;
 	std::string runId;
 	bool completionLogged = false;
+	bool interrupted = false;
 	bool scriptLoaded = false;
 	std::string previousStack;
 };
