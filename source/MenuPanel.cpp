@@ -16,6 +16,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "MenuPanel.h"
 
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+#include "HowToFlyPanel.h"
 #include "ios/FlightCanvas.h"
 #include "image/SpriteSet.h"
 #include "shader/SpriteShader.h"
@@ -192,7 +193,7 @@ void MenuPanel::Draw()
 	info.SetRegion(Rectangle(Point(-inset, 0.), Screen::Dimensions()));
 	GameData::Interfaces().Get("menu player info")->Draw(info, this);
 
-	vector<pair<SDL_Keycode, string>> actions{{'p', "Preferences"}, {'m', "Manage Pilots"}};
+	vector<pair<SDL_Keycode, string>> actions{{'p', "Preferences"}, {'h', "How to Fly"}, {'m', "Manage Pilots"}};
 	if(info.HasCondition("gamerules unlocked"))
 		actions.emplace_back('g', "Gamerules");
 	if(info.HasCondition("can load"))
@@ -252,6 +253,8 @@ bool MenuPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, boo
 	}
 	else if(key == 'p')
 		GetUI().Push(new PreferencesPanel(player));
+	else if(key == 'h')
+		GetUI().Push(new HowToFlyPanel());
 	else if(key == 'l' || key == 'm')
 		GetUI().Push(new LoadPanel(player, gamePanels));
 	else if(key == 'n' && (!player.IsLoaded() || (player.Pilot()->IsLocked() && player.IsDead())))

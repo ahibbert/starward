@@ -45,6 +45,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
 #include "Hardpoint.h"
 #include "Weapon.h"
+#include "HowToFlyPanel.h"
 #include "ios/FlightCanvas.h"
 #endif
 #include "shader/FillShader.h"
@@ -396,6 +397,11 @@ namespace {
 		return Mobile::Rect(Mobile::Canvas().stick).Center();
 	}
 
+	Rectangle HowToFlyPauseButton()
+	{
+		return Mobile::Rect({(Screen::RawWidth() - 160.) * .5, Screen::RawHeight() * .5 - 24., 160., 44.});
+	}
+
 	double StickRadius()
 	{
 		return .5 * Mobile::Canvas().stick.w * Mobile::Units();
@@ -423,6 +429,8 @@ void MainPanel::DrawMobileControls() const
 			|| (button.role == Mobile::Assist && mobileHostileAssist)
 			|| (button.role == Mobile::Pause && engine.IsPaused()));
 	}
+	if(engine.IsPaused())
+		DrawMobileButton(HowToFlyPauseButton(), "How to Fly");
 	if(!mobilePointSteering && !engine.IsPaused() && !player.IsDead())
 	{
 		RingShader::Draw(MobileStick(), StickRadius(), 2., 1., Color(.64f, .85f, .95f, .72f));
@@ -438,6 +446,12 @@ bool MainPanel::MobileTouch(int64_t id, TouchPhase phase, const Point &point)
 	{
 		if(!canClick || player.GetPlanet())
 			return false;
+		if(engine.IsPaused() && HowToFlyPauseButton().Contains(point))
+		{
+			CancelMobileControls();
+			GetUI().Push(new HowToFlyPanel());
+			return true;
+		}
 		for(const auto &button : MobileButtons(player.Flagship()))
 			if(button.box.Contains(point) && Mobile::ActionVisible(button.role, player.IsDead(), engine.IsPaused()))
 			{
