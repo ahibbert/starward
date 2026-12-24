@@ -26,6 +26,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "shader/FogShader.h"
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
 #include "ios/FlightCanvas.h"
+#include "ios/FlightLayout.h"
 #endif
 #include "text/Font.h"
 #include "text/FontSet.h"
@@ -505,7 +506,14 @@ void MapPanel::DrawKey() const
 	const Color &medium = *GameData::Colors().Get("medium");
 	const Font &font = FontSet::Get(14);
 
-	Point pos = Screen::TopRight() + Point(-130., 310.);
+	double legendStart = 310.;
+	double lineSpacing = 20.;
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	const Mobile::MapLegendLayout legendLayout = Mobile::DetailMapLegend(Screen::Height());
+	legendStart = legendLayout.startY;
+	lineSpacing = legendLayout.spacing;
+#endif
+	Point pos = Screen::TopRight() + Point(-130., legendStart);
 	Point headerOff(-5., -.5 * font.Height());
 	Point textOff(10., -.5 * font.Height());
 
@@ -522,7 +530,7 @@ void MapPanel::DrawKey() const
 	};
 	const string &header = HEADER[-min(0, max(-8, commodity))];
 	font.Draw(header, pos + headerOff, medium);
-	pos.Y() += 20.;
+	pos.Y() += lineSpacing;
 
 	if(commodity >= 0)
 	{
@@ -538,7 +546,7 @@ void MapPanel::DrawKey() const
 			RingShader::Draw(pos, OUTER, INNER, MapColor(i * (2. / 3.) - 1.));
 			int price = range.low + ((range.high - range.low) * i) / 3;
 			font.Draw(to_string(price), pos + textOff, dim);
-			pos.Y() += 20.;
+			pos.Y() += lineSpacing;
 		}
 	}
 	else if(commodity >= SHOW_OUTFITTER)
@@ -553,7 +561,7 @@ void MapPanel::DrawKey() const
 		{
 			RingShader::Draw(pos, OUTER, INNER, MapColor(VALUE[i]));
 			font.Draw(LABEL[commodity == SHOW_OUTFITTER][i], pos + textOff, dim);
-			pos.Y() += 20.;
+			pos.Y() += lineSpacing;
 		}
 	}
 	else if(commodity == SHOW_VISITED)
@@ -567,7 +575,7 @@ void MapPanel::DrawKey() const
 		{
 			RingShader::Draw(pos, OUTER, INNER, MapColor(1 - i));
 			font.Draw(LABEL[i], pos + textOff, dim);
-			pos.Y() += 20.;
+			pos.Y() += lineSpacing;
 		}
 	}
 	else if(commodity == SHOW_GOVERNMENT)
@@ -594,7 +602,7 @@ void MapPanel::DrawKey() const
 				continue;
 			RingShader::Draw(pos, OUTER, INNER, GovernmentColor(it.second));
 			font.Draw(displayName, pos + textOff, dim);
-			pos.Y() += 20.;
+			pos.Y() += lineSpacing;
 			alreadyDisplayed.emplace_back(displayName, displayColor);
 			++drawn;
 			if(drawn >= 4)
@@ -610,27 +618,27 @@ void MapPanel::DrawKey() const
 		RingShader::Draw(pos + Point(12., 0.), OUTER, INNER, ReputationColor(1e2, true, false));
 		RingShader::Draw(pos + Point(24., 0.), OUTER, INNER, ReputationColor(1e4, true, false));
 		font.Draw("Friendly", pos + textOff + Point(24., 0.), dim);
-		pos.Y() += 20.;
+		pos.Y() += lineSpacing;
 
 		RingShader::Draw(pos, OUTER, INNER, ReputationColor(-1e-1, false, false));
 		RingShader::Draw(pos + Point(12., 0.), OUTER, INNER, ReputationColor(-1e2, false, false));
 		RingShader::Draw(pos + Point(24., 0.), OUTER, INNER, ReputationColor(-1e4, false, false));
 		font.Draw("Hostile", pos + textOff + Point(24., 0.), dim);
-		pos.Y() += 20.;
+		pos.Y() += lineSpacing;
 
 		RingShader::Draw(pos, OUTER, INNER, ReputationColor(0., false, false));
 		font.Draw("Restricted", pos + textOff, dim);
-		pos.Y() += 20.;
+		pos.Y() += lineSpacing;
 
 		RingShader::Draw(pos, OUTER, INNER, ReputationColor(0., false, true));
 		font.Draw("Dominated", pos + textOff, dim);
-		pos.Y() += 20.;
+		pos.Y() += lineSpacing;
 	}
 	else if(commodity == SHOW_DANGER)
 	{
 		RingShader::Draw(pos, OUTER, INNER, DangerColor(numeric_limits<double>::quiet_NaN()));
 		font.Draw("None", pos + textOff, dim);
-		pos.Y() += 20.;
+		pos.Y() += lineSpacing;
 		// Each system is colored in accordance with its danger to the player,
 		// including threats from any "raid fleet" presence.
 		static const string labels[4] = {"Minimal", "Low", "Moderate", "High"};
@@ -638,7 +646,7 @@ void MapPanel::DrawKey() const
 		{
 			RingShader::Draw(pos, OUTER, INNER, DangerColor(i / 3.));
 			font.Draw(labels[i], pos + textOff, dim);
-			pos.Y() += 20.;
+			pos.Y() += lineSpacing;
 		}
 	}
 	else if(commodity == SHOW_STARS)
@@ -649,7 +657,7 @@ void MapPanel::DrawKey() const
 	{
 		RingShader::Draw(pos, OUTER, INNER, UninhabitedColor());
 		font.Draw("Uninhabited", pos + textOff, dim);
-		pos.Y() += 20.;
+		pos.Y() += lineSpacing;
 	}
 	if(commodity != SHOW_STARS)
 	{
@@ -681,6 +689,10 @@ void MapPanel::FinishDrawing(const string &buttonCondition)
 	// Replace undersized legacy touch zones with one non-overlapping grid. The actions
 	// still dispatch through the existing map keys.
 	struct MapAction { SDL_Keycode key; const char *label; bool enabled; };
+	const double zoom = Screen::Zoom() / 100.;
+	const bool compactDetail = !isSimplified
+		&& (buttonCondition == "is ports" || buttonCondition == "is stars")
+		&& Mobile::CompactDetailMapButtons(Screen::RawHeight(), zoom);
 	vector<MapAction> actions;
 	if(!isSimplified)
 	{
@@ -700,8 +712,10 @@ void MapPanel::FinishDrawing(const string &buttonCondition)
 
 	for(size_t i = 0; i < actions.size(); ++i)
 	{
-		const Rectangle box = Mobile::Rect(Mobile::MapButton(Screen::RawWidth(), Screen::RawHeight(),
-			isSimplified, static_cast<int>(i)));
+		const Mobile::Box mobileBox = compactDetail
+			? Mobile::CompactDetailMapButton(Screen::RawWidth(), Screen::RawHeight(), zoom, static_cast<int>(i))
+			: Mobile::MapButton(Screen::RawWidth(), Screen::RawHeight(), isSimplified, static_cast<int>(i));
+		const Rectangle box = Mobile::Rect(mobileBox);
 		FillShader::Fill(box, actions[i].enabled ? Color(.08f, .12f, .18f, .86f) : Color(.08f, .12f, .18f, .48f));
 		const Font &large = FontSet::Get(18);
 		const Font &font = large.Width(actions[i].label) + 4. <= box.Width() ? large : FontSet::Get(14);

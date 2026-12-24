@@ -13,6 +13,18 @@ namespace Mobile {
 		double x, y, w, h;
 	};
 
+	struct MapLegendLayout {
+		double startY;
+		double spacing;
+	};
+
+	inline MapLegendLayout DetailMapLegend(double logicalHeight)
+	{
+		return logicalHeight < 444.
+			? MapLegendLayout{302., std::min(20., (logicalHeight - 314.) / 6.)}
+			: MapLegendLayout{310., 20.};
+	}
+
 	inline Box MapButton(double width, double height, bool simple, int index)
 	{
 		const int columns = simple ? 2 : 3;
@@ -20,6 +32,23 @@ namespace Mobile {
 		const double w = std::clamp(.12 * width, 68., 84.);
 		return {width - 6. - (columns - column) * (w + 4.) + 4.,
 			height - 6. - (columns - row) * 48. + 4., w, 44.};
+	}
+
+	inline bool CompactDetailMapButtons(double height, double zoom)
+	{
+		return height - 146. < 460. * zoom;
+	}
+
+	inline Box CompactDetailMapButton(double width, double height, double zoom, int index)
+	{
+		const double left = 200. * zoom + 4.;
+		const double right = width - 155. * zoom - 4.;
+		const double buttonWidth = std::min(84., (right - left - 16.) / 5.);
+		const int row = index / 5;
+		const int column = index % 5;
+		const int columns = row == 0 ? 5 : 4;
+		return {right - columns * buttonWidth - (columns - 1) * 4. + column * (buttonWidth + 4.),
+			height - (row == 0 ? 96. : 48.), buttonWidth, 44.};
 	}
 
 	inline Box MenuButton(double width, double height, int count, int index)
