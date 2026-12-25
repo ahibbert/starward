@@ -85,7 +85,8 @@ MainPanel::MainPanel(PlayerInfo &player)
 {
 	SetIsFullScreen(true);
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
-	coachMarks.Load(player.Pilot()->Conditions());
+	if(player.Pilot())
+		coachMarks.Load(player.Pilot()->Conditions());
 #endif
 }
 
