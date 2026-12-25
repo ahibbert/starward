@@ -177,12 +177,22 @@ help "outfitter"
 	`As in the trading and shipyard panels, you can hold down Shift, Control, or Alt to buy, sell, or move 5, 20, or 500 of an outfit at once, or multiple keys for larger amounts.`
 	`You can also press F to search the outfitter for a specific item.`
 
+help "outfitter mobile"
+	`The Outfitter lets you buy, sell, install, and store outfits for your ship. Select an outfit to see its details, then use the on-screen buttons to fit it or move it to cargo or storage.`
+	`Your ship has limited outfit space. Engines and weapons also use their own capacity, and guns, launchers, and turrets need matching ports. A ship can have room for an outfit but still lack the capacity or port to install it.`
+	`Use the buttons to change the amount you buy or sell. Check the selected ship before installing an outfit, especially when you have more than one ship.`
+
 help "shipyard"
 	`Here, you can buy new ships.`
 	`Use your scroll wheel or click and drag, to scroll the view.`
 	`As in the trading and outfitter panels, you can hold down Shift, Control, or Alt to buy 5, 20, or 500 ships at once, or multiple keys for larger amounts.`
 	`You can use the shortcuts B to Buy, S to Sell the ship and outfits, and R to sell the ship and retain the outfits if the planet has an outfitter.`
 	`You can also press F to search the shipyard for a specific ship.`
+
+help "shipyard mobile"
+	`The Shipyard lets you buy and sell ships. Select a ship to review its details, then use the on-screen buttons to buy it or sell a ship you own.`
+	`When selling a ship, check whether you want to sell its outfits with it or keep them. Keeping outfits requires an outfitter at this planet.`
+	`Use the buttons to change how many ships you buy or sell. Check your available credits and ship space before buying.`
 
 help "cargo management"
 	`Sometimes you may want to buy outfits directly into your cargo hold instead of having them installed.`
@@ -215,6 +225,11 @@ help "trading"
 	`This is the trading panel. Earn money by buying commodities at a low price in one system, and selling at a higher price elsewhere. To view your map of commodity prices in other systems, press <View star map>. To buy or sell, click on [buy] or [sell], or select a line with the up and down arrows and press "+" or "-" (or Enter and Delete).`
 	`You can buy 5 tons at once by holding down Shift, 20 by holding down Control, 500 by holding down Alt, or larger amounts at a time by holding down two keys at once, or even all three.`
 	`Sell other items in your cargo hold with the buttons to the left. "Sell Minables" sells materials mined from asteroids and other space debris. "Sell Outfits" sells all the other outfits present in cargo hold.`
+
+help "trading mobile"
+	`The Trading panel lets you buy commodities here and sell them at a higher price elsewhere. Select a row, then tap Buy or Sell. The displayed price is for this planet; use Map to compare prices you have seen in other systems.`
+	`Use the amount controls to buy or sell more than one ton. Check your cargo space and credits before buying, and leave room for cargo you need to deliver.`
+	`The cargo buttons can sell outfits or minables as well as commodities. Selling cargo you need for a mission or passenger trip can prevent you from completing that work.`
 
 help "friendly disabled"
 	`This ship is disabled and needs your help to patch them up! Pressing <Board selected ship> will fly you to their ship and get them up and running again. Just be sure to do it when no one is trying to kill you, or they could get caught in the crossfire!`

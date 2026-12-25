@@ -89,7 +89,11 @@ void TradingPanel::Step()
 		Screen::SetPanelMinimumHeight(740);
 	else
 		Screen::SetPanelMinimumHeight(0);
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	DoHelp("trading mobile");
+#else
 	DoHelp("trading");
+#endif
 }
 
 
@@ -223,7 +227,11 @@ bool TradingPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, 
 {
 	bool shift = mod & KMOD_SHIFT;
 	if(command.Has(Command::HELP))
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+		DoHelp("trading mobile", true);
+#else
 		DoHelp("trading", true);
+#endif
 	else if(key == SDLK_UP)
 		player.SetMapColoring(max(0, player.MapColoring() - 1));
 	else if(key == SDLK_DOWN)

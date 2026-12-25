@@ -72,7 +72,13 @@ void ShipyardPanel::Step()
 	ShopPanel::Step();
 	ShopPanel::CheckForMissions(Mission::SHIPYARD);
 	ShopPanel::ValidateSelectedShips();
-	if(!GetUI().IsTop(this) || DoHelp("shipyard") || hasDoneFleetCapacityWarning)
+	if(!GetUI().IsTop(this)
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+		|| DoHelp("shipyard mobile")
+#else
+		|| DoHelp("shipyard")
+#endif
+		|| hasDoneFleetCapacityWarning)
 		return;
 
 	int capacity = player.FleetCapacity();

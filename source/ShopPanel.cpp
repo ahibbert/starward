@@ -407,7 +407,11 @@ bool ShopPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, boo
 		{
 			DoHelp("uninstalling and storage", true);
 			DoHelp("cargo management", true);
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+			DoHelp("outfitter mobile", true);
+#else
 			DoHelp("outfitter", true);
+#endif
 		}
 	}
 	else if(command.Has(Command::MAP))
