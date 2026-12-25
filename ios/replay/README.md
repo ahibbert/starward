@@ -12,6 +12,10 @@ When explicitly armed, the driver logs protocol version, run token, and exact sc
 
 Script times must be nondecreasing in source order. Down/move/up use normalized coordinates; IDs default to 1. Moves require an active down, duplicate downs remain schedulable for lost-release cases, reused IDs after release are supported, and a final held finger is intentional when the script omits its release. Keys synthesize SDL key down and up. Touch-only checking rejects them.
 
+## Replay-only performance markers
+
+An armed diagnostic launch logs `startup-load ms=...` when the replay driver becomes ready. This is process launch configuration through replay-driver construction, before the first scripted event; it is not a cold-start-to-first-render benchmark. At clean completion, it also logs `frame-profile frames=... median_ms=... p95_ms=... worst_ms=...` for recorded game-loop frame durations during that run. The profile includes the fixed frame wait and is useful for comparative synthetic runs using the same device, build, script and capture cadence. These fields and hooks compile only with `STARWARD_REPLAY_TOOLS`; the shipping build remains OFF.
+
 ## Script format
 
 One command per line. Lines beginning with `#` and blank lines are ignored. Times are nonnegative milliseconds since driver startup.

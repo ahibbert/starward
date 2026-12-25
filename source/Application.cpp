@@ -944,6 +944,10 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 			// Lock the game loop to 60 FPS.
 			timer.Wait();
 
+#ifdef STARWARD_REPLAY_TOOLS
+			replayDriver.RecordFrameTime(chrono::steady_clock::now() - start);
+#endif
+
 			// If the player ended this frame in-game, count the elapsed time as played time.
 			// If the game window isn't in focus, track this as idle time.
 			stats.AddPlayTime(chrono::steady_clock::now() - start, menuPanels.IsEmpty(), !GameWindow::IsInFocus());

@@ -34,6 +34,7 @@ public:
 	bool IsInterrupted() const;
 	static bool IsRawMouseEvent(const SDL_Event &event);
 	void Advance();
+	void RecordFrameTime(std::chrono::steady_clock::duration elapsed);
 	std::optional<size_t> Dequeued(const SDL_Event &event);
 	void Delivered(size_t sequence, const std::string &target, const std::string &phase);
 	void OwnerChanged(size_t downSequence);
@@ -65,6 +66,7 @@ private:
 	std::vector<Scheduled> commands;
 	std::deque<Pending> pending;
 	std::vector<bool> accounted;
+	std::vector<double> frameTimesMs;
 	std::map<SDL_FingerID, std::pair<float, float>> fingerPositions;
 	size_t nextCommand = 0;
 	SDL_TouchID replayTouch = 0;
@@ -72,6 +74,7 @@ private:
 	bool completionLogged = false;
 	bool interrupted = false;
 	bool scriptLoaded = false;
+	bool profileLogged = false;
 	std::string previousStack;
 };
 

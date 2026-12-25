@@ -18,6 +18,7 @@ Foundation, either version 3 of the License, or (at your option) any later versi
 #include <algorithm>
 #include <cctype>
 #include <cstdint>
+#include <iomanip>
 #include <iterator>
 #include <limits>
 #include <map>
@@ -30,6 +31,7 @@ namespace {
 thread_local ReplayDriver *activeFixtureDriver = nullptr;
 string explicitRunToken;
 bool validExplicitRunToken = false;
+chrono::steady_clock::time_point launchConfiguredAt{};
 
 bool IsRunToken(const string &token)
 {
@@ -100,6 +102,8 @@ ReplayDriver::ReplayDriver()
 		encoded += digits[c & 15];
 	}
 	Log("session-start protocol=2 run=" + runId + " touch=" + to_string(replayTouch) + " script_hex=" + encoded);
+	Log("startup-load ms=" + to_string(chrono::duration_cast<chrono::milliseconds>(
+		chrono::steady_clock::now() - launchConfiguredAt).count()));
 
 	istringstream inputLines(script);
 	string line;
@@ -276,6 +280,7 @@ ReplayDriver::ReplayDriver()
 
 void ReplayDriver::ConfigureLaunch(int argc, char *const argv[])
 {
+	launchConfiguredAt = chrono::steady_clock::now();
 	explicitRunToken.clear();
 	validExplicitRunToken = false;
 	constexpr string_view prefix = "--starward-replay-run";
@@ -507,7 +512,31 @@ void ReplayDriver::MaybeComplete()
 	{
 		Log("complete scheduled=" + to_string(commands.size()));
 		completionLogged = true;
+		if(!profileLogged && !frameTimesMs.empty())
+		{
+			vector<double> samples = frameTimesMs;
+			sort(samples.begin(), samples.end());
+			auto percentile = [&samples](size_t percent)
+			{
+				const size_t index = (percent * samples.size() + 99) / 100 - 1;
+				return samples[min(index, samples.size() - 1)];
+			};
+			ostringstream profile;
+			profile << fixed << setprecision(3) << "frame-profile frames=" << samples.size()
+				<< " median_ms=" << percentile(50) << " p95_ms=" << percentile(95)
+				<< " worst_ms=" << samples.back();
+			Log(profile.str());
+			profileLogged = true;
+		}
 	}
+}
+
+
+
+void ReplayDriver::RecordFrameTime(chrono::steady_clock::duration elapsed)
+{
+	if(log && scriptLoaded && !interrupted && !profileLogged)
+		frameTimesMs.push_back(chrono::duration<double, milli>(elapsed).count());
 }
 
 void ReplayDriver::Observe(const SDL_Event &event, const UI &menuPanels, const UI &gamePanels)
