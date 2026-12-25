@@ -35,6 +35,8 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "PlanetPanel.h"
 #include "PlayerInfo.h"
 #include "PilotProfile.h"
+#include "Mission.h"
+#include "PilotProfile.h"
 #include "PlayerInfoPanel.h"
 #include "Preferences.h"
 #include "Ship.h"
@@ -82,6 +84,9 @@ MainPanel::MainPanel(PlayerInfo &player)
 	: player(player), engine(player)
 {
 	SetIsFullScreen(true);
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	coachMarks.Load(player.Pilot()->Conditions());
+#endif
 }
 
 
@@ -154,6 +159,20 @@ void MainPanel::Step()
 		CancelMobileControls();
 	else if(mobileWasActive)
 		UpdateMobileControl();
+	if(flightActive && !engine.IsPaused() && Preferences::Has("Tips disabled") == false)
+	{
+		const Uint32 now = SDL_GetTicks();
+		if(!coachSteeringStarted)
+		{
+			coachSteeringStarted = now;
+			coachMarks.Trigger(Mobile::CoachMark::STEERING, true);
+		}
+		for(const Mission &mission : player.Missions())
+			if(mission.Destination() && mission.Destination()->GetSystem() == player.GetSystem())
+				coachMarks.Trigger(Mobile::CoachMark::ARRIVAL, true, true);
+		if(coachThrustSeen && now - coachSteeringStarted >= 10000)
+			coachMarks.Trigger(Mobile::CoachMark::NAVIGATION, true);
+	}
 	mobileWasActive = flightActive;
 #endif
 	engine.Step(isActive);
@@ -224,6 +243,7 @@ void MainPanel::OnCallback()
 {
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
 	if(player.Pilot()) { player.Pilot()->Conditions().Set("starward: has flown", 1); player.Pilot()->Save(); }
+	coachMarks.Expire(Mobile::CoachMark::ARRIVAL);
 	// The planet panel also calls back when the pilot dies. Only a live pilot
 	// returning from that panel has completed a takeoff and starts a new flight.
 	if(!player.IsDead())
@@ -438,6 +458,24 @@ void MainPanel::DrawMobileControls() const
 		RingShader::Draw(MobileStick(), StickRadius(), 2., 1., Color(.64f, .85f, .95f, .72f));
 		RingShader::Draw(MobileStick(), 34. * Mobile::Units(), 1.2f, 1., Color(.52f, .74f, .83f, .54f));
 	}
+	auto coachTarget = player.Flagship() ? player.Flagship()->GetTargetShip() : shared_ptr<Ship>();
+	const bool coachCombat = coachTarget && coachTarget->GetGovernment() && player.Flagship()
+		&& coachTarget->GetGovernment()->IsEnemy(player.Flagship()->GetGovernment());
+	if(coachMarks.Active() != Mobile::CoachMark::COUNT && !engine.IsPaused() && !player.IsDead() && !coachCombat)
+	{
+		const auto mark = coachMarks.Active();
+		const auto &layout = Mobile::Canvas();
+		Point anchor = mark == Mobile::CoachMark::STEERING ? MobileStick()
+			: mark == Mobile::CoachMark::POINT_STEERING ? Mobile::Rect(Mobile::FlightLayout(layout.width, layout.height).buttons[6].box).Center()
+			: mark == Mobile::CoachMark::ARRIVAL ? Mobile::Rect(Mobile::FlightLayout(layout.width, layout.height).buttons[3].box).Center()
+			: Mobile::Rect(Mobile::FlightLayout(layout.width, layout.height).buttons[1].box).Center();
+		Rectangle card = Rectangle::FromCorner(anchor + Point(-120., -104.), Point(240., 92.));
+		FillShader::Fill(card, Color(.03f, .12f, .18f, .96f));
+		const Font &font = FontSet::Get(14);
+		font.Draw(Mobile::CoachMarkCopy[static_cast<size_t>(mark)], card.TopLeft() + Point(8., 8.), Color(.95f));
+		font.Draw("Got it", card.BottomLeft() + Point(8., -20.), Color(.95f));
+		if(!coachMarks.HasProgress()) font.Draw("Skip tips", card.BottomRight() + Point(-78., -20.), Color(.95f));
+	}
 }
 
 
@@ -448,6 +486,13 @@ bool MainPanel::MobileTouch(int64_t id, TouchPhase phase, const Point &point)
 	{
 		if(!canClick || player.GetPlanet())
 			return false;
+		if(coachMarks.Active() != Mobile::CoachMark::COUNT)
+		{
+			const bool skip = !coachMarks.HasProgress() && point.X() > Mobile::Canvas().width - 100. && point.Y() > Mobile::Canvas().height - 60.;
+			if(skip) coachMarks.Skip(); else coachMarks.Dismiss();
+			coachMarks.SaveSeen(player.Pilot()->Conditions(), [this] { player.Pilot()->Save(); });
+			return true;
+		}
 		if(engine.IsPaused() && HowToFlyPauseButton().Contains(point))
 		{
 			CancelMobileControls();
@@ -595,7 +640,7 @@ void MainPanel::UpdateMobileControl()
 	mobileControls.Step([&](const Mobile::Contact &contact) {
 		switch(contact.role)
 		{
-			case Mobile::Thrust: engine.GiveCommand(Command::FORWARD); break;
+			case Mobile::Thrust: coachThrustSeen = true; engine.GiveCommand(Command::FORWARD); break;
 			case Mobile::Reverse: engine.GiveCommand(Command::BACK); break;
 			case Mobile::Boost: engine.GiveCommand(Command::AFTERBURNER | Command::FORWARD); break;
 			case Mobile::Primary: engine.GiveCommand(Command::PRIMARY | Command::AUTOSTEER); break;
@@ -641,6 +686,8 @@ void MainPanel::UpdateMobileControl()
 			case Mobile::Pause: engine.TogglePause(); reset = true; break;
 			case Mobile::Scheme:
 				mobilePointSteering = !mobilePointSteering;
+				if(mobilePointSteering && Preferences::Has("Tips disabled") == false)
+					coachMarks.Trigger(Mobile::CoachMark::POINT_STEERING, true);
 				reset = true;
 				Messages::Add({mobilePointSteering ? "Hold or drag to steer. Tap to target." : "Drag the stick to steer.",
 					GameData::MessageCategories().Get("medium")});

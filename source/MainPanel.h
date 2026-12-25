@@ -24,6 +24,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
 #include "ios/MobileControls.h"
 #include "ios/UnarmedHoldFeedback.h"
+#include "ios/CoachMarks.h"
 #endif
 
 class PlayerInfo;
@@ -113,6 +114,9 @@ private:
 	const System *mobileJumpSystem = nullptr;
 	std::vector<const System *> mobileJumpRoute;
 	bool mobilePointSteering = false;
+	Mobile::CoachMarkQueue coachMarks;
+	Uint32 coachSteeringStarted = 0;
+	bool coachThrustSeen = false;
 	std::int64_t pointContact = 0;
 	Uint32 pointStart = 0;
 	Point pointOrigin;

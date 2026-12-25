@@ -26,7 +26,7 @@ namespace Mobile {
 		void Trigger(CoachMark mark, bool eligible, bool expires = false)
 		{
 			const auto index = static_cast<std::size_t>(mark);
-			if(!eligible || seen[index] || queued[index] || (expires && active != CoachMark::COUNT))
+			if(!eligible || seen[index] || queued[index])
 				return;
 			queued[index] = true;
 			if(active == CoachMark::COUNT)
