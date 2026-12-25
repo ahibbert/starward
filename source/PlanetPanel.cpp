@@ -31,6 +31,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
 #include "ios/LandingLayout.h"
 #include "ios/FirstHourBriefing.h"
+#include "ios/CoachMarks.h"
 #include "image/Sprite.h"
 #include "shader/SpriteShader.h"
 #endif
@@ -79,6 +80,11 @@ PlanetPanel::PlanetPanel(PlayerInfo &player, function<void()> callback)
 	hiring = make_shared<HiringPanel>(player);
 	firstHourOffer = Mobile::ShouldOfferFirstHourBriefing(player.Conditions().Get("Intro [0]: offered"),
 		player.Pilot()->Conditions().Get(Mobile::FirstHourSeenCondition));
+	coachMarks.Load(player.Pilot()->Conditions());
+	coachMarks.Trigger(Mobile::CoachMark::DEPART, player.Conditions().Get("Intro [0]: offered") > 0
+		&& !coachMarks.HasProgress() && !Preferences::Has("Tips disabled"));
+	coachMarks.Trigger(Mobile::CoachMark::SERVICES, player.Pilot()->Conditions().Get("starward: has flown") != 0
+		&& !Preferences::Has("Tips disabled"));
 
 	description = make_shared<TextArea>();
 	description->SetFont(FontSet::Get(Preferences::GetFontSize()));
@@ -109,6 +115,12 @@ void PlanetPanel::OnFirstHourBriefingClosed(bool)
 {
 	firstHourOffer = false;
 	Resize();
+}
+
+void PlanetPanel::DismissCoachMark(bool skip)
+{
+	if(skip) coachMarks.Skip(); else coachMarks.Dismiss();
+	coachMarks.SaveSeen(player.Pilot()->Conditions(), [this] { player.Pilot()->Save(); });
 }
 
 
@@ -298,6 +310,21 @@ void PlanetPanel::Draw()
 		drawButton(true, 3, "Hire Crew", 'h', info.HasCondition("can hire crew"));
 		drawButton(true, 4, "Messages", 'g');
 		drawButton(true, 5, "Depart", 'd', info.HasCondition("has ship"));
+		if(GetUI().IsTop(this) && coachMarks.Active() != Mobile::CoachMark::COUNT)
+		{
+			const bool departMark = coachMarks.Active() == Mobile::CoachMark::DEPART;
+			const Point anchor((departMark ? layout.Left(true) : layout.Left(false)) * scale,
+				(departMark ? layout.Top(5) : layout.Top(1)) * scale);
+			const Rectangle card = Rectangle::FromCorner(Screen::TopLeft() + anchor + Point(0., -82. * scale),
+				Point(layout.contentWidth * scale, 76. * scale));
+			FillShader::Fill(card, Color(.03f, .12f, .18f, .96f));
+			const auto &coachFont = FontSet::Get(14);
+			coachFont.Draw(Mobile::CoachMarkCopy[static_cast<size_t>(coachMarks.Active())], card.TopLeft() + Point(12., 10.), Color(.95f));
+			coachFont.Draw("Got it", card.BottomLeft() + Point(12., -24.), Color(.95f));
+			if(!coachMarks.HasProgress()) coachFont.Draw("Skip tips", card.BottomRight() + Point(-90., -24.), Color(.95f));
+			AddZone(Rectangle::FromCorner(Screen::TopLeft(), Point(Screen::RawWidth(), Screen::RawHeight())), [this] { DismissCoachMark(false); });
+			if(!coachMarks.HasProgress()) AddZone(Rectangle::FromCorner(card.BottomRight() - Point(100., 30.), Point(92., 28.)), [this] { DismissCoachMark(true); });
+		}
 
 		const Sprite *landscape = planet.Landscape();
 		if(landscape && landscape->Height() > 0 && landscape->Width() > 0)

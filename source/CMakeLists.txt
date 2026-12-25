@@ -21,6 +21,7 @@ target_sources(EndlessSkyLib PRIVATE
 	$<$<PLATFORM_ID:iOS>:ios/FlightCanvas.h>
 	$<$<PLATFORM_ID:iOS>:ios/HowToFlyContent.h>
 	$<$<PLATFORM_ID:iOS>:ios/FirstHourBriefing.h>
+	$<$<PLATFORM_ID:iOS>:ios/CoachMarks.h>
 	$<$<PLATFORM_ID:iOS>:HowToFlyPanel.cpp>
 	$<$<PLATFORM_ID:iOS>:HowToFlyPanel.h>
 	$<$<AND:$<PLATFORM_ID:iOS>,$<BOOL:${STARWARD_REPLAY_TOOLS}>>:ReplayDriver.cpp>

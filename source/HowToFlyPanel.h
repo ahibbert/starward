@@ -5,7 +5,7 @@
 
 class HowToFlyPanel : public Panel {
 public:
-	HowToFlyPanel();
+	explicit HowToFlyPanel(bool pointSteering = false);
 	void Draw() override;
 
 protected:
@@ -15,4 +15,5 @@ protected:
 
 private:
 	double scroll = 0.;
+	bool pointSteering = false;
 };

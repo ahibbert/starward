@@ -34,6 +34,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Planet.h"
 #include "PlanetPanel.h"
 #include "PlayerInfo.h"
+#include "PilotProfile.h"
 #include "PlayerInfoPanel.h"
 #include "Preferences.h"
 #include "Ship.h"
@@ -222,6 +223,7 @@ void MainPanel::Draw()
 void MainPanel::OnCallback()
 {
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	if(player.Pilot()) { player.Pilot()->Conditions().Set("starward: has flown", 1); player.Pilot()->Save(); }
 	// The planet panel also calls back when the pilot dies. Only a live pilot
 	// returning from that panel has completed a takeoff and starts a new flight.
 	if(!player.IsDead())
@@ -449,7 +451,7 @@ bool MainPanel::MobileTouch(int64_t id, TouchPhase phase, const Point &point)
 		if(engine.IsPaused() && HowToFlyPauseButton().Contains(point))
 		{
 			CancelMobileControls();
-			GetUI().Push(new HowToFlyPanel());
+			GetUI().Push(new HowToFlyPanel(mobilePointSteering));
 			return true;
 		}
 		for(const auto &button : MobileButtons(player.Flagship()))

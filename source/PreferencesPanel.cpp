@@ -839,6 +839,7 @@ void PreferencesPanel::DrawSettings()
 		"Extra fleet status messages",
 		"\n",
 		"Other",
+		"Tips",
 		"Always underline shortcuts",
 		REACTIVATE_HELP,
 		"Interrupt fast-forward",
@@ -903,7 +904,7 @@ void PreferencesPanel::DrawSettings()
 
 		// Get the "on / off" text for this setting. Setting "isOn"
 		// draws the setting "bright" (i.e. the setting is active).
-		bool isOn = Preferences::Has(setting);
+		bool isOn = setting == "Tips" ? !Preferences::Has("Tips disabled") : Preferences::Has(setting);
 		string text;
 		if(setting == ZOOM_FACTOR)
 		{
@@ -1519,6 +1520,8 @@ void PreferencesPanel::HandleSettingsString(const string &str, Point cursorPosit
 	else if(str == WINDOW_ROUNDING)
 		Preferences::ToggleWindowRounding();
 #endif
+	else if(str == "Tips")
+		Preferences::Set("Tips disabled", !Preferences::Has("Tips disabled"));
 	// All other options are handled by just toggling the boolean state.
 	else
 		Preferences::Set(str, !Preferences::Has(str));

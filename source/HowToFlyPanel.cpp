@@ -37,7 +37,7 @@ namespace {
 	}
 }
 
-HowToFlyPanel::HowToFlyPanel()
+HowToFlyPanel::HowToFlyPanel(bool pointSteering) : pointSteering(pointSteering)
 {
 	SetIsFullScreen(true);
 }
@@ -54,6 +54,8 @@ void HowToFlyPanel::Draw()
 	const Color muted(.72f, .82f, .87f);
 
 	heading.Draw("How to Fly", Screen::TopLeft() + Point(14. * units, 48. * units), white);
+	font.Draw(pointSteering ? "Steering: Stick or Point. Active mode: Point." : "Steering: Stick or Point. Active mode: Stick.",
+		Screen::TopLeft() + Point(180. * units, 18. * units), muted);
 	const Rectangle guide = Mobile::Rect({12., 8., 148., 34.});
 	FillShader::Fill(guide, Color(.06f, .2f, .26f, .95f));
 	font.Draw("First-hour guide", guide.Center() - Point(font.Width("First-hour guide") * .5, font.Height() * .5), white);

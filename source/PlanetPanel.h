@@ -16,6 +16,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #pragma once
 
 #include "Panel.h"
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+#include "ios/CoachMarks.h"
+#endif
 
 #include "Sale.h"
 
@@ -64,6 +67,7 @@ protected:
 private:
 	void TakeOffIfReady();
 	void OnFirstHourBriefingClosed(bool accepted);
+	void DismissCoachMark(bool skip);
 	void CheckWarningsAndTakeOff();
 	void WarningsDialogCallback(bool isOk);
 	void TakeOff(bool distributeCargo);
@@ -75,6 +79,7 @@ private:
 	bool requestedLaunch = false;
 	bool firstHourOffer = false;
 	bool firstHourOfferRecorded = false;
+	Mobile::CoachMarkQueue coachMarks;
 
 	const Planet &planet;
 	const System &system;
