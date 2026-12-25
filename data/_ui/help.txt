@@ -81,7 +81,7 @@ help "map"
 	`You can also press F to search the map for a specific system or planet.`
 
 help "map mobile"
-	`Tap a star system to plot a route. Tap Done, then Jump. To land on a specific planet after arrival, open Map, choose Ports and tap the planet’s name. Tap Done, then Land. If the map already shows the planet, choose it before you jump to land automatically.`
+`Tap a star system to plot a route. Tap Done, then Jump. To land on a specific planet after arrival, open Map, choose Ports and tap the planet's name. Tap Done, then Land. If the map already shows the planet, choose it before you jump to land automatically.`
 
 help "map advanced"
 	`As you explore more of the galaxy, the star map will quickly become a very powerful tool. Clicking on a distant system will automatically plot the quickest route to it. You can Shift+click on systems to plot a route between them, or Control+click to select a system without setting a route to it.`

@@ -8,9 +8,9 @@ int main()
 	std::ifstream helpFile("data/_ui/help.txt");
 	assert(helpFile);
 	const std::string help((std::istreambuf_iterator<char>(helpFile)), {});
-	for(const char *topic : {"outfitter mobile", "trading mobile", "shipyard mobile"})
+	for(const char *topic : {"navigation mobile", "map mobile", "outfitter mobile", "trading mobile", "shipyard mobile"})
 		assert(help.find(std::string("help \"") + topic + "\"") != std::string::npos);
-	for(const char *topic : {"outfitter mobile", "trading mobile", "shipyard mobile"})
+	for(const char *topic : {"navigation mobile", "map mobile", "outfitter mobile", "trading mobile", "shipyard mobile"})
 	{
 		const auto start = help.find(std::string("help \"") + topic + "\"");
 		const auto end = help.find("\nhelp \"", start + 1);
@@ -27,6 +27,11 @@ int main()
 	const std::string trade((std::istreambuf_iterator<char>(tradeFile)), {});
 	const std::string yard((std::istreambuf_iterator<char>(yardFile)), {});
 	assert(shop.find("DoHelp(\"outfitter mobile\", true)") != std::string::npos);
+	assert(shop.find("DoHelp(\"outfitter\", true)") != std::string::npos);
 	assert(trade.find("DoHelp(\"trading mobile\")") != std::string::npos);
+	assert(trade.find("DoHelp(\"trading\")") != std::string::npos);
 	assert(yard.find("DoHelp(\"shipyard mobile\")") != std::string::npos);
+	assert(yard.find("DoHelp(\"shipyard\")") != std::string::npos);
+	for(const std::string *source : {&shop, &trade, &yard})
+		assert(source->find("defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)") != std::string::npos);
 }

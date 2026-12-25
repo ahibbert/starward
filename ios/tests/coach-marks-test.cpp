@@ -41,6 +41,10 @@ int main()
 	queue.Skip();
 	assert(queue.Active() == CoachMark::COUNT);
 	assert(std::string_view(CoachMarkCopy[5]).find("Point steering:") == 0);
+	assert(std::string_view(CoachMarkCopy[0]).find("landing pad") != std::string_view::npos);
+	for(const char *copy : CoachMarkCopy)
+		for(const unsigned char *byte = reinterpret_cast<const unsigned char *>(copy); *byte; ++byte)
+			assert(*byte < 128);
 	Conditions conditions;
 	queue.Load(conditions);
 	queue.Trigger(CoachMark::DEPART, true);

@@ -13,7 +13,7 @@ namespace Mobile {
 		"starward: coach arrival", "starward: coach services", "starward: coach point steering"
 	}};
 	inline constexpr std::array<const char *, 6> CoachMarkCopy = {{
-		"This is your ship. When you're ready to fly, tap Depart. Your passenger is waiting - check the Spaceport if you haven't met them yet.",
+		"This is your ship. When you're ready to fly, tap Depart. Your passenger will meet you on the landing pad.",
 		"Drag the stick to steer. Hold Thrust to move, Stop to brake. Take your time - nothing out here is in a hurry.",
 		"Map shows the star chart and your route. Jump flies to the next system on that route. Land sets you down when you're near a planet.",
 		"You're here. Fly close to the planet, then tap Land.",

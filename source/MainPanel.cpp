@@ -496,7 +496,7 @@ bool MainPanel::MobileTouch(int64_t id, TouchPhase phase, const Point &point)
 		if(engine.IsPaused() && HowToFlyPauseButton().Contains(point))
 		{
 			CancelMobileControls();
-			GetUI().Push(new HowToFlyPanel(mobilePointSteering));
+			GetUI().Push(new HowToFlyPanel(mobilePointSteering, true));
 			return true;
 		}
 		for(const auto &button : MobileButtons(player.Flagship()))
