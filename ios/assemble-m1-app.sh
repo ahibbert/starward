@@ -58,6 +58,12 @@ if [ -n "$fixtures" ]; then
     done
   done
 fi
+# Stage the notices set before changing any resources in the assembled app.
+vcpkg_installed=${STARWARD_VCPKG_INSTALLED_DIR:-"$ROOT/../build/installed/arm64-ios"}
+notice_stage="$APP/.third-party-notices.stage"
+rm -rf "$notice_stage"
+python3 "$ROOT/ios/package-notices.py" "$ROOT/ios/DEPENDENCIES.md" \
+	"$vcpkg_installed" "$notice_stage"
 for dir in data images shaders sounds; do
   rm -rf "$APP/$dir"
   cp -R "$ROOT/$dir" "$APP/$dir"
@@ -74,6 +80,8 @@ if [ -n "$fixtures" ]; then
   done
 fi
 cp "$ROOT/ios/EndlessSky-Info.plist" "$APP/Info.plist"
+rm -rf "$APP/third-party-notices"
+mv "$notice_stage" "$APP/third-party-notices"
 if [ "$variant" = replay ]; then
   python3 - "$APP/Info.plist" <<'PY'
 import plistlib, sys

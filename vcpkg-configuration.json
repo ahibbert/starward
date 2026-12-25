@@ -3,6 +3,6 @@
 		"kind": "builtin",
 		"baseline": "a3476c776ee5604e46bc6f71845a5e35026e1865"
 	},
-	"overlay-triplets": ["./overlays"],
+	"overlay-triplets": ["./overlays", "./ios/overlay-triplets"],
 	"overlay-ports": ["./overlays/openal-soft-gcc-15-fix"]
 }

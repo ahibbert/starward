@@ -24,8 +24,20 @@ class FixturePackaging(unittest.TestCase):
         self.executable.write_bytes(self.header + struct.pack("<6I", 0x32, 24, 2, 15 << 16, 0, 0))
         self.gate = self.root / "gate profiles"
         (self.root / "ios").mkdir()
-        for name in ("assemble-m1-app.sh", "EndlessSky-Info.plist", "verify_device_binary.py"):
+        for name in ("assemble-m1-app.sh", "EndlessSky-Info.plist", "verify_device_binary.py", "package-notices.py"):
             shutil.copy(IOS / name, self.root / "ios")
+        (self.root / "ios/DEPENDENCIES.md").write_text(
+            "| Port | Resolved version / port-version | Use and result |\n"
+            "| sdl2 | 2.32.10 | SDL |\n"
+            "| openal-soft | 1.23.1 | audio |\n")
+        self.installed = self.root / "vcpkg-installed/arm64-ios"
+        for port in ("sdl2", "openal-soft"):
+            folder = self.installed / "share" / port
+            folder.mkdir(parents=True)
+            notice = "test license for " + port + "\n"
+            if port == "openal-soft":
+                notice += "GNU LIBRARY GENERAL PUBLIC LICENSE\nVersion 2, June 1991\nEND OF TERMS AND CONDITIONS\n"
+            (folder / "copyright").write_text(notice)
         for name in ("data", "images", "shaders", "sounds"):
             (self.root / name).mkdir()
             (self.root / name / "asset").write_text("sample")
@@ -41,6 +53,7 @@ class FixturePackaging(unittest.TestCase):
 
     def assemble(self, gate=False):
         env = dict(os.environ, APP=str(self.app), PATH=str(self.root / "bin") + os.pathsep + os.environ["PATH"])
+        env["STARWARD_VCPKG_INSTALLED_DIR"] = str(self.installed)
         env.pop("STARWARD_M2_FIXTURE_DIR", None)
         if gate:
             env["STARWARD_M2_FIXTURE_DIR"] = str(self.gate)
@@ -131,6 +144,10 @@ class FixturePackaging(unittest.TestCase):
         result = self.assemble()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(list(self.app.glob("m2-fixtures*")), [])
+        notices = self.app / "third-party-notices"
+        self.assertEqual((notices / "sdl2.txt").read_text(), "test license for sdl2\n")
+        self.assertIn("END OF TERMS AND CONDITIONS", (notices / "openal-soft.txt").read_text())
+        self.assertEqual(len(__import__("json").loads((notices / "SHA256.json").read_text())), 2)
         self.assertEqual(len((self.app / "content-manifest.tsv").read_text().splitlines()), 5)
         self.assertEqual((self.gate / "saves/Unrelated pilot.txt").read_text(), "private")
 
@@ -139,6 +156,16 @@ class FixturePackaging(unittest.TestCase):
         self.assertNotEqual(self.assemble(True).returncode, 0)
         self.assertEqual(list(self.app.iterdir()), [self.executable])
         self.assertEqual(self.executable.read_bytes(), self.header + struct.pack("<6I", 0x32, 24, 2, 15 << 16, 0, 0))
+
+    def test_missing_package_notice_rejected_before_app_changes(self):
+        self.assertEqual(self.assemble(True).returncode, 0)
+        (self.app / "data/sentinel").write_text("preserve")
+        before = self.snapshot_app()
+        (self.installed / "share/openal-soft/copyright").unlink()
+        result = self.assemble(True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Missing installed vcpkg copyright notice", result.stderr)
+        self.assertEqual(self.snapshot_app(), before)
 
     def test_missing_repeat_save_rejected_before_app_changes(self):
         (self.gate / "saves/M2v2 Intro Repeat.txt").unlink()
