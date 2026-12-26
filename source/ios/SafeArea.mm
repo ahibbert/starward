@@ -15,6 +15,29 @@ extern "C" void ES_GetSafeAreaInsets(SDL_Window *window, float *top, float *left
 	}
 }
 
+extern "C" void ES_ShareDiagnostics(const char *directory)
+{
+	if(!NSThread.isMainThread || !directory) return;
+	@autoreleasepool {
+		NSString *dir = [NSString stringWithUTF8String:directory];
+		NSMutableArray *items = [NSMutableArray array];
+		for(NSString *name in @[@"starward-trace.log", @"starward-startup.log"]) {
+			NSString *path = [dir stringByAppendingPathComponent:name];
+			if([NSFileManager.defaultManager fileExistsAtPath:path]) [items addObject:[NSURL fileURLWithPath:path]];
+		}
+		if(items.count == 0) {
+			NSString *path = [dir stringByAppendingPathComponent:@"starward-diagnostics-empty.txt"];
+			[[NSString stringWithFormat:@"No Starward diagnostics trace or startup log has been written yet.\n"] writeToFile:path atomically:YES encoding:NSUTF8StringEncoding error:nil];
+			[items addObject:[NSURL fileURLWithPath:path]];
+		}
+		UIActivityViewController *share = [[UIActivityViewController alloc] initWithActivityItems:items applicationActivities:nil];
+		UIWindow *window = UIApplication.sharedApplication.windows.firstObject;
+		UIViewController *root = window.rootViewController;
+		while(root.presentedViewController) root = root.presentedViewController;
+		[root presentViewController:share animated:YES completion:nil];
+	}
+}
+
 
 extern "C" bool ES_RestoreLandscapeGeometry(SDL_Window *window)
 {

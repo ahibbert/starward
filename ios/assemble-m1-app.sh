@@ -88,7 +88,7 @@ import plistlib, sys
 from pathlib import Path
 path = Path(sys.argv[1])
 info = plistlib.loads(path.read_bytes())
-info["CFBundleVersion"] = "0.11.10d23"
+info["CFBundleVersion"] = "0.11.11d24"
 path.write_bytes(plistlib.dumps(info, sort_keys=False))
 PY
 fi

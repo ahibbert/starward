@@ -59,6 +59,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 using namespace std;
 
 namespace {
+	#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+	extern "C" void ES_ShareDiagnostics(const char *directory);
+	#endif
 	const int SCROLL_MOD = 2;
 	int scrollSpeed = 1;
 	bool showCreditsWarning = true;
@@ -199,7 +202,7 @@ void MenuPanel::Draw()
 	info.SetRegion(Rectangle(Point(-inset, 0.), Screen::Dimensions()));
 	GameData::Interfaces().Get("menu player info")->Draw(info, this);
 
-	vector<pair<SDL_Keycode, string>> actions{{'p', "Preferences"}, {'h', "How to Fly"}, {'m', "Manage Pilots"}};
+	vector<pair<SDL_Keycode, string>> actions{{'p', "Preferences"}, {'h', "How to Fly"}, {'m', "Manage Pilots"}, {'d', "Share diagnostics"}};
 	if(info.HasCondition("gamerules unlocked"))
 		actions.emplace_back('g', "Gamerules");
 	if(info.HasCondition("can load"))
@@ -261,6 +264,15 @@ bool MenuPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &command, boo
 		GetUI().Push(new PreferencesPanel(player));
 	else if(key == 'h')
 		GetUI().Push(new HowToFlyPanel());
+	else if(key == 'd')
+	{
+#if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
+		const auto docs = Files::Config().parent_path().parent_path().parent_path() / "Documents";
+		ES_ShareDiagnostics(docs.string().c_str());
+#else
+		return false;
+#endif
+	}
 	else if(key == 'l' || key == 'm')
 		GetUI().Push(new LoadPanel(player, gamePanels));
 	else if(key == 'n' && (!player.IsLoaded() || (player.Pilot()->IsLocked() && player.IsDead())))

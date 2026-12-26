@@ -593,6 +593,7 @@ bool MainPanel::MobileTouch(int64_t id, TouchPhase phase, const Point &point)
 			const bool open = !mobileActionsOpen;
 			CancelMobileControls();
 			mobileActionsOpen = open;
+			Mobile::Trace(open ? "menu-grid open" : "menu-grid close");
 			return true;
 		}
 		if(coachMarks.Active() != Mobile::CoachMark::COUNT)
@@ -623,6 +624,8 @@ bool MainPanel::MobileTouch(int64_t id, TouchPhase phase, const Point &point)
 				continue;
 			if(box.Contains(point))
 			{
+				Mobile::Trace(string("button role=") + button.label + " icon=" + Mobile::IconName(button.role)
+					+ " action=" + button.label);
 				if(Mobile::IsFlightMenuAction(button.role))
 					mobileActionsOpen = false;
 				if(button.role == Mobile::Menu || button.role == Mobile::Map || button.role == Mobile::Hail)
