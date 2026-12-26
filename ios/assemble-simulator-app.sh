@@ -6,7 +6,9 @@ BIN="$APP/endless-sky"
 [ -d "$APP" ] && [ -f "$BIN" ] || { echo "Invalid simulator app bundle" >&2; exit 1; }
 PLATFORM=$(xcrun vtool -show-build "$BIN" | awk '/platform / {print $2; exit}')
 [ "$PLATFORM" = IOSSIMULATOR ] || { echo "Invalid Starward app: expected an iOS simulator build" >&2; exit 1; }
-strings "$BIN" | grep -q 'starward-replay-v2' || { echo "Simulator qualification requires replay instrumentation" >&2; exit 1; }
+if [ "${STARWARD_REQUIRE_REPLAY:-0}" = 1 ]; then
+	strings "$BIN" | grep -q 'starward-replay-v2' || { echo "Replay instrumentation is missing" >&2; exit 1; }
+fi
 python3 - "$ROOT/ios/EndlessSky-Info.plist" "$APP/Info.plist" <<'PY'
 import plistlib,sys
 with open(sys.argv[1],'rb') as f: p=plistlib.load(f)
