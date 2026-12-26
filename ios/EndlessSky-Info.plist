@@ -6,8 +6,8 @@
 <key>CFBundleName</key><string>Endless Sky</string>
 <key>CFBundleDisplayName</key><string>Endless Sky</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>0.11.6</string>
-<key>CFBundleShortVersionString</key><string>0.11.6</string>
+<key>CFBundleVersion</key><string>0.11.7</string>
+<key>CFBundleShortVersionString</key><string>0.11.7</string>
 <key>CFBundleSupportedPlatforms</key><array><string>iPhoneOS</string></array>
 <key>UIDeviceFamily</key><array><integer>1</integer><integer>2</integer></array>
 <key>MinimumOSVersion</key><string>15.0</string>

@@ -214,13 +214,13 @@ class FixturePackaging(unittest.TestCase):
         binary.write_text(correct_symbol)
         result = self.assemble()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(plistlib.loads((self.app / "Info.plist").read_bytes())["CFBundleVersion"], "0.11.6d19")
+        self.assertEqual(plistlib.loads((self.app / "Info.plist").read_bytes())["CFBundleVersion"], "0.11.7d20")
         self.executable.write_bytes(self.header + struct.pack("<6I", 0x32, 24, 2, 15 << 16, 0, 0)
             + b" replay-script.txt")
         result = self.assemble()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("partial replay markers", result.stderr)
-        self.assertEqual(baseline["CFBundleVersion"], "0.11.6")
+        self.assertEqual(baseline["CFBundleVersion"], "0.11.7")
 
 
 if __name__ == "__main__":

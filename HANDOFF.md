@@ -145,6 +145,18 @@ No simulator touch was sent, so `first-touch-received` was correctly absent in t
 
 **Next move:** Muse (parent) reviews this fix, then handles the separate build 7 release. Aydin's phone test follows that release. This pass did not access Aydin's devices or saves.
 
+### Build 7 ship record · 26 Dec 2026
+
+Shipped the SDL scene-lifecycle fix from source commit `0fee946c8aa95f6d91585093b2f9fe364287ddb7`, with the release identity bumped to `0.11.7 (7)`. The iOS app target was rebuilt with `STARWARD_REPLAY_TOOLS=OFF`; `ios/assemble-m1-app.sh` assembled `APP_VARIANT=standard` with no fixtures. The signed IPA is `/Volumes/Mac-Development/MacMini/tf-swarm/out/Starward-0.11.7-build7-m3.ipa`, SHA-256 `3dac042000ce6b2386395bd1c528b931db0542dcc1452d2528cdd7e298b3b127`.
+
+**IPA verification:** extracted `Payload/EndlessSky-M3-build7.app/Info.plist` contains `UIApplicationSceneManifest`, `UIApplicationSupportsMultipleScenes=false`, and `UISceneDelegateClassName=SDLUIKitSceneDelegate`; the executable inside that same IPA contains the `SDLUIKitSceneDelegate` string. The release executable has no replay marker. Packager audit passed for iPhone/iPad families `[1,2]`, iPhoneOS platform, arm64, minimum OS 15.0, embedded profile, Assets.car, icons, and full-screen requirement.
+
+ASC delivery/build ID `c7202b15-8294-41da-99d6-efa9ab32b12f`; uploaded 26 Dec 2026 19:48 AEDT. API read-back confirms version/build `7`, `VALID`, `minOsVersion=15.0`, and `usesNonExemptEncryption=false`. Build 7 is attached to Internal Testers group `d2b14e74-6ab4-40aa-8cea-aeac14bd6849`; group relationship read-back includes this build, and `buildBetaDetail.internalBuildState=IN_BETA_TESTING` (`externalBuildState=READY_FOR_BETA_SUBMISSION`).
+
+All 11 C++ host executables passed on the preceding scene-lifecycle fix commit; the updated fixture-assembly Python test passed 11/11 after the version bump. The 33-test Python suite passed on the preceding fix commit. No device or save was accessed for this ship.
+
+**Next move: Aydin's phone test.** Install build 7 from TestFlight and launch Starward; with both the scene manifest and matching SDL scene delegate present, it should reach the game's first screen.
+
 ## Done and evidence
 
 - Restore evidence on the mini, relative to this checkout: `../artifacts/m2v2-restore-preflight.7s8c6n/verification.txt`, `../artifacts/m2v2-devices-5291e8776-1129/phone/gate-restore-3bb19ffbf/device-check.txt` and `../artifacts/coord-phone.ko5XJz/fixture-check.txt`. Both signed packages passed strict verification and matched the earlier signed hashes, device profiles, 7,397 runtime files and eight validation files. Neither includes replay tooling. The iPhone signed executable SHA-256 is `5a35f31f163c6de903717de0cabaadd3206858b5ab898789426ef222fd8abfe2`. Private device data stays outside Git.
