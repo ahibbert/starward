@@ -10,6 +10,9 @@ namespace Mobile {
 	// feedback on an existing category; a missing name yields an empty category
 	// whose colour is dereferenced during the next Engine::Draw.
 	inline constexpr const char *FeedbackMessageCategory = "normal";
+	// FontSet loads only the 14pt and 18pt bitmap atlases. Get() inserts an
+	// empty Font for an unknown size, which has no shader object for Draw().
+	inline constexpr int CombatIconFontSize = 18;
 
 	enum Role {
 		None, Thrust, Reverse, Boost, Primary, Secondary, Steering,

@@ -86,7 +86,7 @@ namespace {
 			: role == Mobile::Stop ? "[]" : role == Mobile::Boost ? ">>"
 			: role == Mobile::Reverse ? "<" : role == Mobile::Thrust ? "^" : "?";
 		FillShader::Fill(box, active ? Color(.12f, .52f, .68f, .88f) : Color(.08f, .12f, .18f, .78f));
-		const Font &font = FontSet::Get(22);
+		const Font &font = FontSet::Get(Mobile::CombatIconFontSize);
 		font.Draw(icon, box.Center() - Point(font.Width(icon) / 2., font.Height() / 2.), Color(.95f));
 	}
 #endif

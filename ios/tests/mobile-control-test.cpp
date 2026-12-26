@@ -13,6 +13,7 @@ using namespace Mobile;
 int main()
 {
 	assert(std::string_view(FeedbackMessageCategory) == "normal");
+	static_assert(CombatIconFontSize == 14 || CombatIconFontSize == 18);
 	assert(IsFlightMenuAction(Menu) && IsFlightMenuAction(Scheme) && IsFlightMenuAction(DeployRecall));
 	assert(!IsFlightMenuAction(Primary) && IsCombatAction(Primary) && IsCombatAction(Thrust));
 	constexpr Role menuRoles[] = {Menu, Map, Jump, Land, Pause, Fast, Scheme, Assist, Nearest, NextWeapon, DeployRecall};

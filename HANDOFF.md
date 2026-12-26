@@ -169,7 +169,19 @@ The mobile control feedback paths requested `GameData::MessageCategories().Get("
 
 ASC delivery/build ID `2fbbceac-3f2b-4904-b9dc-b1c3f7be8a97`. API read-back confirms build 8 `VALID`, `minOsVersion=15.0`, and `usesNonExemptEncryption=false`. It is attached to Internal Testers group `d2b14e74-6ab4-40aa-8cea-aeac14bd6849`; the group relationship includes build 8 and `buildBetaDetail.internalBuildState=IN_BETA_TESTING` (`externalBuildState=READY_FOR_BETA_SUBMISSION`).
 
-**Next move: Aydin tests build 8 on phone**, especially Stick and the other menu/combat controls, then reports whether the crash is gone and the reduced flight HUD is easier to use. No device or pilot data was accessed in this host build pass.
+**Next move:** superseded by build 9 below; Aydin tests the first Depart and flight screen on build 9. No device or pilot data was accessed in this host build pass.
+
+### Build 9 ship record — Depart crash · 27 Dec 2026
+
+**Build 8 crash evidence and diagnosis.** ASC feedback submission `AMfm5wB-grTtfZwDKpgDOlo` (comment: “Crash on depart”, iPhone17,2 / iOS 27.3.1, incident `C50F8110-A8A7-49C5-86D6-2400D8724B6D`) is preserved in `ios/evidence/build8-depart-crash-20261227.log`. The crash is `EXC_BAD_ACCESS (SIGSEGV)` at a null address. Symbolication against the build-8 IPA executable gives `Shader::Object() const + 12` → `Font::DrawAliased(...) const + 64` → `Font::Draw(...) const + 104` → `DrawMobileCombatButton(...) + 732` → `MainPanel::DrawMobileControls() const + 832` → `MainPanel::Draw() + 680` → `Panel::DoDraw()` → `UI::DrawAll()` → `GameLoop(...)` → `RunApplication(...)`. The prior build-7 `Color::Transparent` / `Color::Additive` / `Engine::Draw` signature is absent, so the build-8 category fix held.
+
+The combat button glyph code requested `FontSet::Get(22)`, but the mobile font set only loads the 14pt and 18pt bitmap atlases. A missing-size `Get` creates an empty Font without a shader; the first flight combat-button draw after Depart then dereferenced the missing shader. `Mobile::CombatIconFontSize` now selects 18pt, and `mobile-control-test` has a compile-time check that the configured size is one of the loaded atlases.
+
+**Verification and package.** All 11 host C++ test executables passed; `mobile-control-test` was freshly compiled with the new assertion. All 33 Python tests passed, including the fixture-assembly checks. `ninja -C ../build/m2v2-ios15 -j 2 endless-sky.app/endless-sky` rebuilt the arm64 app with `STARWARD_REPLAY_TOOLS=OFF`. The standard release assembly had no fixtures. IPA: `/Volumes/Mac-Development/MacMini/tf-swarm/out/Starward-0.11.9-build9-m3.ipa`; SHA-256 `b6059e8ba0c1602c469ea9930948ff5a06bfc5082e98b3213f41bd0fd7461d43`. Inspection inside the IPA confirmed version 0.11.9 / build 9, minimum OS 15.0, scene manifest with `SDLUIKitSceneDelegate`, and no replay markers.
+
+ASC delivery/build ID `19084f39-ec69-4fb0-b6e6-20ac671efc39`; upload completed 27 Dec 2026 at 07:21 AEDT. API read-back confirms build 9 is `VALID`, `minOsVersion=15.0`, and `usesNonExemptEncryption=false`. It is attached to Internal Testers group `d2b14e74-6ab4-40aa-8cea-aeac14bd6849`; the group relationship includes build 9 and `buildBetaDetail.internalBuildState=IN_BETA_TESTING` (`externalBuildState=READY_FOR_BETA_SUBMISSION`).
+
+**Next move: Aydin tests build 9 on phone**, focusing on the first Depart and flight screen. No device or pilot data was accessed here.
 
 ## Done and evidence
 
