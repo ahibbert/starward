@@ -85,6 +85,23 @@ The guard is not the only device-path delta since e12d2f6c2. The range also chan
 
 **Single missing evidence item:** the first frame's on-device present state for build 4 on Aydin's landscape iPhone. An instrumented build 5 line `STARWARD_STARTUP first-frame-presented window=<w>x<h> drawable=<w>x<h> viewport=<x>,<y>,<w>,<h> top-menu=<panel> top-game=<panel>` would establish whether a menu was drawn/presented and whether the runtime surface remained portrait/zero-sized. Until that line or an equivalent device capture exists, the cause remains unpinned. The simulator-only assembly helper now accepts replay-OFF simulator builds for future comparisons; no release change is made in this diagnosis-only entry.
 
+### Build 5 startup instrumentation · 26 Dec 2026
+
+Added logging-only startup diagnostics to the iOS build. Each launch appends timestamped lines to `Documents/starward-startup.log` in the app container and flushes each line. It records process/version/build, data completion, menu and main-panel construction with pilot state, the drawable/viewport/FBO snapshot captured by `AdjustViewport`, the first menu-stack swap with current surface geometry, and the first SDL finger-down. The first-frame record waits until data and menu panels exist, so it describes the first presented menu frame rather than the earlier loading/blank swaps. `0.11.5` is set in the project and Info.plist; the device assembler stamps bundle version `0.11.5d18` for build 5. Both native and simulator caches have `STARWARD_REPLAY_TOOLS=OFF`.
+
+Fresh-container simulator verification used the isolated iPad simulator and a replay-OFF build. `simctl install` and `launch` succeeded; reading the app's data container at `.../Application/24433420-F2FC-4E0F-A959-24357B082466/Documents/starward-startup.log` proved the retrieval route. Full readback:
+
+```text
+1798252245110 STARWARD_STARTUP process-start version=0.11.5 build=5
+1798252250675 STARWARD_STARTUP data-load-complete
+1798252250681 STARWARD_STARTUP menu-panel-created pilot=null
+1798252250683 STARWARD_STARTUP main-panel-constructed pilot=null
+1798252250683 STARWARD_STARTUP size-chain window=1032x1376 drawable=2064x2752 transposed=0 viewport=0,0,2064,2752 fbo=1
+1798252250766 STARWARD_STARTUP first-frame-presented window=1032x1376 drawable=2064x2752 viewport=0,0,2064,2752 top-menu=MenuAnimationPanel top-game=MainPanel
+```
+
+No simulator touch was sent, so `first-touch-received` was correctly absent in this run; the stage is wired to the first `SDL_FINGERDOWN`. The first-frame line proves that the app reached a presented menu stack with nonzero portrait drawable and viewport geometry in this simulator. On Aydin's landscape iPhone, a present line with portrait or zero geometry distinguishes a surface-orientation/size failure from a trail that stops before first-frame (no frame reached swap); differing pilot labels in menu/main construction distinguish pilot-path behaviour. All 11 existing `ios/tests/*-test.cpp` executables passed, including save-load robustness with the disposable fixture config. `ios/tests/test_fixture_assembly.py` passed all 11 Python tests after the bundle-version update. `ninja -C ../build/m2v2-ios15 -j 2` rebuilt and linked the arm64 iOS app; the replay-OFF simulator target also rebuilt and launched successfully. No physical device or live save was used. This instrumentation is ready for the next build 5 packaging/upload pass.
+
 ## Done and evidence
 
 - Restore evidence on the mini, relative to this checkout: `../artifacts/m2v2-restore-preflight.7s8c6n/verification.txt`, `../artifacts/m2v2-devices-5291e8776-1129/phone/gate-restore-3bb19ffbf/device-check.txt` and `../artifacts/coord-phone.ko5XJz/fixture-check.txt`. Both signed packages passed strict verification and matched the earlier signed hashes, device profiles, 7,397 runtime files and eight validation files. Neither includes replay tooling. The iPhone signed executable SHA-256 is `5a35f31f163c6de903717de0cabaadd3206858b5ab898789426ef222fd8abfe2`. Private device data stays outside Git.

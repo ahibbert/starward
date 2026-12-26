@@ -29,6 +29,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "shader/StarField.h"
 #include "TaskQueue.h"
 #include "UI.h"
+#if defined(__APPLE__) && defined(ES_GLES)
+#include "ios/StartupLog.h"
+#endif
 
 #include "opengl.h"
 
@@ -57,6 +60,9 @@ void GameLoadingPanel::Step()
 		Audio::CheckReferences();
 		// Set the game's initial internal state.
 		GameData::FinishLoading();
+#if defined(__APPLE__) && defined(ES_GLES)
+		Mobile::StartupLog("data-load-complete");
+#endif
 
 		PilotProfile::LoadProfiles();
 		player.LoadRecent();

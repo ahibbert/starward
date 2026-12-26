@@ -45,6 +45,10 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "System.h"
 #include "UI.h"
 #include "Screen.h"
+#include "GameWindow.h"
+#if defined(__APPLE__) && defined(ES_GLES)
+#include "ios/StartupLog.h"
+#endif
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
 #include "Hardpoint.h"
 #include "Weapon.h"
@@ -87,6 +91,10 @@ MainPanel::MainPanel(PlayerInfo &player)
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
 	if(player.Pilot())
 		coachMarks.Load(player.Pilot()->Conditions());
+#endif
+#if defined(__APPLE__) && defined(ES_GLES)
+	Mobile::StartupLog(std::string("main-panel-constructed pilot=") + (player.Pilot() ? "loaded" : "null"));
+	GameWindow::LogStartupSizeChain();
 #endif
 }
 

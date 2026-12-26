@@ -38,10 +38,17 @@ public:
 	// Last known windowed-mode width & height.
 	static int Width();
 	static int Height();
+	static int CurrentWindowWidth();
+	static int CurrentWindowHeight();
 
 	// Last known drawable width & height.
 	static int DrawWidth();
 	static int DrawHeight();
+	static int ViewportX();
+	static int ViewportY();
+	static int ViewportWidth();
+	static int ViewportHeight();
+	static void LogStartupSizeChain();
 	static int SafeInsetLeft();
 	static int SafeInsetTop();
 

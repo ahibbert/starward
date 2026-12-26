@@ -31,8 +31,13 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "GameVersion.h"
 #include "GameWindow.h"
 #include "Interface.h"
+#if defined(__APPLE__) && defined(ES_GLES)
+#include "ios/StartupLog.h"
+#endif
 #include "Logger.h"
 #include "MainPanel.h"
+#include "MenuAnimationPanel.h"
+#include "MenuPanel.h"
 #ifdef STARWARD_REPLAY_TOOLS
 #include "ReplayDriver.h"
 #endif
@@ -202,6 +207,9 @@ int RunApplication(int argc, char *argv[])
 		TaskQueue::SetWorkerThreadCount(nWorkerThreads);
 	printData = PrintData::IsPrintDataArgument(argv);
 	Files::Init(argv);
+#if defined(__APPLE__) && defined(ES_GLES)
+	Mobile::StartupLog("process-start version=0.11.5 build=5");
+#endif
 
 	// Whether we are running an integration test.
 	const bool isTesting = !testToRunName.empty();
@@ -375,6 +383,10 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 	bool isFastForward = false;
 #endif
 	bool appInBackground = false;
+#if defined(__APPLE__) && defined(ES_GLES)
+	bool startupFirstFrameLogged = false;
+	bool startupFirstTouchLogged = false;
+#endif
 
 	// Limit how quickly full-screen mode can be toggled.
 	int toggleTimeout = 0;
@@ -427,6 +439,9 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 
 	auto ProcessEvents = [&menuPanels, &gamePanels, &player, &cursorTime, &toggleTimeout, &debugMode, &isDebugPaused,
 			&isFastForward, &appInBackground
+#if defined(__APPLE__) && defined(ES_GLES)
+			, &startupFirstTouchLogged
+#endif
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
 			, &touchOwner, &captures, &cancelTouches, &serial
 #ifdef STARWARD_REPLAY_TOOLS
@@ -452,6 +467,9 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 		SDL_Event event;
 		while(SDL_PollEvent(&event))
 		{
+#if defined(__APPLE__) && defined(ES_GLES)
+			if(!startupFirstTouchLogged && event.type == SDL_FINGERDOWN) { Mobile::StartupLog("first-touch-received"); startupFirstTouchLogged = true; }
+#endif
 #ifdef STARWARD_REPLAY_TOOLS
 			auto replaySequence = replayDriver.Dequeued(event);
 			if(replaySequence && replayDriver.IsInterrupted())
@@ -940,6 +958,25 @@ void GameLoop(PlayerInfo &player, TaskQueue &queue, const Conversation &conversa
 			}
 
 			GameWindow::Step();
+#if defined(__APPLE__) && defined(ES_GLES)
+			if(!startupFirstFrameLogged && GameData::IsLoaded() && !menuPanels.IsEmpty())
+			{
+				const auto panelName = [](const UI &ui) {
+					if(ui.IsEmpty()) return std::string("none");
+					const Panel *panel = ui.Top().get();
+					if(dynamic_cast<const MenuPanel *>(panel)) return std::string("MenuPanel");
+					if(dynamic_cast<const MenuAnimationPanel *>(panel)) return std::string("MenuAnimationPanel");
+					if(dynamic_cast<const MainPanel *>(panel)) return std::string("MainPanel");
+					return std::string("other-panel");
+				};
+				Mobile::StartupLog("first-frame-presented window=" + std::to_string(GameWindow::CurrentWindowWidth()) + "x" + std::to_string(GameWindow::CurrentWindowHeight())
+					+ " drawable=" + std::to_string(GameWindow::DrawWidth()) + "x" + std::to_string(GameWindow::DrawHeight())
+					+ " viewport=" + std::to_string(GameWindow::ViewportX()) + "," + std::to_string(GameWindow::ViewportY()) + ","
+					+ std::to_string(GameWindow::ViewportWidth()) + "," + std::to_string(GameWindow::ViewportHeight())
+					+ " top-menu=" + panelName(menuPanels) + " top-game=" + panelName(gamePanels));
+				startupFirstFrameLogged = true;
+			}
+#endif
 
 			// Lock the game loop to 60 FPS.
 			timer.Wait();

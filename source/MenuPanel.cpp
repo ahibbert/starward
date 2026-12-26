@@ -46,6 +46,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "StartConditionsPanel.h"
 #include "System.h"
 #include "UI.h"
+#if defined(__APPLE__) && defined(ES_GLES)
+#include "ios/StartupLog.h"
+#endif
 
 #include "opengl.h"
 
@@ -73,6 +76,9 @@ namespace {
 MenuPanel::MenuPanel(PlayerInfo &player, UI &gamePanels)
 	: player(player), gamePanels(gamePanels), mainMenuUi(GameData::Interfaces().Get("main menu"))
 {
+#if defined(__APPLE__) && defined(ES_GLES)
+	Mobile::StartupLog(std::string("menu-panel-created pilot=") + (player.Pilot() ? "loaded" : "null"));
+#endif
 	assert(GameData::IsLoaded() && "MenuPanel should only be created after all data is fully loaded");
 	SetIsFullScreen(true);
 

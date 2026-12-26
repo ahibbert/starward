@@ -16,6 +16,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "GameWindow.h"
 #include "Logger.h"
 #include "Screen.h"
+#if defined(__APPLE__) && defined(ES_GLES)
+#include "ios/StartupLog.h"
+#endif
 
 #ifdef _WIN32
 #include "windows/WinWindow.h"
@@ -46,8 +49,17 @@ namespace {
 	SDL_GLContext context = nullptr;
 	int width = 0;
 	int height = 0;
+	int currentWindowWidth = 0;
+	int currentWindowHeight = 0;
 	int drawWidth = 0;
 	int drawHeight = 0;
+	int viewportX = 0;
+	int viewportY = 0;
+	int viewportWidth = 0;
+	int viewportHeight = 0;
+#if defined(__APPLE__) && defined(ES_GLES)
+	string startupSizeChainLine;
+#endif
 	int safeInsetLeft = 0;
 	int safeInsetTop = 0;
 	GLuint presentationFramebuffer = 0;
@@ -422,6 +434,8 @@ void GameWindow::AdjustViewport(bool noResizeEvent)
 	// from drawable pixels: UIKit can report stale pre-rotation point bounds.
 	int windowWidth, windowHeight;
 	SDL_GetWindowSize(mainWindow, &windowWidth, &windowHeight);
+	currentWindowWidth = windowWidth;
+	currentWindowHeight = windowHeight;
 
 	// Only save the window size when not in fullscreen mode.
 	if(!GameWindow::IsFullscreen())
@@ -494,9 +508,11 @@ void GameWindow::AdjustViewport(bool noResizeEvent)
 	configuredInsetRight = insetRight;
 	configuredInsetBottom = insetBottom;
 	Screen::SetRaw(roundWidth, roundHeight, noResizeEvent);
-	const int viewportWidth = max(2, drawWidth - pixelLeft - pixelRight);
-	const int viewportHeight = max(2, drawHeight - pixelTop - pixelBottom);
-	glViewport(pixelLeft, pixelBottom, viewportWidth, viewportHeight);
+	viewportX = pixelLeft;
+	viewportY = pixelBottom;
+	viewportWidth = max(2, drawWidth - pixelLeft - pixelRight);
+	viewportHeight = max(2, drawHeight - pixelTop - pixelBottom);
+	glViewport(viewportX, viewportY, viewportWidth, viewportHeight);
 #ifdef __APPLE__
 #ifdef ES_GLES
 	GLint fbo = 0;
@@ -507,9 +523,15 @@ void GameWindow::AdjustViewport(bool noResizeEvent)
 		+ " insetPts=" + std::to_string(insetLeft) + "," + std::to_string(insetTop) + ","
 		+ std::to_string(insetRight) + "," + std::to_string(insetBottom)
 		+ " logical=" + std::to_string(roundWidth) + "x" + std::to_string(roundHeight)
-		+ " viewportPx=" + std::to_string(pixelLeft) + "," + std::to_string(pixelBottom) + ","
+		+ " viewportPx=" + std::to_string(viewportX) + "," + std::to_string(viewportY) + ","
 		+ std::to_string(viewportWidth) + "x" + std::to_string(viewportHeight)
 		+ " fbo=" + std::to_string(fbo), Logger::Level::INFO);
+	startupSizeChainLine = "size-chain window=" + std::to_string(windowWidth) + "x" + std::to_string(windowHeight)
+			+ " drawable=" + std::to_string(drawWidth) + "x" + std::to_string(drawHeight)
+			+ " transposed=" + std::to_string(transposedBounds)
+			+ " viewport=" + std::to_string(viewportX) + "," + std::to_string(viewportY) + ","
+			+ std::to_string(viewportWidth) + "," + std::to_string(viewportHeight)
+			+ " fbo=" + std::to_string(fbo);
 #endif
 #endif
 }
@@ -582,6 +604,9 @@ int GameWindow::Height()
 	return height;
 }
 
+int GameWindow::CurrentWindowWidth() { return currentWindowWidth; }
+int GameWindow::CurrentWindowHeight() { return currentWindowHeight; }
+
 
 
 int GameWindow::DrawWidth()
@@ -594,6 +619,19 @@ int GameWindow::DrawWidth()
 int GameWindow::DrawHeight()
 {
 	return drawHeight;
+}
+
+int GameWindow::ViewportX() { return viewportX; }
+int GameWindow::ViewportY() { return viewportY; }
+int GameWindow::ViewportWidth() { return viewportWidth; }
+int GameWindow::ViewportHeight() { return viewportHeight; }
+
+void GameWindow::LogStartupSizeChain()
+{
+#if defined(__APPLE__) && defined(ES_GLES)
+	if(!startupSizeChainLine.empty())
+		Mobile::StartupLog(startupSizeChainLine);
+#endif
 }
 
 int GameWindow::SafeInsetLeft() { return safeInsetLeft; }
