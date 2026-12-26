@@ -191,7 +191,7 @@ Navigation is y=0 with its own alpha 0.50 fill (status keeps the 0.84 backdrop).
 
 All 11 C++ suites and 34 Python tests passed; changed mobile-control and flight-layout tests were compiled fresh. Arm64 iOS target built with `STARWARD_REPLAY_TOOLS=OFF`. Standard fixture-free IPA: `/Volumes/Mac-Development/MacMini/tf-swarm/out/Starward-0.11.10-build10-m3.ipa`, SHA-256 `6e144e30e56913453cd5b718ca4488f0724ff3c692a7f79a57a3c70a0b1f9b60`. IPA inspection confirmed 0.11.10 / build 10, minOS 15.0, scene manifest + SDLUIKitSceneDelegate, all 18 mobile icon PNGs, and no replay markers.
 
-ASC delivery/build ID: pending final processing read-back. **Next move: Aydin tests build 10** on Depart and the flight screen, including icon legibility and hamburger placement.
+ASC delivery/build ID `945c83bc-e199-4725-a97c-45ceda63e2db`. API read-back confirms build 10 `VALID`, minimum OS 15.0, and `usesNonExemptEncryption=false`. It is attached to Internal Testers group `d2b14e74-6ab4-40aa-8cea-aeac14bd6849`; the group relationship includes build 10 and `internalBuildState=IN_BETA_TESTING` (`externalBuildState=READY_FOR_BETA_SUBMISSION`). **Next move: Aydin tests build 10** on Depart and the flight screen, including icon legibility and hamburger placement.
 
 ## Done and evidence
 
