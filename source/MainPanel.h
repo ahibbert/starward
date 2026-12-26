@@ -114,6 +114,7 @@ private:
 	const System *mobileJumpSystem = nullptr;
 	std::vector<const System *> mobileJumpRoute;
 	bool mobilePointSteering = false;
+	bool mobileActionsOpen = false;
 	Mobile::CoachMarkQueue coachMarks;
 	Uint32 coachSteeringStarted = 0;
 	bool coachThrustSeen = false;

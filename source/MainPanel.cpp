@@ -79,6 +79,16 @@ namespace {
 		const Font &font = large.Width(label) + 6. <= box.Width() ? large : FontSet::Get(14);
 		font.Draw(label, box.Center() - Point(font.Width(label) / 2., font.Height() / 2.), Color(.95f));
 	}
+
+	void DrawMobileCombatButton(const Rectangle &box, Mobile::Role role, bool active = false)
+	{
+		const char *icon = role == Mobile::Primary ? "+" : role == Mobile::Secondary ? "o"
+			: role == Mobile::Stop ? "[]" : role == Mobile::Boost ? ">>"
+			: role == Mobile::Reverse ? "<" : role == Mobile::Thrust ? "^" : "?";
+		FillShader::Fill(box, active ? Color(.12f, .52f, .68f, .88f) : Color(.08f, .12f, .18f, .78f));
+		const Font &font = FontSet::Get(22);
+		font.Draw(icon, box.Center() - Point(font.Width(icon) / 2., font.Height() / 2.), Color(.95f));
+	}
 #endif
 }
 
@@ -443,9 +453,32 @@ namespace {
 
 void MainPanel::DrawMobileControls() const
 {
+	const auto &layout = Mobile::Canvas();
+	if(mobileActionsOpen)
+	{
+		const auto item = Mobile::FlightMenuItem(layout.width, layout.height, 0);
+		const double panelWidth = item.w * 3. + 16.;
+		const double panelHeight = item.h * 4. + 24.;
+		FillShader::Fill(Mobile::Rect({(layout.width - panelWidth) * .5, (layout.height - panelHeight) * .5,
+			panelWidth, panelHeight}), Color(.03f, .07f, .12f, .92f));
+	}
 	for(const auto &button : MobileButtons(player.Flagship()))
 	{
 		if(!Mobile::ActionVisible(button.role, player.IsDead(), engine.IsPaused()))
+			continue;
+		Rectangle box = button.box;
+		if(Mobile::IsFlightMenuAction(button.role))
+		{
+			if(!mobileActionsOpen)
+				continue;
+			box = Mobile::Rect(Mobile::FlightMenuItem(layout.width, layout.height, Mobile::FlightMenuIndex(button.role)));
+		}
+		else if(Mobile::IsCombatAction(button.role))
+		{
+			DrawMobileCombatButton(box, button.role, mobileControls.Held(button.role));
+			continue;
+		}
+		else
 			continue;
 		const char *label = button.label;
 		if(button.role == Mobile::Scheme)
@@ -456,10 +489,11 @@ void MainPanel::DrawMobileControls() const
 			label = IsFastForwardFromTouch() ? "Fast" : "Normal";
 		if(button.role == Mobile::Pause && engine.IsPaused())
 			label = "Resume";
-		DrawMobileButton(button.box, label, mobileControls.Held(button.role)
+		DrawMobileButton(box, label, mobileControls.Held(button.role)
 			|| (button.role == Mobile::Assist && mobileHostileAssist)
 			|| (button.role == Mobile::Pause && engine.IsPaused()));
 	}
+	DrawMobileButton(Mobile::Rect(Mobile::FlightMenuButton(layout.width, layout.height)), "=", mobileActionsOpen);
 	if(engine.IsPaused())
 		DrawMobileButton(HowToFlyPauseButton(), "How to Fly");
 	if(!mobilePointSteering && !engine.IsPaused() && !player.IsDead())
@@ -495,6 +529,14 @@ bool MainPanel::MobileTouch(int64_t id, TouchPhase phase, const Point &point)
 	{
 		if(!canClick || player.GetPlanet())
 			return false;
+		const auto &layout = Mobile::Canvas();
+		if(Mobile::Rect(Mobile::FlightMenuButton(layout.width, layout.height)).Contains(point))
+		{
+			const bool open = !mobileActionsOpen;
+			CancelMobileControls();
+			mobileActionsOpen = open;
+			return true;
+		}
 		if(coachMarks.Active() != Mobile::CoachMark::COUNT)
 		{
 			const bool skip = !coachMarks.HasProgress() && point.X() > Mobile::Canvas().width - 100. && point.Y() > Mobile::Canvas().height - 60.;
@@ -509,8 +551,22 @@ bool MainPanel::MobileTouch(int64_t id, TouchPhase phase, const Point &point)
 			return true;
 		}
 		for(const auto &button : MobileButtons(player.Flagship()))
-			if(button.box.Contains(point) && Mobile::ActionVisible(button.role, player.IsDead(), engine.IsPaused()))
+		{
+			if(!Mobile::ActionVisible(button.role, player.IsDead(), engine.IsPaused()))
+				continue;
+			Rectangle box = button.box;
+			if(Mobile::IsFlightMenuAction(button.role))
 			{
+				if(!mobileActionsOpen)
+					continue;
+				box = Mobile::Rect(Mobile::FlightMenuItem(layout.width, layout.height, Mobile::FlightMenuIndex(button.role)));
+			}
+			else if(!Mobile::IsCombatAction(button.role))
+				continue;
+			if(box.Contains(point))
+			{
+				if(Mobile::IsFlightMenuAction(button.role))
+					mobileActionsOpen = false;
 				if(button.role == Mobile::Menu || button.role == Mobile::Map || button.role == Mobile::Hail)
 				{
 					CancelMobileControls();
@@ -556,6 +612,12 @@ bool MainPanel::MobileTouch(int64_t id, TouchPhase phase, const Point &point)
 				}
 				return true;
 			}
+		}
+		if(mobileActionsOpen)
+		{
+			mobileActionsOpen = false;
+			return true;
+		}
 
 		if(player.IsDead())
 			return true;
@@ -620,6 +682,7 @@ void MainPanel::CancelMobileControls()
 	pointContact = 0;
 	mobileHostileAssist = false;
 	mobileWasActive = false;
+	mobileActionsOpen = false;
 	mobileJumpShip = nullptr;
 	mobileJumpSystem = nullptr;
 	mobileJumpRoute.clear();
@@ -635,11 +698,11 @@ void MainPanel::UpdateMobileControl()
 	if(mobileUnarmedFeedback.Update(Mobile::UnarmedHoldFeedback::Action::PRIMARY, now,
 		mobileControls.Held(Mobile::Primary)))
 		Messages::Add({mobileUnarmedFeedback.PrimaryMessage(),
-			GameData::MessageCategories().Get("medium")});
+			GameData::MessageCategories().Get(Mobile::FeedbackMessageCategory)});
 	if(mobileUnarmedFeedback.Update(Mobile::UnarmedHoldFeedback::Action::SECONDARY, now,
 		mobileControls.Held(Mobile::Secondary)))
 		Messages::Add({mobileUnarmedFeedback.SecondaryMessage(),
-			GameData::MessageCategories().Get("medium")});
+			GameData::MessageCategories().Get(Mobile::FeedbackMessageCategory)});
 	if(pointContact && Mobile::PointSteer(SDL_GetTicks() - pointStart, 0.))
 	{
 		mobileControls.Down(pointContact, Mobile::Steering, pointOrigin.X(), pointOrigin.Y());
@@ -683,7 +746,8 @@ void MainPanel::UpdateMobileControl()
 					&& ship->JumpNavigation().JumpFuel(next) > 0. && ship->FuelLevel() >= ship->JumpNavigation().JumpFuel(next))
 				{
 					engine.GiveCommand(Command::JUMP);
-					Messages::Add({"Jump requested. Stop cancels autopilot.", GameData::MessageCategories().Get("medium")});
+					Messages::Add({"Jump requested. Stop cancels autopilot.",
+						GameData::MessageCategories().Get(Mobile::FeedbackMessageCategory)});
 				}
 				else
 					Messages::Add({"Check your route and fuel on Map.", GameData::MessageCategories().Get("high")});
@@ -699,7 +763,7 @@ void MainPanel::UpdateMobileControl()
 					coachMarks.Trigger(Mobile::CoachMark::POINT_STEERING, true);
 				reset = true;
 				Messages::Add({mobilePointSteering ? "Hold or drag to steer. Tap to target." : "Drag the stick to steer.",
-					GameData::MessageCategories().Get("medium")});
+					GameData::MessageCategories().Get(Mobile::FeedbackMessageCategory)});
 				break;
 			case Mobile::Assist: mobileHostileAssist = !mobileHostileAssist; break;
 			case Mobile::NextWeapon: engine.GiveCommand(Command::SELECT); break;

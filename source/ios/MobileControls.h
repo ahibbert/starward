@@ -6,6 +6,11 @@
 #include <utility>
 
 namespace Mobile {
+	// Message categories are loaded from data/_ui/messages.txt. Keep mobile
+	// feedback on an existing category; a missing name yields an empty category
+	// whose colour is dereferenced during the next Engine::Draw.
+	inline constexpr const char *FeedbackMessageCategory = "normal";
+
 	enum Role {
 		None, Thrust, Reverse, Boost, Primary, Secondary, Steering,
 		Menu, Map, Jump, Land, Pause, Scheme, Assist, NextWeapon, DeployRecall, Stop, Fast, Nearest, Hail

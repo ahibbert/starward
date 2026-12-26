@@ -81,6 +81,44 @@ namespace Mobile {
 		const char *label;
 	};
 
+	inline bool IsFlightMenuAction(Role role)
+	{
+		return role == Menu || role == Map || role == Jump || role == Land || role == Pause || role == Fast
+			|| role == Scheme || role == Assist || role == Nearest || role == NextWeapon || role == DeployRecall;
+	}
+
+	inline bool IsCombatAction(Role role)
+	{
+		return role == Primary || role == Secondary || role == Stop || role == Boost || role == Reverse || role == Thrust
+			|| role == Hail;
+	}
+
+	inline Box FlightMenuButton(double width, double height)
+	{
+		return {(width - 48.) * .5, height - 48., 48., 38.};
+	}
+
+	inline int FlightMenuIndex(Role role)
+	{
+		static constexpr Role roles[] = {Menu, Map, Jump, Land, Pause, Fast, Scheme, Assist, Nearest, NextWeapon, DeployRecall};
+		for(int i = 0; i < 11; ++i)
+			if(roles[i] == role)
+				return i;
+		return -1;
+	}
+
+	inline Box FlightMenuItem(double width, double height, int index)
+	{
+		constexpr double gap = 8.;
+		const double buttonWidth = std::min(112., (width - 32. - 2. * gap) / 3.);
+		const double buttonHeight = 42.;
+		const double panelWidth = buttonWidth * 3. + gap * 2.;
+		const double panelHeight = buttonHeight * 4. + gap * 3.;
+		const double left = (width - panelWidth) * .5;
+		const double top = (height - panelHeight) * .5;
+		return {left + (index % 3) * (buttonWidth + gap), top + (index / 3) * (buttonHeight + gap), buttonWidth, buttonHeight};
+	}
+
 	struct FlightLayout {
 		explicit FlightLayout(double width, double height) : width(width), height(height)
 		{
@@ -91,15 +129,17 @@ namespace Mobile {
 			const double topW = std::min(84., (width - 2. * (side + margin) - 5. * gap) / 6.);
 			const double topX = (width - topW * 6. - gap * 5.) / 2.;
 			const double bottom = height - margin - row;
-			const double padW = std::clamp(width * .095, 66., 86.);
+			const double padW = std::clamp(width * .07, 54., 62.);
+			const double padH = std::clamp(height * .08, 38., 42.);
 			const double padLeft = width - margin - 2. * padW - gap;
-			const double padTop = bottom - 2. * (row + gap);
+			const double padBottom = height - margin - padH;
+			const double padTop = padBottom - 2. * (padH + gap);
 			const double auxW = std::min(82., (width - 2. * (width - padLeft + gap) - 4. * gap) / 5.);
 			const double auxX = (width - auxW * 5. - gap * 4.) / 2.;
 			const auto top = [&](int i) { return Box{topX + (topW + gap) * i, margin, topW, row}; };
 			const auto aux = [&](int i) { return Box{auxX + (auxW + gap) * i, bottom, auxW, row}; };
 			const auto pad = [&](int i, int j) {
-				return Box{padLeft + (padW + gap) * i, padTop + (row + gap) * j, padW, row};
+				return Box{padLeft + (padW + gap) * i, padTop + (padH + gap) * j, padW, padH};
 			};
 			buttons = {{
 				{Menu, top(0), "Menu"}, {Map, top(1), "Map"}, {Jump, top(2), "Jump"},

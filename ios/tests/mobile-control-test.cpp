@@ -1,15 +1,38 @@
 // Run with assertions enabled. No SDL, device or player data required.
 #include "../../source/ios/LandingLayout.h"
+#include "../../source/ios/FlightLayout.h"
 #include "../../source/ios/MobileControls.h"
 
 #include <cassert>
 #include <iostream>
 #include <set>
+#include <string_view>
 
 using namespace Mobile;
 
 int main()
 {
+	assert(std::string_view(FeedbackMessageCategory) == "normal");
+	assert(IsFlightMenuAction(Menu) && IsFlightMenuAction(Scheme) && IsFlightMenuAction(DeployRecall));
+	assert(!IsFlightMenuAction(Primary) && IsCombatAction(Primary) && IsCombatAction(Thrust));
+	constexpr Role menuRoles[] = {Menu, Map, Jump, Land, Pause, Fast, Scheme, Assist, Nearest, NextWeapon, DeployRecall};
+	for(int i = 0; i < 11; ++i)
+		assert(IsFlightMenuAction(menuRoles[i]) && FlightMenuIndex(menuRoles[i]) == i);
+	for(auto size : {std::pair{568., 320.}, {956., 440.}, {1180., 796.}})
+	{
+		const auto menu = FlightMenuButton(size.first, size.second);
+		assert(menu.w == 48. && menu.h == 38.);
+		for(int i = 0; i < 11; ++i)
+		{
+			const auto item = FlightMenuItem(size.first, size.second, i);
+			assert(item.w >= 100. && item.h == 42.);
+			assert(item.x >= 0. && item.x + item.w <= size.first);
+			assert(item.y >= 0. && item.y + item.h <= size.second);
+		}
+		FlightLayout layout(size.first, size.second);
+		for(int i = 11; i < 17; ++i)
+			assert(IsCombatAction(layout.buttons[i].role) && layout.buttons[i].box.w < 66. && layout.buttons[i].box.h < 44.);
+	}
 	for(int i = Thrust; i <= Hail; ++i)
 	{
 		const auto role = static_cast<enum Role>(i);
