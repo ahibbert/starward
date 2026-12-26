@@ -1,0 +1,195 @@
+Incident Identifier: 2F0FB6CB-2B6F-496A-9524-32152A821417
+Distributor ID:      com.apple.TestFlight
+Hardware Model:      iPhone17,2
+Process:             endless-sky [12494]
+Path:                /private/var/containers/Bundle/Application/66954B1F-98BB-4ECE-96BE-7524ACECD441/EndlessSky-M3-build6.app/endless-sky
+Identifier:          com.pebblerocket.starward
+Version:             0.11.6 (6)
+AppStoreTools:       27C47
+AppVariant:          1:iPhone17,2:27
+Beta:                YES
+Code Type:           ARM-64 (Native)
+Role:                Foreground
+Parent Process:      launchd [1]
+Coalition:           com.pebblerocket.starward [2941]
+
+Date/Time:           2026-12-26 19:26:51.4337 +1100
+Launch Time:         2026-12-26 19:26:50.9376 +1100
+OS Version:          iPhone OS 27.3.1 (24C101)
+Release Type:        User
+Baseband Version:    3.20.05
+Report Version:      104
+
+Exception Type:  EXC_BREAKPOINT (SIGTRAP)
+Exception Codes: 0x0000000000000001, 0x0000000198fae8a8
+Termination Reason: SIGNAL 5 Trace/BPT trap: 5
+Terminating Process: exc handler [12494]
+
+Triggered by Thread:  0
+
+
+Thread 0 name:
+Thread 0 Crashed:
+0   UIKitCore                     	0x0000000198fae8a8 ___UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption_block_invoke + 700 (:-1)
+1   libdispatch.dylib             	0x00000001c2cabfb4 _dispatch_client_callout + 16 (:-1)
+2   libdispatch.dylib             	0x00000001c2c94b60 _dispatch_once_callout + 32 (:-1)
+3   UIKitCore                     	0x0000000197e40bb8 -[UIApplication workspace:didCreateScene:withTransitionContext:completion:] + 324 (:-1)
+4   UIKitCore                     	0x0000000198471dbc -[UIApplicationSceneClientAgent scene:didInitializeWithEvent:completion:] + 288 (:-1)
+5   FrontBoardServices            	0x00000001bc2d9244 __95-[FBSScene _callOutQueue_didCreateWithTransitionContext:alternativeCreationCallout:completion:]_block_invoke + 364 (:-1)
+6   FrontBoardServices            	0x00000001bc2bfd54 -[FBSScene _callOutQueue_maybeCoalesceClientSettingsUpdates:] + 128 (:-1)
+7   FrontBoardServices            	0x00000001bc2d8688 -[FBSScene _callOutQueue_didCreateWithTransitionContext:alternativeCreationCallout:completion:] + 420 (:-1)
+8   FrontBoardServices            	0x00000001bc2d74f4 __93-[FBSWorkspaceScenesClient _callOutQueue_sendDidCreateForScene:transitionContext:completion:]_block_invoke.349 + 252 (:-1)
+9   FrontBoardServices            	0x00000001bc2c0458 -[FBSWorkspace _calloutQueue_executeCalloutFromSource:withBlock:] + 168 (:-1)
+10  FrontBoardServices            	0x00000001bc2d770c -[FBSWorkspaceScenesClient _callOutQueue_sendDidCreateForScene:transitionContext:completion:] + 480 (:-1)
+11  FrontBoardServices            	0x00000001bc2d73d4 __92-[FBSWorkspaceScenesClient createSceneWithIdentity:parameters:transitionContext:completion:]_block_invoke_2 + 268 (:-1)
+12  FrontBoardServices            	0x00000001bc2c0458 -[FBSWorkspace _calloutQueue_executeCalloutFromSource:withBlock:] + 168 (:-1)
+13  libdispatch.dylib             	0x00000001c2cabfb4 _dispatch_client_callout + 16 (:-1)
+14  libdispatch.dylib             	0x00000001c2c96d34 _dispatch_block_invoke_direct + 224 (:-1)
+15  BoardServices                 	0x00000001a32018c4 __BSSERVICEMAINRUNLOOPQUEUE_IS_CALLING_OUT_TO_A_BLOCK__ + 52 (:-1)
+16  BoardServices                 	0x00000001a3201724 -[BSServiceMainRunLoopQueue _performNextFromRunLoopSource] + 212 (:-1)
+17  BoardServices                 	0x00000001a3201724 BSServiceMainRunLoopSourceHandler + 232 (:-1)
+18  CoreFoundation                	0x0000000193be1d24 __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__ + 28 (:-1)
+19  CoreFoundation                	0x0000000193be1c98 __CFRunLoopDoSource0 + 192 (:-1)
+20  CoreFoundation                	0x0000000193bc329c __CFRunLoopDoSources0 + 432 (:-1)
+21  CoreFoundation                	0x0000000193bc2344 __CFRunLoopRun + 416 (:-1)
+22  CoreFoundation                	0x0000000193bc37b4 _CFRunLoopRunSpecificWithOptions + 344 (:-1)
+23  GraphicsServices              	0x0000000243533f24 GSEventRunModal + 120 (:-1)
+24  UIKitCore                     	0x0000000197dd9bf4 UIApplicationMain + 336 (:-1)
+25  endless-sky                   	0x00000001031deeac 0x102a0c000 + 8203948
+26  endless-sky                   	0x0000000103091cfc 0x102a0c000 + 6839548
+27  dyld                          	0x0000000193a14524 start + 6488 (:-1)
+
+Thread 1:
+0   libsystem_kernel.dylib        	0x00000002533155f8 __psynch_cvwait + 8 (:-1)
+1   libsystem_pthread.dylib       	0x0000000193ac8da0 _pthread_psynch_cond_wait + 92 (:-1)
+2   libsystem_pthread.dylib       	0x0000000193ac8da0 _pthread_cond_wait + 980 (:-1)
+3   libc++.1.dylib                	0x00000001ab000ae8 std::__1::__libcpp_condvar_wait[abi:fqe220106](_opaque_pthread_cond_t*, _opaque_pthread_mutex_t*) + 4 (:-1)
+4   libc++.1.dylib                	0x00000001ab000ae8 std::__1::condition_variable::wait(std::__1::unique_lock<std::__1::mutex>&) + 32 (:-1)
+5   endless-sky                   	0x0000000102fd0da0 0x102a0c000 + 6049184
+6   endless-sky                   	0x0000000102fd0aa4 0x102a0c000 + 6048420
+7   endless-sky                   	0x0000000102fd3810 0x102a0c000 + 6060048
+8   endless-sky                   	0x0000000102fd37a8 0x102a0c000 + 6059944
+9   endless-sky                   	0x0000000102fd34ac 0x102a0c000 + 6059180
+10  libsystem_pthread.dylib       	0x0000000193acb01c _pthread_start + 136 (:-1)
+11  libsystem_pthread.dylib       	0x0000000193ac791c thread_start + 8 (:-1)
+
+Thread 2:
+0   libsystem_kernel.dylib        	0x00000002533155f8 __psynch_cvwait + 8 (:-1)
+1   libsystem_pthread.dylib       	0x0000000193ac8da0 _pthread_psynch_cond_wait + 92 (:-1)
+2   libsystem_pthread.dylib       	0x0000000193ac8da0 _pthread_cond_wait + 980 (:-1)
+3   libc++.1.dylib                	0x00000001ab000ae8 std::__1::__libcpp_condvar_wait[abi:fqe220106](_opaque_pthread_cond_t*, _opaque_pthread_mutex_t*) + 4 (:-1)
+4   libc++.1.dylib                	0x00000001ab000ae8 std::__1::condition_variable::wait(std::__1::unique_lock<std::__1::mutex>&) + 32 (:-1)
+5   endless-sky                   	0x0000000102fd0da0 0x102a0c000 + 6049184
+6   endless-sky                   	0x0000000102fd0aa4 0x102a0c000 + 6048420
+7   endless-sky                   	0x0000000102fd3810 0x102a0c000 + 6060048
+8   endless-sky                   	0x0000000102fd37a8 0x102a0c000 + 6059944
+9   endless-sky                   	0x0000000102fd34ac 0x102a0c000 + 6059180
+10  libsystem_pthread.dylib       	0x0000000193acb01c _pthread_start + 136 (:-1)
+11  libsystem_pthread.dylib       	0x0000000193ac791c thread_start + 8 (:-1)
+
+Thread 3:
+0   libsystem_kernel.dylib        	0x00000002533155f8 __psynch_cvwait + 8 (:-1)
+1   libsystem_pthread.dylib       	0x0000000193ac8da0 _pthread_psynch_cond_wait + 92 (:-1)
+2   libsystem_pthread.dylib       	0x0000000193ac8da0 _pthread_cond_wait + 980 (:-1)
+3   libc++.1.dylib                	0x00000001ab000ae8 std::__1::__libcpp_condvar_wait[abi:fqe220106](_opaque_pthread_cond_t*, _opaque_pthread_mutex_t*) + 4 (:-1)
+4   libc++.1.dylib                	0x00000001ab000ae8 std::__1::condition_variable::wait(std::__1::unique_lock<std::__1::mutex>&) + 32 (:-1)
+5   endless-sky                   	0x0000000102fd0da0 0x102a0c000 + 6049184
+6   endless-sky                   	0x0000000102fd0aa4 0x102a0c000 + 6048420
+7   endless-sky                   	0x0000000102fd3810 0x102a0c000 + 6060048
+8   endless-sky                   	0x0000000102fd37a8 0x102a0c000 + 6059944
+9   endless-sky                   	0x0000000102fd34ac 0x102a0c000 + 6059180
+10  libsystem_pthread.dylib       	0x0000000193acb01c _pthread_start + 136 (:-1)
+11  libsystem_pthread.dylib       	0x0000000193ac791c thread_start + 8 (:-1)
+
+Thread 4:
+0   libsystem_kernel.dylib        	0x00000002533155f8 __psynch_cvwait + 8 (:-1)
+1   libsystem_pthread.dylib       	0x0000000193ac8da0 _pthread_psynch_cond_wait + 92 (:-1)
+2   libsystem_pthread.dylib       	0x0000000193ac8da0 _pthread_cond_wait + 980 (:-1)
+3   libc++.1.dylib                	0x00000001ab000ae8 std::__1::__libcpp_condvar_wait[abi:fqe220106](_opaque_pthread_cond_t*, _opaque_pthread_mutex_t*) + 4 (:-1)
+4   libc++.1.dylib                	0x00000001ab000ae8 std::__1::condition_variable::wait(std::__1::unique_lock<std::__1::mutex>&) + 32 (:-1)
+5   endless-sky                   	0x0000000102fd0da0 0x102a0c000 + 6049184
+6   endless-sky                   	0x0000000102fd0aa4 0x102a0c000 + 6048420
+7   endless-sky                   	0x0000000102fd3810 0x102a0c000 + 6060048
+8   endless-sky                   	0x0000000102fd37a8 0x102a0c000 + 6059944
+9   endless-sky                   	0x0000000102fd34ac 0x102a0c000 + 6059180
+10  libsystem_pthread.dylib       	0x0000000193acb01c _pthread_start + 136 (:-1)
+11  libsystem_pthread.dylib       	0x0000000193ac791c thread_start + 8 (:-1)
+
+Thread 5:
+0   libsystem_kernel.dylib        	0x00000002533155f8 __psynch_cvwait + 8 (:-1)
+1   libsystem_pthread.dylib       	0x0000000193ac8da0 _pthread_psynch_cond_wait + 92 (:-1)
+2   libsystem_pthread.dylib       	0x0000000193ac8da0 _pthread_cond_wait + 980 (:-1)
+3   libc++.1.dylib                	0x00000001ab000ae8 std::__1::__libcpp_condvar_wait[abi:fqe220106](_opaque_pthread_cond_t*, _opaque_pthread_mutex_t*) + 4 (:-1)
+4   libc++.1.dylib                	0x00000001ab000ae8 std::__1::condition_variable::wait(std::__1::unique_lock<std::__1::mutex>&) + 32 (:-1)
+5   endless-sky                   	0x0000000102fd0da0 0x102a0c000 + 6049184
+6   endless-sky                   	0x0000000102fd0aa4 0x102a0c000 + 6048420
+7   endless-sky                   	0x0000000102fd3810 0x102a0c000 + 6060048
+8   endless-sky                   	0x0000000102fd37a8 0x102a0c000 + 6059944
+9   endless-sky                   	0x0000000102fd34ac 0x102a0c000 + 6059180
+10  libsystem_pthread.dylib       	0x0000000193acb01c _pthread_start + 136 (:-1)
+11  libsystem_pthread.dylib       	0x0000000193ac791c thread_start + 8 (:-1)
+
+Thread 6:
+0   libsystem_kernel.dylib        	0x00000002533155f8 __psynch_cvwait + 8 (:-1)
+1   libsystem_pthread.dylib       	0x0000000193ac8da0 _pthread_psynch_cond_wait + 92 (:-1)
+2   libsystem_pthread.dylib       	0x0000000193ac8da0 _pthread_cond_wait + 980 (:-1)
+3   libc++.1.dylib                	0x00000001ab000ae8 std::__1::__libcpp_condvar_wait[abi:fqe220106](_opaque_pthread_cond_t*, _opaque_pthread_mutex_t*) + 4 (:-1)
+4   libc++.1.dylib                	0x00000001ab000ae8 std::__1::condition_variable::wait(std::__1::unique_lock<std::__1::mutex>&) + 32 (:-1)
+5   endless-sky                   	0x0000000102fd0da0 0x102a0c000 + 6049184
+6   endless-sky                   	0x0000000102fd0aa4 0x102a0c000 + 6048420
+7   endless-sky                   	0x0000000102fd3810 0x102a0c000 + 6060048
+8   endless-sky                   	0x0000000102fd37a8 0x102a0c000 + 6059944
+9   endless-sky                   	0x0000000102fd34ac 0x102a0c000 + 6059180
+10  libsystem_pthread.dylib       	0x0000000193acb01c _pthread_start + 136 (:-1)
+11  libsystem_pthread.dylib       	0x0000000193ac791c thread_start + 8 (:-1)
+
+Thread 7:
+
+Thread 8:
+
+Thread 9:
+
+Thread 10:
+
+Thread 11:
+
+Thread 12:
+
+Thread 13:
+
+Thread 14:
+
+Thread 15:
+
+Thread 16:
+
+
+Thread 0 crashed with ARM Thread State (64-bit):
+    x0: 0x000000015e4cb311   x1: 0x0000000008000100   x2: 0x0000000000000001   x3: 0x0000000000000000
+    x4: 0x000000000000038e   x5: 0x0000000000000092   x6: 0x0000000000000000   x7: 0x000000020139a960
+    x8: 0x00000001feb43000   x9: 0x7103986fe10300ab  x10: 0x0000000000000005  x11: 0x000000000000003f
+   x12: 0x000000000003e800  x13: 0x000000015e5d4540  x14: 0x01000002013d1e09  x15: 0x00000002013d1e08
+   x16: 0x00000001a31c9768  x17: 0x0000000193bc7e04  x18: 0x0000000000000000  x19: 0x000000015e4cb300
+   x20: 0x000000015e53f8e0  x21: 0x000000016d3f1c08  x22: 0x000000015e490100  x23: 0x0000000104fad100
+   x24: 0x000000015e48d040  x25: 0x0000000104fb8170  x26: 0x0000000201440000  x27: 0x0000000000000001
+   x28: 0x000000015e5c21c0   fp: 0x000000016d3f1af0   lr: 0x0000000198fae8a8
+    sp: 0x000000016d3f1ab0   pc: 0x0000000198fae8a8 cpsr: 0x60000000
+   esr: 0xf2000000 (Breakpoint) brk 0
+
+
+Binary Images:
+        0x102a0c000 -         0x1036b3fff endless-sky arm64  <60f7b1fad43931108dbcec9b3e864361> /private/var/containers/Bundle/Application/66954B1F-98BB-4ECE-96BE-7524ACECD441/EndlessSky-M3-build6.app/endless-sky
+        0x1047a0000 -         0x1047abfff libobjc-trampolines.dylib arm64e  <ef4b6736597f35229ef660a788fb2208> /private/preboot/Cryptexes/OS/usr/lib/libobjc-trampolines.dylib
+        0x193a0f000 -         0x193ac6e7f dyld arm64e  <c14f37a186dd3c41a4777a46393b36d5> /usr/lib/dyld
+        0x193ac7000 -         0x193ad31e7 libsystem_pthread.dylib arm64e  <6bf3bc2abbfc3149a24329c4ba833479> /usr/lib/system/libsystem_pthread.dylib
+        0x193b88000 -         0x19406c6d7 CoreFoundation arm64e  <41af13490b323ae58668c6aeecabc828> /System/Library/Frameworks/CoreFoundation.framework/CoreFoundation
+        0x197d1f000 -         0x199e0fb13 UIKitCore arm64e  <9cd54b3e9c7d3b29bf513e452fa332c8> /System/Library/PrivateFrameworks/UIKitCore.framework/UIKitCore
+        0x1a3132000 -         0x1a31fe8f7 BaseBoard arm64e  <26a915c4a2343ed28149d85aca38d1ed> /System/Library/PrivateFrameworks/BaseBoard.framework/BaseBoard
+        0x1a31ff000 -         0x1a32a0d37 BoardServices arm64e  <3a05249cd5b3378aad02c1dc0849863e> /System/Library/PrivateFrameworks/BoardServices.framework/BoardServices
+        0x1aaff6000 -         0x1ab08bf97 libc++.1.dylib arm64e  <9f67feae6ee934ce8a8af825ebb52b7e> /usr/lib/libc++.1.dylib
+        0x1bc2b6000 -         0x1bc36e43f FrontBoardServices arm64e  <687dac59be14374491597a7c95b8e515> /System/Library/PrivateFrameworks/FrontBoardServices.framework/FrontBoardServices
+        0x1c2c90000 -         0x1c2cd6f0f libdispatch.dylib arm64e  <654c490fc6313381a5930bae9276c980> /usr/lib/system/libdispatch.dylib
+        0x243533000 -         0x24353aea3 GraphicsServices arm64e  <dd2ed2cafdf03897b828b93d41a24f92> /System/Library/PrivateFrameworks/GraphicsServices.framework/GraphicsServices
+        0x25330f000 -         0x25334c37b libsystem_kernel.dylib arm64e  <dcdb89d38fce3ff694b8dcbe2e42f86f> /usr/lib/system/libsystem_kernel.dylib
+
+EOF

@@ -194,6 +194,10 @@ class FixturePackaging(unittest.TestCase):
         binary.chmod(0o700)
         info = self.root / "ios/EndlessSky-Info.plist"
         baseline = plistlib.loads(info.read_bytes())
+        scene = baseline["UIApplicationSceneManifest"]
+        self.assertFalse(scene["UIApplicationSupportsMultipleScenes"])
+        self.assertEqual(scene["UISceneConfigurations"]["UIWindowSceneSessionRoleApplication"][0]
+                         ["UISceneDelegateClassName"], "SDLUIKitSceneDelegate")
         for gate in (False, True):
             self.assertEqual(self.assemble(gate).returncode, 0)
             self.assertEqual((self.app / "Info.plist").read_bytes(), info.read_bytes())
