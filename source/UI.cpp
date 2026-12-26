@@ -14,6 +14,10 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 */
 
 #include "UI.h"
+#if defined(__APPLE__) && defined(ES_GLES)
+#include "ios/StartupLog.h"
+#include <typeinfo>
+#endif
 #include "GameWindow.h"
 
 #include "audio/Audio.h"
@@ -167,6 +171,9 @@ void UI::Push(Panel *panel)
 
 void UI::Push(const shared_ptr<Panel> &panel)
 {
+#if defined(__APPLE__) && defined(ES_GLES)
+	Mobile::Trace(std::string("panel push class=") + typeid(*panel).name());
+#endif
 	toPush.push_back(panel);
 	panel->SetUI(this);
 	panel->DoResize();
@@ -180,6 +187,9 @@ void UI::Push(const shared_ptr<Panel> &panel)
 // a panel to Pop() itself.
 void UI::Pop(const Panel *panel)
 {
+#if defined(__APPLE__) && defined(ES_GLES)
+	Mobile::Trace(std::string("panel pop class=") + (panel ? typeid(*panel).name() : "null"));
+#endif
 	toPop.push_back(panel);
 }
 

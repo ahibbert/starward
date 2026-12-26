@@ -208,8 +208,8 @@ int RunApplication(int argc, char *argv[])
 	printData = PrintData::IsPrintDataArgument(argv);
 	Files::Init(argv);
 #if defined(__APPLE__) && defined(ES_GLES)
-	Mobile::StartupLog("process-start version=0.11.11 build=11");
-	Mobile::Trace(std::string("session-start version=0.11.11 build=11 platform=") + SDL_GetPlatform());
+	Mobile::StartupLog("process-start version=0.11.12 build=12");
+	Mobile::Trace(std::string("session-start version=0.11.12 build=12 platform=") + SDL_GetPlatform());
 #endif
 
 	// Whether we are running an integration test.

@@ -229,7 +229,7 @@ class FixturePackaging(unittest.TestCase):
         result = self.assemble()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("partial replay markers", result.stderr)
-        self.assertEqual(baseline["CFBundleVersion"], "0.11.11")
+        self.assertEqual(baseline["CFBundleVersion"], "0.11.12")
 
 
 if __name__ == "__main__":
