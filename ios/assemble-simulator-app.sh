@@ -13,7 +13,7 @@ python3 - "$ROOT/ios/EndlessSky-Info.plist" "$APP/Info.plist" <<'PY'
 import plistlib,sys
 with open(sys.argv[1],'rb') as f: p=plistlib.load(f)
 p['CFBundleIdentifier']='com.pebblerocket.starward'
-p['CFBundleVersion']='0.11.9d22-sim'
+p['CFBundleVersion']='0.11.10d23-sim'
 p['CFBundleSupportedPlatforms']=['iPhoneSimulator']
 p['DTPlatformName']='iphonesimulator'
 p['MinimumOSVersion']='15.0'

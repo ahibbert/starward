@@ -183,6 +183,16 @@ ASC delivery/build ID `19084f39-ec69-4fb0-b6e6-20ac671efc39`; upload completed 2
 
 **Next move: Aydin tests build 9 on phone**, focusing on the first Depart and flight screen. No device or pilot data was accessed here.
 
+### Build 10 ship record — flight icons and layout · 27 Dec 2026
+
+Aydin's feedback (27 Dec 2026, 07:38–07:39 AEDT): “Let's generate some relevant items for bottom right”; “Relevant icons”; “All buttons can be icons”; “We can move the box at the top to be up against the top and make it part transparent”; “And we can move the equals menu which should probably be a threee line menu maybe into the top right above the ship info”. Reused the 18 keyed-alpha `images/ui/mobile/*.png` assets. `Mobile::IconName` centralizes the role mapping for all combat and flight-menu controls. Scheme, Assist, Fast, and Pause retain small captions because their labels change with active state; other buttons are icon-only. Missing/zero-size sprites fall back to the prior glyph/text and emit one `StartupLog` line per missing sprite name.
+
+Navigation is y=0 with its own alpha 0.50 fill (status keeps the 0.84 backdrop). Hamburger affordance is 44x34pt at the top-right margin (6pt), above status; status begins at margin + affordance height + 6pt gap. Flight button and menu grid positions otherwise remain as before. Host assertions cover menu bounds/status spacing, navigation top edge, icon mappings and exactly four state-caption roles. Python packaging tests check all 18 mobile PNGs.
+
+All 11 C++ suites and 34 Python tests passed; changed mobile-control and flight-layout tests were compiled fresh. Arm64 iOS target built with `STARWARD_REPLAY_TOOLS=OFF`. Standard fixture-free IPA: `/Volumes/Mac-Development/MacMini/tf-swarm/out/Starward-0.11.10-build10-m3.ipa`, SHA-256 `6e144e30e56913453cd5b718ca4488f0724ff3c692a7f79a57a3c70a0b1f9b60`. IPA inspection confirmed 0.11.10 / build 10, minOS 15.0, scene manifest + SDLUIKitSceneDelegate, all 18 mobile icon PNGs, and no replay markers.
+
+ASC delivery/build ID: pending final processing read-back. **Next move: Aydin tests build 10** on Depart and the flight screen, including icon legibility and hamburger placement.
+
 ## Done and evidence
 
 - Restore evidence on the mini, relative to this checkout: `../artifacts/m2v2-restore-preflight.7s8c6n/verification.txt`, `../artifacts/m2v2-devices-5291e8776-1129/phone/gate-restore-3bb19ffbf/device-check.txt` and `../artifacts/coord-phone.ko5XJz/fixture-check.txt`. Both signed packages passed strict verification and matched the earlier signed hashes, device profiles, 7,397 runtime files and eight validation files. Neither includes replay tooling. The iPhone signed executable SHA-256 is `5a35f31f163c6de903717de0cabaadd3206858b5ab898789426ef222fd8abfe2`. Private device data stays outside Git.

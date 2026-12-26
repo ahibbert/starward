@@ -13,16 +13,24 @@ using namespace Mobile;
 int main()
 {
 	assert(std::string_view(FeedbackMessageCategory) == "normal");
-	static_assert(CombatIconFontSize == 14 || CombatIconFontSize == 18);
 	assert(IsFlightMenuAction(Menu) && IsFlightMenuAction(Scheme) && IsFlightMenuAction(DeployRecall));
 	assert(!IsFlightMenuAction(Primary) && IsCombatAction(Primary) && IsCombatAction(Thrust));
 	constexpr Role menuRoles[] = {Menu, Map, Jump, Land, Pause, Fast, Scheme, Assist, Nearest, NextWeapon, DeployRecall};
 	for(int i = 0; i < 11; ++i)
 		assert(IsFlightMenuAction(menuRoles[i]) && FlightMenuIndex(menuRoles[i]) == i);
+	for(int role : {Primary, Secondary, Stop, Boost, Reverse, Thrust, Hail, Menu, Map, Jump, Land, Pause,
+		Fast, Scheme, Assist, Nearest, NextWeapon, DeployRecall})
+		assert(*IconName(static_cast<Role>(role)));
+	assert(HasStateCaption(Scheme) && HasStateCaption(Assist) && HasStateCaption(Fast) && HasStateCaption(Pause));
+	assert(!HasStateCaption(Menu) && !HasStateCaption(Map) && !HasStateCaption(Nearest));
 	for(auto size : {std::pair{568., 320.}, {956., 440.}, {1180., 796.}})
 	{
 		const auto menu = FlightMenuButton(size.first, size.second);
-		assert(menu.w == 48. && menu.h == 38.);
+		assert(menu.w == 44. && menu.h == 34. && menu.y == 6. && menu.x + menu.w == size.first - 6.);
+		FlightLayout layout(size.first, size.second);
+		assert(layout.navigation.y == 0.);
+		assert(menu.y + menu.h <= layout.status.y);
+		assert(layout.status.y == 6. + menu.h + FlightMenuGap);
 		for(int i = 0; i < 11; ++i)
 		{
 			const auto item = FlightMenuItem(size.first, size.second, i);
@@ -30,7 +38,6 @@ int main()
 			assert(item.x >= 0. && item.x + item.w <= size.first);
 			assert(item.y >= 0. && item.y + item.h <= size.second);
 		}
-		FlightLayout layout(size.first, size.second);
 		for(int i = 11; i < 17; ++i)
 			assert(IsCombatAction(layout.buttons[i].role) && layout.buttons[i].box.w < 66. && layout.buttons[i].box.h < 44.);
 	}

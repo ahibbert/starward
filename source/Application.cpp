@@ -208,7 +208,7 @@ int RunApplication(int argc, char *argv[])
 	printData = PrintData::IsPrintDataArgument(argv);
 	Files::Init(argv);
 #if defined(__APPLE__) && defined(ES_GLES)
-	Mobile::StartupLog("process-start version=0.11.9 build=9");
+	Mobile::StartupLog("process-start version=0.11.10 build=10");
 #endif
 
 	// Whether we are running an integration test.

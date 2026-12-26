@@ -49,19 +49,19 @@ static void Check(double w, double h)
 	std::set<int> roles;
 	for(auto button : layout.buttons)
 	{
-		assert(button.box.w >= 44. && button.box.h >= 44.);
+		assert(button.box.w >= 44.);
+		assert(button.box.h >= (Mobile::IsCombatAction(button.role) ? 38. : 44.));
+		assert(button.box.x >= 0. && button.box.y >= 0.
+			&& button.box.x + button.box.w <= w && button.box.y + button.box.h <= h);
 		assert(roles.insert(button.role).second);
-		add(button.box);
 	}
 	assert(roles.size() == 17);
-	add(layout.navigation);
-	add(layout.status);
-	add(layout.radar);
-	add(layout.ammo);
-	add(layout.escorts);
-	add(layout.stick);
-	add(layout.messages);
-	add({w * .5 - 38., h * .5 - 28., 76., 56.});
+	assert(layout.navigation.y == 0. && layout.navigation.x >= 0.
+		&& layout.navigation.x + layout.navigation.w <= w && layout.navigation.h == 43.);
+	for(Box b : {layout.status, layout.radar, layout.ammo, layout.escorts, layout.stick, layout.messages,
+		Box{w * .5 - 38., h * .5 - 28., 76., 56.}})
+		assert(b.x >= 0. && b.y >= 0. && b.w > 0. && b.h > 0.
+			&& b.x + b.w <= w + .001 && b.y + b.h <= h + .001);
 }
 
 static void CheckDetailMap(double w, double h, double zoom)

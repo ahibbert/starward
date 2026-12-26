@@ -10,14 +10,41 @@ namespace Mobile {
 	// feedback on an existing category; a missing name yields an empty category
 	// whose colour is dereferenced during the next Engine::Draw.
 	inline constexpr const char *FeedbackMessageCategory = "normal";
-	// FontSet loads only the 14pt and 18pt bitmap atlases. Get() inserts an
-	// empty Font for an unknown size, which has no shader object for Draw().
-	inline constexpr int CombatIconFontSize = 18;
 
 	enum Role {
 		None, Thrust, Reverse, Boost, Primary, Secondary, Steering,
 		Menu, Map, Jump, Land, Pause, Scheme, Assist, NextWeapon, DeployRecall, Stop, Fast, Nearest, Hail
 	};
+
+	inline const char *IconName(Role role)
+	{
+		switch(role)
+		{
+			case Primary: return "ui/mobile/fire";
+			case Secondary: return "ui/mobile/secondary";
+			case Stop: return "ui/mobile/stop";
+			case Boost: return "ui/mobile/boost";
+			case Reverse: return "ui/mobile/reverse";
+			case Thrust: return "ui/mobile/thrust";
+			case Hail: case Nearest: return "ui/mobile/nearest";
+			case Menu: return "ui/mobile/home";
+			case Map: return "ui/mobile/map";
+			case Jump: return "ui/mobile/jump";
+			case Land: return "ui/mobile/land";
+			case Pause: return "ui/mobile/pause";
+			case Fast: return "ui/mobile/speed";
+			case Scheme: return "ui/mobile/stick";
+			case Assist: return "ui/mobile/assist";
+			case NextWeapon: return "ui/mobile/cycle";
+			case DeployRecall: return "ui/mobile/fighters";
+			default: return "";
+		}
+	}
+
+	inline bool HasStateCaption(Role role)
+	{
+		return role == Scheme || role == Assist || role == Fast || role == Pause;
+	}
 
 	inline bool ActionVisible(Role role, bool dead, bool paused)
 	{

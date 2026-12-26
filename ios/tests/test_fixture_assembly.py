@@ -41,6 +41,10 @@ class FixturePackaging(unittest.TestCase):
         for name in ("data", "images", "shaders", "sounds"):
             (self.root / name).mkdir()
             (self.root / name / "asset").write_text("sample")
+        mobile = self.root / "images/ui/mobile"
+        mobile.mkdir(parents=True)
+        for name in ("fire", "secondary", "stop", "boost", "reverse", "thrust", "hamburger", "home", "map", "jump", "land", "pause", "speed", "stick", "assist", "nearest", "cycle", "fighters"):
+            (mobile / (name + ".png")).write_bytes(b"png")
         for name in ("credits.txt", "copyright", "license.txt", "keys.txt", "changelog"):
             (self.root / name).write_text(name)
         for folder in ("pilots", "saves"):
@@ -91,6 +95,11 @@ class FixturePackaging(unittest.TestCase):
                             source.unlink()
                         source.write_text(name)
 
+    def test_standard_app_contains_all_mobile_icons(self):
+        result = self.assemble()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for name in ("fire", "secondary", "stop", "boost", "reverse", "thrust", "hamburger", "home", "map", "jump", "land", "pause", "speed", "stick", "assist", "nearest", "cycle", "fighters"):
+            self.assertTrue((self.app / "images/ui/mobile" / (name + ".png")).is_file(), name)
     def test_invalid_root_destinations_leave_assembled_app_unchanged(self):
         for kind in ("directory", "symlink"):
             with self.subTest(kind=kind):
@@ -148,7 +157,7 @@ class FixturePackaging(unittest.TestCase):
         self.assertEqual((notices / "sdl2.txt").read_text(), "test license for sdl2\n")
         self.assertIn("END OF TERMS AND CONDITIONS", (notices / "openal-soft.txt").read_text())
         self.assertEqual(len(__import__("json").loads((notices / "SHA256.json").read_text())), 2)
-        self.assertEqual(len((self.app / "content-manifest.tsv").read_text().splitlines()), 5)
+        self.assertEqual(len((self.app / "content-manifest.tsv").read_text().splitlines()), 23)
         self.assertEqual((self.gate / "saves/Unrelated pilot.txt").read_text(), "private")
 
     def test_missing_save_rejected_before_app_changes(self):
@@ -214,13 +223,13 @@ class FixturePackaging(unittest.TestCase):
         binary.write_text(correct_symbol)
         result = self.assemble()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(plistlib.loads((self.app / "Info.plist").read_bytes())["CFBundleVersion"], "0.11.9d22")
+        self.assertEqual(plistlib.loads((self.app / "Info.plist").read_bytes())["CFBundleVersion"], "0.11.10d23")
         self.executable.write_bytes(self.header + struct.pack("<6I", 0x32, 24, 2, 15 << 16, 0, 0)
             + b" replay-script.txt")
         result = self.assemble()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("partial replay markers", result.stderr)
-        self.assertEqual(baseline["CFBundleVersion"], "0.11.9")
+        self.assertEqual(baseline["CFBundleVersion"], "0.11.10")
 
 
 if __name__ == "__main__":

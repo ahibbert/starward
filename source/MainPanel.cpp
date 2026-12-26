@@ -56,6 +56,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "ios/FlightCanvas.h"
 #endif
 #include "shader/FillShader.h"
+#include "image/Sprite.h"
+#include "image/SpriteSet.h"
+#include "shader/SpriteShader.h"
 #include "text/Font.h"
 #include "text/FontSet.h"
 
@@ -65,6 +68,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include <cmath>
 #include <sstream>
 #include <string>
+#include <set>
 
 using namespace std;
 
@@ -86,8 +90,50 @@ namespace {
 			: role == Mobile::Stop ? "[]" : role == Mobile::Boost ? ">>"
 			: role == Mobile::Reverse ? "<" : role == Mobile::Thrust ? "^" : "?";
 		FillShader::Fill(box, active ? Color(.12f, .52f, .68f, .88f) : Color(.08f, .12f, .18f, .78f));
-		const Font &font = FontSet::Get(Mobile::CombatIconFontSize);
-		font.Draw(icon, box.Center() - Point(font.Width(icon) / 2., font.Height() / 2.), Color(.95f));
+		const char *name = Mobile::IconName(role);
+		const Sprite *sprite = SpriteSet::Get(name);
+		if(sprite && sprite->Width() > 0.f && sprite->Height() > 0.f)
+		{
+			const double scale = .70 * min(box.Width(), box.Height()) / max(sprite->Width(), sprite->Height());
+			SpriteShader::Draw(sprite, box.Center() - Point(sprite->Width() * scale, sprite->Height() * scale) / 2., scale);
+		}
+		else
+		{
+			static set<string> logged;
+			if(logged.insert(name).second)
+				Mobile::StartupLog(string("missing mobile sprite ") + name);
+			const Font &font = FontSet::Get(18);
+			font.Draw(icon, box.Center() - Point(font.Width(icon) / 2., font.Height() / 2.), Color(.95f));
+		}
+	}
+
+	void DrawMobileMenuButton(const Rectangle &box, Mobile::Role role, const char *label, bool active)
+	{
+		FillShader::Fill(box, active ? Color(.12f, .52f, .68f, .88f) : Color(.08f, .12f, .18f, .78f));
+		const char *name = Mobile::IconName(role);
+		const Sprite *sprite = SpriteSet::Get(name);
+		const bool caption = Mobile::HasStateCaption(role);
+		if(sprite && sprite->Width() > 0.f && sprite->Height() > 0.f)
+		{
+			const double avail = box.Height() - (caption ? 14. : 0.);
+			const double scale = .70 * min(box.Width(), avail) / max(sprite->Width(), sprite->Height());
+			const double shift = caption ? -7. : 0.;
+			SpriteShader::Draw(sprite, box.Center() - Point(sprite->Width() * scale, sprite->Height() * scale) / 2.
+				+ Point(0., shift), scale);
+		}
+		else
+		{
+			static set<string> logged;
+			if(logged.insert(name).second)
+				Mobile::StartupLog(string("missing mobile sprite ") + name);
+			const Font &font = FontSet::Get(18);
+			font.Draw(label, box.Center() - Point(font.Width(label) / 2., font.Height() / 2.), Color(.95f));
+		}
+		if(caption)
+		{
+			const Font &font = FontSet::Get(14);
+			font.Draw(label, box.Center() + Point(-font.Width(label) / 2., box.Height() * .5 - font.Height() - 2.), Color(.95f));
+		}
 	}
 #endif
 }
@@ -489,11 +535,23 @@ void MainPanel::DrawMobileControls() const
 			label = IsFastForwardFromTouch() ? "Fast" : "Normal";
 		if(button.role == Mobile::Pause && engine.IsPaused())
 			label = "Resume";
-		DrawMobileButton(box, label, mobileControls.Held(button.role)
+		DrawMobileMenuButton(box, button.role, label, mobileControls.Held(button.role)
 			|| (button.role == Mobile::Assist && mobileHostileAssist)
 			|| (button.role == Mobile::Pause && engine.IsPaused()));
 	}
-	DrawMobileButton(Mobile::Rect(Mobile::FlightMenuButton(layout.width, layout.height)), "=", mobileActionsOpen);
+	const auto menuBox = Mobile::Rect(Mobile::FlightMenuButton(layout.width, layout.height));
+	FillShader::Fill(menuBox, mobileActionsOpen ? Color(.12f, .52f, .68f, .88f) : Color(.08f, .12f, .18f, .78f));
+	const Sprite *hamburger = SpriteSet::Get("ui/mobile/hamburger");
+	if(hamburger && hamburger->Width() > 0.f && hamburger->Height() > 0.f)
+	{
+		const double scale = .70 * min(menuBox.Width(), menuBox.Height()) / max(hamburger->Width(), hamburger->Height());
+		SpriteShader::Draw(hamburger, menuBox.Center() - Point(hamburger->Width() * scale, hamburger->Height() * scale) / 2., scale);
+	}
+	else
+	{
+		Mobile::StartupLog("missing mobile sprite ui/mobile/hamburger");
+		DrawMobileButton(menuBox, "=", mobileActionsOpen);
+	}
 	if(engine.IsPaused())
 		DrawMobileButton(HowToFlyPauseButton(), "How to Fly");
 	if(!mobilePointSteering && !engine.IsPaused() && !player.IsDead())

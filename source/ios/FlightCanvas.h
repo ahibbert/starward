@@ -49,7 +49,7 @@ namespace Mobile {
 		const Color cyan(.35f, .84f, 1.f);
 		const Font &font = FontSet::Get(Screen::Zoom() < 100 ? 18 : 14);
 		const auto nav = Rect(layout.navigation);
-		FillShader::Fill(nav, backdrop);
+		FillShader::Fill(nav, Color(.025f, .06f, .085f, .50f));
 		auto line = [&](const std::string &text, double offset, const Color &color) {
 			font.Draw({text, {static_cast<int>(nav.Width() - 12. * Units()), Alignment::CENTER, Truncate::BACK}},
 				Point(nav.Left() + 6. * Units(), nav.Top() + offset * Units()), color);

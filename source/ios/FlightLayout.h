@@ -93,10 +93,13 @@ namespace Mobile {
 			|| role == Hail;
 	}
 
-	inline Box FlightMenuButton(double width, double height)
+	inline Box FlightMenuButton(double width, double)
 	{
-		return {(width - 48.) * .5, height - 48., 48., 38.};
+		constexpr double margin = 6.;
+		return {width - margin - 44., margin, 44., 34.};
 	}
+
+	inline constexpr double FlightMenuGap = 6.;
 
 	inline int FlightMenuIndex(Role role)
 	{
@@ -153,8 +156,9 @@ namespace Mobile {
 			const double stickSize = std::min(136., width - padLeft - 2. * margin);
 			stick = {margin, height - margin - stickSize, stickSize, stickSize};
 			radar = {margin, margin, side - 2. * margin, side - 2. * margin};
-			status = {width - side + margin, margin, side - 2. * margin, 100.};
-			navigation = {side + margin, row + 2. * margin, width - 2. * (side + margin), 43.};
+			status = {width - side + margin, margin + FlightMenuButton(width, height).h + FlightMenuGap,
+				side - 2. * margin, 100.};
+			navigation = {side + margin, 0., width - 2. * (side + margin), 43.};
 			ammo = {width - side, status.y + status.h + gap, side, padTop - status.y - status.h - 2. * gap};
 			escorts = {0., side, side, stick.y - side - gap};
 			messages = {width - padLeft + gap, bottom - gap - std::min(82., height * .16),
