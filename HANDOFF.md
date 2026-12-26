@@ -248,6 +248,19 @@ Evidence on the mini is in `../build/m2v2-rootfiles19/{before,after}.log` and `.
 - Fixtures only. Never load, drive, modify or reset Aydin's real pilot or use the live save store for testing. The unscripted fixture store is `starward-m2-v2`. Diagnostic runs use `starward-replay-v2`. A fixture-free shipping build uses the live store and must not be launched for these tests.
 - Onboarding scope and M2 acceptance are separate decisions. Follow the owner’s ruling and the actual design document. Preserve Muse’s notes above.
 
+### Build 13 diagnostics trace closeout · 27 Dec 2026 (not packaged/uploaded)
+
+Implemented the four remaining items from `~/starward-build11-brief.md`:
+
+1. **Depart/land:** `PlanetPanel::TakeOff` logs `depart system=<true name> planet=<true name>` only after `PlayerInfo::TakeOff` succeeds. The flight-to-planet transition logs `land system=<true name> planet=<true name>` when MainPanel observes the landed planet.
+2. **Startup summary:** after `GameData::LoadShaders`, the trace logs registered `FontSet::Sizes()` and loaded message-category names.
+3. **Lookup misses:** `FontSet::Get` logs a deduplicated `font-miss size=<n>` only for absent sizes; message category resolution logs deduplicated `category-miss name=<name>` only when the category set lacks the requested key. Missing mobile icons now also reach `STARWARD_TRACE` alongside the startup log. Existing fallback behavior is unchanged.
+4. **Trace writer test:** `ios/tests/trace-writer-test.cpp` checks two ordered complete appended session lines, exact preservation of over-cap contents in `starward-trace.old.log`, the rotation note, and the post-rotation session header. The shared path-parameterized `AppendTraceLine` core is used by iOS `Mobile::Trace` and this host test; cap remains 1 MiB and line format/rotation note are unchanged.
+
+Build identity is 0.11.13 / build 13. `ninja -C ../build/m2v2-ios15 -j 2 endless-sky.app/endless-sky` succeeded; `STARWARD_REPLAY_TOOLS=OFF`. Standard fixture-free staging was assembled at `../build/build13-release-staging/endless-sky.app`; assembly reported 7,415 runtime files and zero fixtures, and the staged app contains all 18 mobile icon PNGs. No package or upload was performed in this chunk.
+
+Verification: Python `ios/tests` suite 34/34 passed. C++ 12/12 passed (the nine existing suite executables from `../build/m3-groundwork-brief3-20261225`, plus freshly compiled `mobile-control-test`, `flight-layout-test`, and `trace-writer-test` in `../build`). Note: only those three C++ executables were freshly compiled this pass; the other nine were run from the earlier built suite. No device, live save, or pilot data was used.
+
 ### Build 11 ship record — diagnostics export · 27 Dec 2026
 
 Added mutex-guarded, flushed `Documents/starward-trace.log` with a 1 MB rotation to `starward-trace.old.log`; the trace includes session version/platform, mobile button role/icon/action, and hamburger grid open/close. `Share diagnostics` is on the iOS start menu and exports only the trace and startup log, or a generated no-log notice. It does not enumerate save data. Build identity is 0.11.11 / 11. Arm64 build ran with replay OFF; standard fixture-free assembly passed the package audit. IPA `/Volumes/Mac-Development/MacMini/tf-swarm/out/Starward-0.11.11-build11-m3.ipa`, SHA-256 `d4ade34ee4dd942daa812eca95309f9518d49497eb3ba7cb10d587a5c94e0729`. IPA inspection confirms build 11, minOS 15.0, scene delegate, 18 mobile icons, and no replay marker. Python suite: 34 passed. The available C++ executables were run; mobile-control was freshly compiled. **Trace scope still incomplete:** panel push/pop and explicit Depart/land markers, font-size/category startup summary, lookup-miss breadcrumbs, and a dedicated trace append/rotation test are not yet implemented. Do not treat this pass as full diagnostics-trace coverage.

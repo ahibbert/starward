@@ -101,7 +101,10 @@ namespace {
 		{
 			static set<string> logged;
 			if(logged.insert(name).second)
+			{
 				Mobile::StartupLog(string("missing mobile sprite ") + name);
+				Mobile::Trace(string("icon-miss name=") + name);
+			}
 			const Font &font = FontSet::Get(18);
 			font.Draw(icon, box.Center() - Point(font.Width(icon) / 2., font.Height() / 2.), Color(.95f));
 		}
@@ -125,7 +128,10 @@ namespace {
 		{
 			static set<string> logged;
 			if(logged.insert(name).second)
+			{
 				Mobile::StartupLog(string("missing mobile sprite ") + name);
+				Mobile::Trace(string("icon-miss name=") + name);
+			}
 			const Font &font = FontSet::Get(18);
 			font.Draw(label, box.Center() - Point(font.Width(label) / 2., font.Height() / 2.), Color(.95f));
 		}
@@ -194,6 +200,9 @@ void MainPanel::Step()
 	// will call this object's OnCallback() function;
 	if(isActive && player.GetPlanet() && !player.GetPlanet()->IsWormhole())
 	{
+#if defined(__APPLE__) && defined(ES_GLES)
+	Mobile::Trace(string("land system=") + player.GetSystem()->TrueName() + " planet=" + player.GetPlanet()->TrueName());
+#endif
 		engine.DisengageAutopilot();
 		GetUI().Push(new PlanetPanel(player, bind(&MainPanel::OnCallback, this)));
 		player.Land(GetUI());
@@ -550,6 +559,7 @@ void MainPanel::DrawMobileControls() const
 	else
 	{
 		Mobile::StartupLog("missing mobile sprite ui/mobile/hamburger");
+		Mobile::Trace("icon-miss name=ui/mobile/hamburger");
 		DrawMobileButton(menuBox, "=", mobileActionsOpen);
 	}
 	if(engine.IsPaused())

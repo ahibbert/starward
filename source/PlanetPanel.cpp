@@ -28,6 +28,9 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "text/Font.h"
 #include "shader/FillShader.h"
 #include "Application.h"
+#if defined(__APPLE__) && defined(ES_GLES)
+#include "ios/StartupLog.h"
+#endif
 #if defined(__APPLE__) && defined(ES_GLES) && !defined(ES_USE_SDL3)
 #include "ios/LandingLayout.h"
 #include "ios/FirstHourBriefing.h"
@@ -748,6 +751,9 @@ void PlanetPanel::TakeOff(const bool distributeCargo)
 	player.ApplyPermadeath();
 	if(player.TakeOff(GetUI(), distributeCargo))
 	{
+#if defined(__APPLE__) && defined(ES_GLES)
+		Mobile::Trace(std::string("depart system=") + player.GetSystem()->TrueName() + " planet=" + planet.TrueName());
+#endif
 		if(callback)
 			callback();
 		if(selectedPanel)

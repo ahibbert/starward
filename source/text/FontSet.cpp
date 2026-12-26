@@ -16,8 +16,12 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "FontSet.h"
 
 #include "Font.h"
+#if defined(__APPLE__) && defined(ES_GLES)
+#include "../ios/StartupLog.h"
+#endif
 
 #include <map>
+#include <set>
 
 using namespace std;
 
@@ -37,5 +41,20 @@ void FontSet::Add(const filesystem::path &path, int size)
 
 const Font &FontSet::Get(int size)
 {
+#if defined(__APPLE__) && defined(ES_GLES)
+	if(!fonts.contains(size))
+	{
+		static set<int> missed;
+		if(missed.insert(size).second)
+			Mobile::Trace("font-miss size=" + to_string(size));
+	}
+#endif
 	return fonts[size];
+}
+
+vector<int> FontSet::Sizes()
+{
+	vector<int> result;
+	for(const auto &[size, font] : fonts) result.push_back(size);
+	return result;
 }

@@ -22,10 +22,28 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "GameData.h"
 #include "Phrase.h"
 #include "TextReplacements.h"
+#if defined(__APPLE__) && defined(ES_GLES)
+#include "ios/StartupLog.h"
+#endif
 
 #include <cassert>
+#include <set>
 
 using namespace std;
+
+namespace {
+const Message::Category *ResolveMessageCategory(const string &name)
+{
+	const auto &categories = GameData::MessageCategories();
+#if defined(__APPLE__) && defined(ES_GLES)
+	if(!categories.Has(name)) {
+		static set<string> missed;
+		if(missed.insert(name).second) Mobile::Trace("category-miss name=" + name);
+	}
+#endif
+	return categories.Get(name);
+}
+}
 
 
 
@@ -145,7 +163,7 @@ bool Message::Category::LogOnly() const
 
 
 Message::Message()
-	: category(GameData::MessageCategories().Get("normal"))
+	: category(ResolveMessageCategory("normal"))
 {
 }
 
@@ -187,13 +205,13 @@ void Message::Load(const DataNode &node)
 			isPhrase = true;
 		}
 		else if(key == "category" && hasValue)
-			category = GameData::MessageCategories().Get(child.Token(1));
+			category = ResolveMessageCategory(child.Token(1));
 		else
 			child.PrintTrace("Skipping unrecognized attribute:");
 	}
 
 	if(!category)
-		category = GameData::MessageCategories().Get("normal");
+		category = ResolveMessageCategory("normal");
 }
 
 

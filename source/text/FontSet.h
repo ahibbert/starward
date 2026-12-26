@@ -16,6 +16,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #pragma once
 
 #include <filesystem>
+#include <vector>
 
 class Font;
 
@@ -27,4 +28,5 @@ class FontSet {
 public:
 	static void Add(const std::filesystem::path &path, int size);
 	static const Font &Get(int size);
+	static std::vector<int> Sizes();
 };
