@@ -248,7 +248,7 @@ Evidence on the mini is in `../build/m2v2-rootfiles19/{before,after}.log` and `.
 - Fixtures only. Never load, drive, modify or reset Aydin's real pilot or use the live save store for testing. The unscripted fixture store is `starward-m2-v2`. Diagnostic runs use `starward-replay-v2`. A fixture-free shipping build uses the live store and must not be launched for these tests.
 - Onboarding scope and M2 acceptance are separate decisions. Follow the owner’s ruling and the actual design document. Preserve Muse’s notes above.
 
-### Build 13 diagnostics trace closeout · 27 Dec 2026 (not packaged/uploaded)
+### Build 13 ship record — diagnostics trace complete · 27 Dec 2026
 
 Implemented the four remaining items from `~/starward-build11-brief.md`:
 
@@ -257,9 +257,13 @@ Implemented the four remaining items from `~/starward-build11-brief.md`:
 3. **Lookup misses:** `FontSet::Get` logs a deduplicated `font-miss size=<n>` only for absent sizes; message category resolution logs deduplicated `category-miss name=<name>` only when the category set lacks the requested key. Missing mobile icons now also reach `STARWARD_TRACE` alongside the startup log. Existing fallback behavior is unchanged.
 4. **Trace writer test:** `ios/tests/trace-writer-test.cpp` checks two ordered complete appended session lines, exact preservation of over-cap contents in `starward-trace.old.log`, the rotation note, and the post-rotation session header. The shared path-parameterized `AppendTraceLine` core is used by iOS `Mobile::Trace` and this host test; cap remains 1 MiB and line format/rotation note are unchanged.
 
-Build identity is 0.11.13 / build 13. `ninja -C ../build/m2v2-ios15 -j 2 endless-sky.app/endless-sky` succeeded; `STARWARD_REPLAY_TOOLS=OFF`. Standard fixture-free staging was assembled at `../build/build13-release-staging/endless-sky.app`; assembly reported 7,415 runtime files and zero fixtures, and the staged app contains all 18 mobile icon PNGs. No package or upload was performed in this chunk.
+Build identity is 0.11.13 / build 13. `ninja -C ../build/m2v2-ios15 -j 2 endless-sky.app/endless-sky` succeeded; `STARWARD_REPLAY_TOOLS=OFF`. Standard fixture-free staging was assembled at `../build/build13-release-staging/endless-sky.app`; assembly reported 7,415 runtime files and zero fixtures. Fresh IPA `/Volumes/Mac-Development/MacMini/tf-swarm/out/Starward-0.11.13-build13-m3.ipa`, SHA-256 `13ad2faf0d27e783e2ee34e9854d4dbf60e287f1ed8a68a588e14fc5fc613e54`. IPA audit confirms 0.11.13 / build 13, minOS 15.0, scene manifest + SDLUIKitSceneDelegate, 18 mobile icon PNGs, and no replay markers. Uploaded via the build-13 tf-swarm GUI agent; ASC delivery/build ID `b7055a65-793d-487d-a609-c0692a0439b3`.
 
 Verification: Python `ios/tests` suite 34/34 passed. C++ 12/12 passed (the nine existing suite executables from `../build/m3-groundwork-brief3-20261225`, plus freshly compiled `mobile-control-test`, `flight-layout-test`, and `trace-writer-test` in `../build`). Note: only those three C++ executables were freshly compiled this pass; the other nine were run from the earlier built suite. No device, live save, or pilot data was used.
+
+**Original build-11 brief coverage is complete, item by item:** (1) session start, button/action, panel push/pop, hamburger grid, and explicit Depart/Land markers; (2) startup summary of registered font sizes and loaded message-category names; (3) deduplicated font, category, and mobile-icon miss breadcrumbs with fallback behavior preserved; (4) host test for sequential complete append lines and >1 MiB intact rotation/header behavior. Share diagnostics continues to export only trace/startup logs or a no-log notice.
+
+ASC delivery/build ID `b7055a65-793d-487d-a609-c0692a0439b3`; API read-back confirms build 13 `VALID`, minOS 15.0, `usesNonExemptEncryption=false`, attached to Internal Testers group `d2b14e74-6ab4-40aa-8cea-aeac14bd6849`, `internalBuildState=IN_BETA_TESTING` (`externalBuildState=READY_FOR_BETA_SUBMISSION`).
 
 ### Build 11 ship record — diagnostics export · 27 Dec 2026
 
